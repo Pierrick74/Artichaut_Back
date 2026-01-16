@@ -568,3 +568,7 @@ $RECYCLE.BIN/
 *.lnk
 
 # End of https://www.toptal.com/developers/gitignore/api/macos,linux,windows,intellij,java,vs
+
+
+#targets
+.target
