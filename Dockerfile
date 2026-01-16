@@ -4,7 +4,6 @@ WORKDIR /build
 
 COPY pom.xml .
 COPY src ./src
-COPY keystore.jks .
 
 RUN mvn clean package -DskipTests
 
