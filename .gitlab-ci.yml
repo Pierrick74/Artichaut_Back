@@ -7,7 +7,7 @@ variables:
 
 build_app:
   stage: build
-  image: maven:3.9.6-eclipse-temurin-17
+  image: maven:3-eclipse-temurin-21-alpine
   script:
     - mvn clean package -DskipTests
   artifacts:
