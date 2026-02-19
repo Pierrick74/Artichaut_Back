@@ -22,6 +22,7 @@ public class Booking {
     private boolean isPayed;
     private boolean isPro;
     private int idPromoCode;
+    private String promocodeName;
     private PaymentStatus paymentStatus;
     private String payementToken;
 }

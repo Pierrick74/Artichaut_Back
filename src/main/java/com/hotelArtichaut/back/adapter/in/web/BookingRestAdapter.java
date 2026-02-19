@@ -11,6 +11,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/bookings")
@@ -74,6 +75,12 @@ public class BookingRestAdapter {
         return ResponseEntity.ok(toResponse(booking));
     }
 
+    @GetMapping("/{id}/price")
+    public ResponseEntity<Map<String, Integer>> getCalculatedPrice(@PathVariable int id) {
+        int price = bookingQueryUseCase.getCalculatedPrice(id);
+        return ResponseEntity.ok(Map.of("price", price));
+    }
+
     @GetMapping("/{id}")
     public ResponseEntity<BookingResponse> getById(@PathVariable int id) {
         Booking booking = bookingQueryUseCase.getById(id);
@@ -105,7 +112,8 @@ public class BookingRestAdapter {
                 booking.getEndDate(),
                 booking.getPersonCount(),
                 booking.getBookingPrice(),
-                booking.getPaymentStatus() != null ? booking.getPaymentStatus().name() : null
+                booking.getPaymentStatus() != null ? booking.getPaymentStatus().name() : null,
+                booking.getPromocodeName()
         );
     }
 }

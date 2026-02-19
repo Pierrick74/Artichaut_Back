@@ -18,4 +18,5 @@ public class BookingResponse {
     private Integer personCount;
     private Integer bookingPrice;
     private String paymentStatus;
+    private String promocode;
 }

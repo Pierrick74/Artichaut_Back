@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.Optional;
 
 public interface BookingJpaRepository {
-
     Booking create(CreateBookingCommand command);
     Booking update(int id, CreateBookingCommand command);
     Optional<Booking> findById(int id);

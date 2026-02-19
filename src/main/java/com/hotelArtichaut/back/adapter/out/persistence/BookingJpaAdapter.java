@@ -5,8 +5,10 @@ import com.hotelArtichaut.back.domain.model.Booking;
 import com.hotelArtichaut.back.domain.model.PaymentStatus;
 import com.hotelArtichaut.back.domain.port.in.CreateBookingCommand;
 import com.hotelArtichaut.back.adapter.out.persistence.entity.BookingJpaEntity;
+import com.hotelArtichaut.back.adapter.out.persistence.entity.PromocodeJpaEntity;
 import com.hotelArtichaut.back.adapter.out.persistence.repository.BookingJpaRepository;
 import com.hotelArtichaut.back.adapter.out.persistence.repository.BookingSpringDataRepository;
+import com.hotelArtichaut.back.adapter.out.persistence.repository.PromocodeSpringDataRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -18,6 +20,7 @@ import java.util.Optional;
 public class BookingJpaAdapter implements BookingJpaRepository {
 
     private final BookingSpringDataRepository bookingSpringDataRepository;
+    private final PromocodeSpringDataRepository promocodeSpringDataRepository;
 
     @Override
     public Booking create(CreateBookingCommand command) {
@@ -76,6 +79,11 @@ public class BookingJpaAdapter implements BookingJpaRepository {
     }
 
     private BookingJpaEntity toEntity(Booking booking) {
+        PromocodeJpaEntity promocodeEntity = null;
+        if (booking.getIdPromoCode() != 0) {
+            promocodeEntity = promocodeSpringDataRepository.findById(booking.getIdPromoCode())
+                    .orElse(null);
+        }
         return new BookingJpaEntity(
                 booking.getId(),
                 booking.getIdClient(),
@@ -86,7 +94,7 @@ public class BookingJpaAdapter implements BookingJpaRepository {
                 booking.getBookingPrice(),
                 booking.isPayed(),
                 booking.isPro(),
-                booking.getIdPromoCode(),
+                promocodeEntity,
                 booking.getPaymentStatus(),
                 booking.getPayementToken()
         );
@@ -103,7 +111,8 @@ public class BookingJpaAdapter implements BookingJpaRepository {
                 entity.getBookingPrice(),
                 entity.isPayed(),
                 entity.isPro(),
-                entity.getIdPromoCode(),
+                entity.getPromocode() != null ? entity.getPromocode().getId() : 0,
+                entity.getPromocode() != null ? entity.getPromocode().getName() : null,
                 entity.getPaymentStatus(),
                 entity.getPayementToken()
         );
