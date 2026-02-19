@@ -11,8 +11,8 @@ import org.springframework.context.annotation.Configuration;
 public class BeanConfiguration {
 
     @Bean
-    public BookingDomainService bookingDomainService(BookingJpaRepository bookingJpaRepository) {
-        return new BookingDomainService(bookingJpaRepository);
+    public BookingDomainService bookingDomainService(BookingJpaRepository bookingJpaRepository, PromocodeDomainService promocodeDomainService) {
+        return new BookingDomainService(bookingJpaRepository, promocodeDomainService);
     }
 
     @Bean

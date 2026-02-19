@@ -1,20 +1,26 @@
 package com.hotelArtichaut.back.domain.service;
 
 import com.hotelArtichaut.back.adapter.out.persistence.repository.BookingJpaRepository;
+import com.hotelArtichaut.back.domain.exception.BookingNotFoundException;
 import com.hotelArtichaut.back.domain.model.Booking;
 import com.hotelArtichaut.back.domain.model.PaymentStatus;
+import com.hotelArtichaut.back.domain.model.Promocode;
 import com.hotelArtichaut.back.domain.port.in.BookingCommandUseCase;
 import com.hotelArtichaut.back.domain.port.in.BookingQueryUseCase;
 import com.hotelArtichaut.back.domain.port.in.CreateBookingCommand;
-import com.hotelArtichaut.back.domain.exception.BookingNotFoundException;
+import com.hotelArtichaut.back.domain.port.in.PromocodeQueryUseCase;
+
+import java.time.LocalDate;
 import java.util.List;
 
 public class BookingDomainService implements BookingCommandUseCase, BookingQueryUseCase {
 
     private final BookingJpaRepository bookingJpaRepository;
+    private final PromocodeQueryUseCase promocodeQueryUseCase;
 
-    public BookingDomainService(BookingJpaRepository bookingJpaRepository) {
+    public BookingDomainService(BookingJpaRepository bookingJpaRepository, PromocodeQueryUseCase promocodeQueryUseCase) {
         this.bookingJpaRepository = bookingJpaRepository;
+        this.promocodeQueryUseCase = promocodeQueryUseCase;
     }
 
     @Override
@@ -54,7 +60,16 @@ public class BookingDomainService implements BookingCommandUseCase, BookingQuery
     public Booking applyPromocode(int bookingId, String promocodeName) {
         Booking booking = bookingJpaRepository.findById(bookingId)
                 .orElseThrow(() -> new BookingNotFoundException(bookingId));
-        // TODO: logique de calcul du promocode
+
+        Promocode promocode = promocodeQueryUseCase.getByName(promocodeName);
+
+        if (!promocodeQueryUseCase.isValid(promocodeName, LocalDate.now())) {
+            throw new IllegalArgumentException("Promocode '" + promocodeName + "' is expired or not yet active");
+        }
+
+        booking.setIdPromoCode(promocode.getId());
+        booking.setPromocodeName(promocode.getName());
+
         return bookingJpaRepository.save(booking);
     }
 
@@ -74,5 +89,20 @@ public class BookingDomainService implements BookingCommandUseCase, BookingQuery
     @Override
     public List<Booking> getAll() {
         return bookingJpaRepository.findAll();
+    }
+
+    @Override
+    public int getCalculatedPrice(int bookingId) {
+        Booking booking = bookingJpaRepository.findById(bookingId)
+                .orElseThrow(() -> new BookingNotFoundException(bookingId));
+
+        int basePrice = booking.getBookingPrice();
+
+        if (booking.getIdPromoCode() == 0) {
+            return basePrice;
+        }
+
+        Promocode promocode = promocodeQueryUseCase.getById(booking.getIdPromoCode());
+        return Math.round(basePrice * (1 - promocode.getReduction() / 100));
     }
 }
