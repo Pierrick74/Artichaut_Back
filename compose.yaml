@@ -1,0 +1,16 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: artichaut-db-dev
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: artichaut
+      MYSQL_USER: artichaut_user
+      MYSQL_PASSWORD: artichaut_password
+    ports:
+      - "3309:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+volumes:
+  mysql_data:
