@@ -20,3 +20,4 @@ BookingRequest {
     private Boolean isPro;
     private String promocodeName;
 }
+
