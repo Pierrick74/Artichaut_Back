@@ -572,3 +572,6 @@ $RECYCLE.BIN/
 
 #targets
 .target
+
+# Claude Code
+CLAUDE.md
