@@ -105,7 +105,8 @@ public class BookingRestAdapter {
                 booking.getEndDate(),
                 booking.getPersonCount(),
                 booking.getBookingPrice(),
-                booking.getPaymentStatus() != null ? booking.getPaymentStatus().name() : null
+                booking.getPaymentStatus() != null ? booking.getPaymentStatus().name() : null,
+                booking.getPromocodeName()
         );
     }
 }
