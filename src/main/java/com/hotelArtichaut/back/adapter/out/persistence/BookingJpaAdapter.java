@@ -1,5 +1,6 @@
 package com.hotelArtichaut.back.adapter.out.persistence;
 
+import com.hotelArtichaut.back.domain.exception.BookingAlreadyExistsException;
 import com.hotelArtichaut.back.domain.model.Booking;
 import com.hotelArtichaut.back.domain.model.PaymentStatus;
 import com.hotelArtichaut.back.domain.port.in.CreateBookingCommand;
@@ -20,6 +21,10 @@ public class BookingJpaAdapter implements BookingJpaRepository {
 
     @Override
     public Booking create(CreateBookingCommand command) {
+
+        if (!isRoomIsAvailable(command)) {
+            throw new BookingAlreadyExistsException(command.getRoomId());
+        }
         BookingJpaEntity entity = new BookingJpaEntity();
         entity.setIdClient(command.getClientId());
         entity.setIdRoom(command.getRoomId());
@@ -102,5 +107,17 @@ public class BookingJpaAdapter implements BookingJpaRepository {
                 entity.getPaymentStatus(),
                 entity.getPayementToken()
         );
+    }
+
+    private Boolean isRoomIsAvailable(CreateBookingCommand command) {
+        List<BookingJpaEntity> conflicts = bookingSpringDataRepository
+                .findByIdRoomAndBeginDateLessThanEqualAndEndDateGreaterThanEqual(
+                        command.getRoomId(), command.getEndDate(), command.getBeginDate());
+
+        if (!conflicts.isEmpty()) { return false; }
+
+        //TODO check if room is available
+
+        return true;
     }
 }
