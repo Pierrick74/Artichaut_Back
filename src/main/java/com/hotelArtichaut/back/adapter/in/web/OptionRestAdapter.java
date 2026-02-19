@@ -1,0 +1,91 @@
+package com.hotelArtichaut.back.adapter.in.web;
+
+import com.hotelArtichaut.back.domain.model.Option;
+import com.hotelArtichaut.back.domain.model.PriceMode;
+import com.hotelArtichaut.back.domain.port.in.CreateOptionCommand;
+import com.hotelArtichaut.back.domain.port.in.OptionCommandUseCase;
+import com.hotelArtichaut.back.domain.port.in.OptionQueryUseCase;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.Arrays;
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/options")
+@RequiredArgsConstructor
+public class OptionRestAdapter {
+
+    private final OptionCommandUseCase optionCommandUseCase;
+    private final OptionQueryUseCase optionQueryUseCase;
+
+    @PostMapping
+    public ResponseEntity<OptionResponse> create(@RequestBody OptionRequest request) {
+        CreateOptionCommand command = new CreateOptionCommand(
+                request.getPriceOption(),
+                request.getNameOption(),
+                parsePriceMode(request.getPriceMode())
+        );
+        Option option = optionCommandUseCase.create(command);
+        return ResponseEntity.status(HttpStatus.CREATED).body(toResponse(option));
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<OptionResponse> update(@PathVariable int id, @RequestBody OptionRequest request) {
+        CreateOptionCommand command = new CreateOptionCommand(
+                request.getPriceOption(),
+                request.getNameOption(),
+                parsePriceMode(request.getPriceMode())
+        );
+        Option option = optionCommandUseCase.update(id, command);
+        return ResponseEntity.ok(toResponse(option));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable int id) {
+        optionCommandUseCase.delete(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<OptionResponse> getById(@PathVariable int id) {
+        Option option = optionQueryUseCase.getById(id);
+        return ResponseEntity.ok(toResponse(option));
+    }
+
+    @GetMapping("/search")
+    public ResponseEntity<List<OptionResponse>> getByName(@RequestParam String name) {
+        List<OptionResponse> responses = optionQueryUseCase.getByName(name).stream()
+                .map(this::toResponse)
+                .toList();
+        return ResponseEntity.ok(responses);
+    }
+
+    @GetMapping
+    public ResponseEntity<List<OptionResponse>> getAll() {
+        List<OptionResponse> responses = optionQueryUseCase.getAll().stream()
+                .map(this::toResponse)
+                .toList();
+        return ResponseEntity.ok(responses);
+    }
+
+    private PriceMode parsePriceMode(String value) {
+        return Arrays.stream(PriceMode.values())
+                .filter(mode -> mode.name().equalsIgnoreCase(value.toUpperCase()))
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Invalid priceMode: '" + value + "'. Accepted values: " + Arrays.toString(PriceMode.values())
+                ));
+    }
+
+    private OptionResponse toResponse(Option option) {
+        return new OptionResponse(
+                option.getId(),
+                option.getPriceOption(),
+                option.getNameOption(),
+                option.getPriceMode() != null ? option.getPriceMode().name() : null
+        );
+    }
+}
