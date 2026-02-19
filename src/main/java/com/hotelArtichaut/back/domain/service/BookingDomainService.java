@@ -19,27 +19,14 @@ public class BookingDomainService implements BookingCommandUseCase, BookingQuery
 
     @Override
     public Booking create(CreateBookingCommand command) {
-        Booking booking = new Booking();
-        booking.setIdClient(command.getClientId());
-        booking.setIdRoom(command.getRoomId());
-        booking.setBeginDate(command.getBeginDate());
-        booking.setEndDate(command.getEndDate());
-        booking.setPersonCount(command.getPersonCount());
-        booking.setPro(command.getIsPro());
-        booking.setPaymentStatus(PaymentStatus.PENDING);
-        return bookingJpaRepository.save(booking);
+        return bookingJpaRepository.create(command);
     }
 
     @Override
     public Booking update(int id, CreateBookingCommand command) {
-        Booking booking = bookingJpaRepository.findById(id)
+        bookingJpaRepository.findById(id)
                 .orElseThrow(() -> new BookingNotFoundException(id));
-        booking.setIdRoom(command.getRoomId());
-        booking.setBeginDate(command.getBeginDate());
-        booking.setEndDate(command.getEndDate());
-        booking.setPersonCount(command.getPersonCount());
-        booking.setPro(command.getIsPro());
-        return bookingJpaRepository.save(booking);
+        return bookingJpaRepository.update(id, command);
     }
 
     @Override
