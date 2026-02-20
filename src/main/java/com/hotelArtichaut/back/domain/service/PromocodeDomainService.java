@@ -1,7 +1,6 @@
 package com.hotelArtichaut.back.domain.service;
 
 import com.hotelArtichaut.back.adapter.out.persistence.repository.PromocodeJpaRepository;
-import com.hotelArtichaut.back.domain.exception.BookingNotFoundException;
 import com.hotelArtichaut.back.domain.exception.PromocodeNotFoundException;
 import com.hotelArtichaut.back.domain.model.Promocode;
 import com.hotelArtichaut.back.domain.port.in.PromocodeCommandUseCase;
@@ -27,7 +26,8 @@ public class PromocodeDomainService implements PromocodeCommandUseCase, Promocod
     public Promocode update(int id, Promocode promocode) {
         promocodeJpaRepository.findById(id)
                 .orElseThrow(() -> new PromocodeNotFoundException(id));
-        return promocodeJpaRepository.update(id, promocode);
+        promocode.setId(id);
+        return promocodeJpaRepository.save(promocode);
     }
 
     @Override

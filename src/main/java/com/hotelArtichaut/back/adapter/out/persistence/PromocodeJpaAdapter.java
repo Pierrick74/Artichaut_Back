@@ -24,18 +24,6 @@ public class PromocodeJpaAdapter implements PromocodeJpaRepository {
     }
 
     @Override
-    public Promocode update(int id, Promocode promocode) {
-        PromocodeJpaEntity entity = promocodeSpringDataRepository.findById(id)
-                .orElseThrow();
-        entity.setName(promocode.getName());
-        entity.setReduction(promocode.getReduction());
-        entity.setBeginDate(promocode.getBeginDate());
-        entity.setEndDate(promocode.getEndDate());
-        PromocodeJpaEntity saved = promocodeSpringDataRepository.save(entity);
-        return toDomain(saved);
-    }
-
-    @Override
     public Optional<Promocode> findById(int id) {
         return promocodeSpringDataRepository.findById(id).map(this::toDomain);
     }
