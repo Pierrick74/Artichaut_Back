@@ -2,7 +2,6 @@ package com.hotelArtichaut.back.adapter.in.web;
 
 import com.hotelArtichaut.back.domain.model.Option;
 import com.hotelArtichaut.back.domain.model.PriceMode;
-import com.hotelArtichaut.back.domain.port.in.CreateOptionCommand;
 import com.hotelArtichaut.back.domain.port.in.OptionCommandUseCase;
 import com.hotelArtichaut.back.domain.port.in.OptionQueryUseCase;
 import lombok.RequiredArgsConstructor;
@@ -23,24 +22,26 @@ public class OptionRestAdapter {
 
     @PostMapping
     public ResponseEntity<OptionResponse> create(@RequestBody OptionRequest request) {
-        CreateOptionCommand command = new CreateOptionCommand(
+        Option option = new Option(
+                0,
                 request.getPriceOption(),
                 request.getNameOption(),
                 parsePriceMode(request.getPriceMode())
         );
-        Option option = optionCommandUseCase.create(command);
-        return ResponseEntity.status(HttpStatus.CREATED).body(toResponse(option));
+        Option created = optionCommandUseCase.create(option);
+        return ResponseEntity.status(HttpStatus.CREATED).body(toResponse(created));
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<OptionResponse> update(@PathVariable int id, @RequestBody OptionRequest request) {
-        CreateOptionCommand command = new CreateOptionCommand(
+        Option option = new Option(
+                0,
                 request.getPriceOption(),
                 request.getNameOption(),
                 parsePriceMode(request.getPriceMode())
         );
-        Option option = optionCommandUseCase.update(id, command);
-        return ResponseEntity.ok(toResponse(option));
+        Option updated = optionCommandUseCase.update(id, option);
+        return ResponseEntity.ok(toResponse(updated));
     }
 
     @DeleteMapping("/{id}")

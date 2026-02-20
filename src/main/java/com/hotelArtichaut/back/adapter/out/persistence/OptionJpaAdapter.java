@@ -4,7 +4,6 @@ import com.hotelArtichaut.back.adapter.out.persistence.entity.OptionJpaEntity;
 import com.hotelArtichaut.back.adapter.out.persistence.repository.OptionJpaRepository;
 import com.hotelArtichaut.back.adapter.out.persistence.repository.OptionSpringDataRepository;
 import com.hotelArtichaut.back.domain.model.Option;
-import com.hotelArtichaut.back.domain.port.in.CreateOptionCommand;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,26 +16,6 @@ import java.util.Optional;
 public class OptionJpaAdapter implements OptionJpaRepository {
 
     private final OptionSpringDataRepository optionSpringDataRepository;
-
-    @Override
-    public Option create(CreateOptionCommand command) {
-        OptionJpaEntity entity = new OptionJpaEntity();
-        entity.setPriceOption(command.getPriceOption());
-        entity.setNameOption(command.getNameOption());
-        entity.setPriceMode(command.getPriceMode());
-        OptionJpaEntity saved = optionSpringDataRepository.save(entity);
-        return toDomain(saved);
-    }
-
-    @Override
-    public Option update(int id, CreateOptionCommand command) {
-        OptionJpaEntity entity = optionSpringDataRepository.findById(id).orElseThrow();
-        entity.setPriceOption(command.getPriceOption());
-        entity.setNameOption(command.getNameOption());
-        entity.setPriceMode(command.getPriceMode());
-        OptionJpaEntity saved = optionSpringDataRepository.save(entity);
-        return toDomain(saved);
-    }
 
     @Override
     public Option save(Option option) {

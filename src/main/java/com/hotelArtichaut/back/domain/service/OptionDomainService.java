@@ -3,7 +3,6 @@ package com.hotelArtichaut.back.domain.service;
 import com.hotelArtichaut.back.adapter.out.persistence.repository.OptionJpaRepository;
 import com.hotelArtichaut.back.domain.exception.OptionNotFoundException;
 import com.hotelArtichaut.back.domain.model.Option;
-import com.hotelArtichaut.back.domain.port.in.CreateOptionCommand;
 import com.hotelArtichaut.back.domain.port.in.OptionCommandUseCase;
 import com.hotelArtichaut.back.domain.port.in.OptionQueryUseCase;
 
@@ -18,15 +17,16 @@ public class OptionDomainService implements OptionCommandUseCase, OptionQueryUse
     }
 
     @Override
-    public Option create(CreateOptionCommand command) {
-        return optionJpaRepository.create(command);
+    public Option create(Option option) {
+        return optionJpaRepository.save(option);
     }
 
     @Override
-    public Option update(int id, CreateOptionCommand command) {
+    public Option update(int id, Option option) {
         optionJpaRepository.findById(id)
                 .orElseThrow(() -> new OptionNotFoundException(id));
-        return optionJpaRepository.update(id, command);
+        option.setId(id);
+        return optionJpaRepository.save(option);
     }
 
     @Override
