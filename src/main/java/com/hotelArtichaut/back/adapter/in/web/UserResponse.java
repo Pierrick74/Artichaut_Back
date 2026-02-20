@@ -13,6 +13,7 @@ import java.time.LocalDate;
 public class UserResponse {
     private int idUser;
     private String nameUser;
+    private String surnameUser;
     private String emailUser;
     private String passwordUser;
     private String loginToken;
