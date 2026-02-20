@@ -12,15 +12,19 @@
 /home/user/Documents/artichaud/Artichaut_Back/src/main/java/com/hotelArtichaut/back/adapter/in/web/PromocodeResponse.java
 /home/user/Documents/artichaud/Artichaut_Back/src/main/java/com/hotelArtichaut/back/adapter/in/web/PromocodeRestAdapter.java
 /home/user/Documents/artichaud/Artichaut_Back/src/main/java/com/hotelArtichaut/back/adapter/out/persistence/BookingJpaAdapter.java
+/home/user/Documents/artichaud/Artichaut_Back/src/main/java/com/hotelArtichaut/back/adapter/out/persistence/NewsJpaAdapter.java
 /home/user/Documents/artichaud/Artichaut_Back/src/main/java/com/hotelArtichaut/back/adapter/out/persistence/OptionBookingJpaAdapter.java
 /home/user/Documents/artichaud/Artichaut_Back/src/main/java/com/hotelArtichaut/back/adapter/out/persistence/OptionJpaAdapter.java
 /home/user/Documents/artichaud/Artichaut_Back/src/main/java/com/hotelArtichaut/back/adapter/out/persistence/PromocodeJpaAdapter.java
 /home/user/Documents/artichaud/Artichaut_Back/src/main/java/com/hotelArtichaut/back/adapter/out/persistence/entity/BookingJpaEntity.java
+/home/user/Documents/artichaud/Artichaut_Back/src/main/java/com/hotelArtichaut/back/adapter/out/persistence/entity/NewsJpaEntity.java
 /home/user/Documents/artichaud/Artichaut_Back/src/main/java/com/hotelArtichaut/back/adapter/out/persistence/entity/OptionBookingJpaEntity.java
 /home/user/Documents/artichaud/Artichaut_Back/src/main/java/com/hotelArtichaut/back/adapter/out/persistence/entity/OptionJpaEntity.java
 /home/user/Documents/artichaud/Artichaut_Back/src/main/java/com/hotelArtichaut/back/adapter/out/persistence/entity/PromocodeJpaEntity.java
 /home/user/Documents/artichaud/Artichaut_Back/src/main/java/com/hotelArtichaut/back/adapter/out/persistence/repository/BookingJpaRepository.java
 /home/user/Documents/artichaud/Artichaut_Back/src/main/java/com/hotelArtichaut/back/adapter/out/persistence/repository/BookingSpringDataRepository.java
+/home/user/Documents/artichaud/Artichaut_Back/src/main/java/com/hotelArtichaut/back/adapter/out/persistence/repository/NewsJpaRepository.java
+/home/user/Documents/artichaud/Artichaut_Back/src/main/java/com/hotelArtichaut/back/adapter/out/persistence/repository/NewsSpringDataRepository.java
 /home/user/Documents/artichaud/Artichaut_Back/src/main/java/com/hotelArtichaut/back/adapter/out/persistence/repository/OptionBookingJpaRepository.java
 /home/user/Documents/artichaud/Artichaut_Back/src/main/java/com/hotelArtichaut/back/adapter/out/persistence/repository/OptionBookingSpringDataRepository.java
 /home/user/Documents/artichaud/Artichaut_Back/src/main/java/com/hotelArtichaut/back/adapter/out/persistence/repository/OptionJpaRepository.java
@@ -33,6 +37,7 @@
 /home/user/Documents/artichaud/Artichaut_Back/src/main/java/com/hotelArtichaut/back/domain/exception/OptionNotFoundException.java
 /home/user/Documents/artichaud/Artichaut_Back/src/main/java/com/hotelArtichaut/back/domain/exception/PromocodeNotFoundException.java
 /home/user/Documents/artichaud/Artichaut_Back/src/main/java/com/hotelArtichaut/back/domain/model/Booking.java
+/home/user/Documents/artichaud/Artichaut_Back/src/main/java/com/hotelArtichaut/back/domain/model/News.java
 /home/user/Documents/artichaud/Artichaut_Back/src/main/java/com/hotelArtichaut/back/domain/model/Option.java
 /home/user/Documents/artichaud/Artichaut_Back/src/main/java/com/hotelArtichaut/back/domain/model/OptionBooking.java
 /home/user/Documents/artichaud/Artichaut_Back/src/main/java/com/hotelArtichaut/back/domain/model/PaymentStatus.java
