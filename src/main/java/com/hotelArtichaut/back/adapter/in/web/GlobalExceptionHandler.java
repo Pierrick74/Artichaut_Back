@@ -2,6 +2,7 @@ package com.hotelArtichaut.back.adapter.in.web;
 
 import com.hotelArtichaut.back.domain.exception.BookingAlreadyExistsException;
 import com.hotelArtichaut.back.domain.exception.BookingNotFoundException;
+import com.hotelArtichaut.back.domain.exception.OptionBookingNotFoundException;
 import com.hotelArtichaut.back.domain.exception.OptionNotFoundException;
 import com.hotelArtichaut.back.domain.exception.PromocodeNotFoundException;
 import org.springframework.http.HttpStatus;
@@ -28,6 +29,12 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(PromocodeNotFoundException.class)
     public ResponseEntity<Map<String, String>> handlePromocodeNotFound(PromocodeNotFoundException ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(Map.of("error", ex.getMessage()));
+    }
+
+    @ExceptionHandler(OptionBookingNotFoundException.class)
+    public ResponseEntity<Map<String, String>> handleOptionBookingNotFound(OptionBookingNotFoundException ex) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(Map.of("error", ex.getMessage()));
     }

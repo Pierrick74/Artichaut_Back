@@ -1,6 +1,7 @@
 package com.hotelArtichaut.back.domain.port.in;
 
 import com.hotelArtichaut.back.domain.model.Booking;
+import com.hotelArtichaut.back.domain.model.OptionBooking;
 import com.hotelArtichaut.back.domain.model.PaymentStatus;
 
 public interface BookingCommandUseCase {
@@ -10,4 +11,6 @@ public interface BookingCommandUseCase {
     void delete(int id);
     Booking updatePayment(int id, PaymentStatus paymentStatus);
     Booking applyPromocode(int bookingId, String promocodeName);
+    Booking addOption(int bookingId, OptionBooking optionBooking);
+    Booking removeOption(int bookingId, int optionBookingId);
 }

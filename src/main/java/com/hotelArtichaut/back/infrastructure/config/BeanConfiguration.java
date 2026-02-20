@@ -1,6 +1,7 @@
 package com.hotelArtichaut.back.infrastructure.config;
 
 import com.hotelArtichaut.back.adapter.out.persistence.repository.BookingJpaRepository;
+import com.hotelArtichaut.back.adapter.out.persistence.repository.OptionBookingJpaRepository;
 import com.hotelArtichaut.back.adapter.out.persistence.repository.OptionJpaRepository;
 import com.hotelArtichaut.back.adapter.out.persistence.repository.PromocodeJpaRepository;
 import com.hotelArtichaut.back.domain.service.BookingDomainService;
@@ -13,8 +14,8 @@ import org.springframework.context.annotation.Configuration;
 public class BeanConfiguration {
 
     @Bean
-    public BookingDomainService bookingDomainService(BookingJpaRepository bookingJpaRepository, PromocodeDomainService promocodeDomainService) {
-        return new BookingDomainService(bookingJpaRepository, promocodeDomainService);
+    public BookingDomainService bookingDomainService(BookingJpaRepository bookingJpaRepository, OptionBookingJpaRepository optionBookingJpaRepository, PromocodeDomainService promocodeDomainService) {
+        return new BookingDomainService(bookingJpaRepository, optionBookingJpaRepository, promocodeDomainService);
     }
 
     @Bean

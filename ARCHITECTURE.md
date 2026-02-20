@@ -1,320 +1,153 @@
 # Architecture Hexagonale — Artichaut Back
 
-Guide pour les nouveaux développeurs : comprendre où développer et quelles annotations utiliser.
-
----
-
-## Schéma d'architecture
+## Structure des fichiers
 
 ```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                            CLIENT (Vue.js)                                  │
-└──────────────────────────────────┬──────────────────────────────────────────┘
-                                   │ HTTP (JSON)
-                                   ▼
-┌─────────────────────────────────────────────────────────────────────────────┐
-│  ADAPTER IN — Web  (adapter/in/web/)                                        │
-│                                                                             │
-│  ┌──────────────────┐  ┌──────────────────┐  ┌────────────────────┐         │
-│  │ BookingRestAdapter│  │OptionRestAdapter │  │PromocodeRestAdapter│        │
-│  │ @RestController   │  │ @RestController  │  │ @RestController    │        │
-│  └───────┬──────────┘  └───────┬──────────┘  └────────┬───────────┘         │
-│          │                     │                      │                     │
-│  ┌───────┴──────────┐  ┌──────┴───────────┐  ┌───────┴───────────┐          │
-│  │ BookingRequest    │  │ OptionRequest    │  │ PromocodeRequest  │  DTOs   │
-│  │ BookingResponse   │  │ OptionResponse   │  │ PromocodeResponse │         │
-│  └──────────────────┘  └──────────────────┘  └───────────────────┘          │
-│                                                                             │
-│  ┌──────────────────────────────────────────────────────────────┐           │
-│  │ GlobalExceptionHandler  @RestControllerAdvice                │           │
-│  └──────────────────────────────────────────────────────────────┘           │
-└──────────────────────────────────┬──────────────────────────────────────────┘
-                                   │ appelle les Ports IN (interfaces)
-                                   ▼
-┌─────────────────────────────────────────────────────────────────────────────┐
-│  DOMAIN  (domain/)                          ⚠ AUCUNE annotation Spring/JPA  │
-│                                                                             │
-│  ┌─ port/in/ (interfaces) ──────────────────────────────────────────┐       │
-│  │  BookingCommandUseCase    OptionCommandUseCase   PromocodeCmd... │       │
-│  │  BookingQueryUseCase      OptionQueryUseCase     PromocodeQry... │       │
-│  │  CreateBookingCommand     CreateOptionCommand    CreatePromo...  │       │
-│  └──────────────────────────────────┬───────────────────────────────┘       │
-│                                     │ implémenté par                        │
-│  ┌─ service/ ───────────────────────┴───────────────────────────────┐       │
-│  │  BookingDomainService  OptionDomainService  PromocodeDomainSvc   │       │
-│  │  (logique métier pure — pas d'annotation Spring)                 │       │
-│  └──────────────────────────────────┬───────────────────────────────┘       │
-│                                     │ utilise                               │
-│  ┌─ port/out/ (interfaces) ─────────┴───────────────────────────────┐       │
-│  │  BookingJpaRepository  OptionJpaRepository  PromocodeJpaRepo     │       │
-│  └──────────────────────────────────┬───────────────────────────────┘       │
-│                                     │                                       │
-│  ┌─ model/ ─────────────────────────┼───────────────────────────────┐       │
-│  │  Booking    Option    Promocode  │  PaymentStatus    PriceMode   │       │
-│  │  (@Data @Builder — Lombok only)  │                               │       │
-│  └──────────────────────────────────┼───────────────────────────────┘       │
-│                                     │                                       │
-│  ┌─ exception/ ─────────────────────┼───────────────────────────────┐       │
-│  │  BookingNotFoundException        │  BookingAlreadyExistsException│       │
-│  │  OptionNotFoundException         │  PromocodeNotFoundException   │       │
-│  └──────────────────────────────────┼───────────────────────────────┘       │
-└──────────────────────────────────────┬──────────────────────────────────────┘
-                                       │ implémenté par les Adapters OUT
-                                       ▼
-┌─────────────────────────────────────────────────────────────────────────────┐
-│  ADAPTER OUT — Persistence  (adapter/out/persistence/)                      │
-│                                                                             │
-│  ┌─ JPA Adapters (@Component) ──────────────────────────────────────┐       │
-│  │  BookingJpaAdapter   OptionJpaAdapter   PromocodeJpaAdapter      │       │
-│  │  (mapping Entity ↔ Domain Model)                                 │       │
-│  └──────────────────────────────────┬───────────────────────────────┘       │
-│                                     │ utilise                               │
-│  ┌─ Spring Data Repositories ───────┴───────────────────────────────┐       │
-│  │  BookingSpringDataRepository  extends JpaRepository              │       │
-│  │  OptionSpringDataRepository   extends JpaRepository              │       │
-│  │  PromocodeSpringDataRepository extends JpaRepository             │       │
-│  └──────────────────────────────────┬───────────────────────────────┘       │
-│                                     │ persiste                              │
-│  ┌─ JPA Entities (@Entity) ─────────┴───────────────────────────────┐       │
-│  │  BookingJpaEntity   OptionJpaEntity   PromocodeJpaEntity         │       │
-│  └──────────────────────────────────────────────────────────────────┘       │
-└──────────────────────────────────┬──────────────────────────────────────────┘
-                                   │
-                                   ▼
-┌─────────────────────────────────────────────────────────────────────────────┐
-│  INFRASTRUCTURE  (infrastructure/config/)                                    │
-│                                                                             │
-│  BeanConfiguration  @Configuration @Bean  (câblage des services domaine)    │
-│  SecurityConfiguration  @Configuration    (CORS, CSRF, auth)                │
-└─────────────────────────────────────────────────────────────────────────────┘
-                                   │
-                                   ▼
-                          ┌─────────────────┐
-                          │   MySQL (JPA)    │
-                          └─────────────────┘
+src/main/java/com/hotelArtichaut/back/
+│
+├── domain/                        # Coeur métier — AUCUN import Spring/JPA
+│   ├── model/                     # Entités métier (POJO Lombok)
+│   ├── port/in/                   # Interfaces use cases + objets Command
+│   ├── service/                   # Implémentation logique métier
+│   └── exception/                 # Exceptions métier
+│
+├── adapter/
+│   ├── in/web/                    # Adapter entrant (HTTP)
+│   │   ├── *RestAdapter.java      # Controllers (@RestController)
+│   │   ├── *Request.java          # DTOs entrants
+│   │   └── *Response.java         # DTOs sortants
+│   │
+│   └── out/persistence/           # Adapter sortant (BDD)
+│       ├── *JpaAdapter.java       # Implémente le port, fait le mapping (@Component)
+│       ├── entity/*JpaEntity.java # Entités JPA (@Entity)
+│       └── repository/
+│           ├── *JpaRepository.java          # Interface port (contrat domaine)
+│           └── *SpringDataRepository.java   # Interface Spring Data (extends JpaRepository<E,ID>)
+│
+└── infrastructure/config/         # Configuration Spring (@Configuration, @Bean)
 ```
 
 ---
 
-## Flux d'une requête HTTP
+## Points clés
 
-```
-1. Le client envoie une requête HTTP
-                │
-2. Le Controller (@RestController) reçoit la requête
-   → Désérialise le JSON en DTO (Request)
-                │
-3. Le Controller appelle le Port IN (interface UseCase)
-                │
-4. Le Domain Service exécute la logique métier
-   → Manipule les modèles du domaine
-   → Appelle le Port OUT (interface Repository) si besoin
-                │
-5. Le JPA Adapter (@Component) implémente le Port OUT
-   → Convertit Domain Model → JPA Entity
-   → Appelle le Spring Data Repository
-   → Convertit JPA Entity → Domain Model
-                │
-6. Le Controller convertit le Domain Model en DTO (Response)
-   → Retourne la réponse HTTP au client
-```
+### 1. Lombok — Getters, setters et constructeurs automatiques
 
----
+Lombok génère le code boilerplate à la compilation. Pas besoin d'écrire les getters/setters/constructeurs manuellement.
 
-## Où développer ? Guide par couche
-
-### 1. Domain — `domain/`
-
-> Le coeur de l'application. C'est ici que vit la logique métier.
-
-| Sous-dossier | Quoi y mettre | Annotations autorisées |
-|---|---|---|
-| `domain/model/` | Entités métier (POJO) et enums | `@Data` `@Builder` `@NoArgsConstructor` `@AllArgsConstructor` (Lombok uniquement) |
-| `domain/port/in/` | Interfaces des use cases + objets Command | `@Data` (Lombok uniquement sur les Commands) |
-| `domain/port/out/` | Interfaces des repositories (contrats) | **Aucune** |
-| `domain/service/` | Implémentation de la logique métier | **Aucune** (les beans sont déclarés dans `BeanConfiguration`) |
-| `domain/exception/` | Exceptions métier (`extends RuntimeException`) | **Aucune** |
-
-**Interdit dans le domaine** : `@Entity`, `@Component`, `@Service`, `@Repository`, `@RestController`, `@Autowired`, tout import `jakarta.*` ou `org.springframework.*`.
-
----
-
-### 2. Adapter IN (Web) — `adapter/in/web/`
-
-> Point d'entrée HTTP. Reçoit les requêtes, délègue au domaine, retourne les réponses.
-
-| Type de classe | Convention de nommage | Annotations à utiliser |
-|---|---|---|
-| Controller | `*RestAdapter` | `@RestController` `@RequestMapping("/api/...")` `@RequiredArgsConstructor` |
-| DTO Requête | `*Request` | `@Data` `@NoArgsConstructor` `@AllArgsConstructor` |
-| DTO Réponse | `*Response` | `@Data` `@NoArgsConstructor` `@AllArgsConstructor` |
-| Gestion d'erreurs | `GlobalExceptionHandler` | `@RestControllerAdvice` `@ExceptionHandler(...)` |
-
-**Annotations sur les méthodes des Controllers :**
-
-| Annotation | Utilisation |
+| Annotation | Ce qu'elle génère |
 |---|---|
-| `@GetMapping` | Lecture d'une ressource |
-| `@PostMapping` | Création d'une ressource |
-| `@PutMapping` | Mise à jour complète |
-| `@PatchMapping` | Mise à jour partielle |
-| `@DeleteMapping` | Suppression |
-| `@PathVariable` | Paramètre dans l'URL (`/api/bookings/{id}`) |
-| `@RequestParam` | Paramètre de requête (`?name=value`) |
-| `@RequestBody` | Corps JSON de la requête |
+| `@Data` | Getters + setters + `equals()` + `hashCode()` + `toString()` |
+| `@Builder` | Pattern builder : `Booking.builder().idClient(1).build()` |
+| `@NoArgsConstructor` | Constructeur sans arguments : `new Booking()` |
+| `@AllArgsConstructor` | Constructeur avec tous les champs : `new Booking(id, idClient, ...)` |
+| `@RequiredArgsConstructor` | Constructeur avec les champs `final` (utilisé pour l'injection de dépendances) |
 
----
-
-### 3. Adapter OUT (Persistence) — `adapter/out/persistence/`
-
-> Accès à la base de données. Convertit entre modèles du domaine et entités JPA.
-
-| Type de classe | Convention de nommage | Annotations à utiliser |
-|---|---|---|
-| Entité JPA | `*JpaEntity` | `@Entity` `@Table(name="...")` `@Data` `@Builder` `@NoArgsConstructor` `@AllArgsConstructor` |
-| Adapter de persistence | `*JpaAdapter` | `@Component` `@RequiredArgsConstructor` |
-| Interface domaine du repo | `*JpaRepository` | **Aucune** (interface pure dans `adapter/out/persistence/repository/`) |
-| Interface Spring Data | `*SpringDataRepository` | Hérite de `JpaRepository<Entity, Integer>` |
-
-**Annotations JPA sur les champs des entités :**
-
-| Annotation | Utilisation |
-|---|---|
-| `@Id` | Clé primaire |
-| `@GeneratedValue(strategy = GenerationType.IDENTITY)` | Auto-incrément |
-| `@Column(nullable = false)` | Colonne obligatoire |
-| `@Column(unique = true)` | Valeur unique |
-| `@Enumerated(EnumType.STRING)` | Enum stocké en texte |
-| `@ManyToOne` | Relation N-1 |
-| `@JoinColumn(name = "...")` | Colonne de jointure |
-| `@Transactional` | Sur les méthodes de suppression custom |
-
----
-
-### 4. Infrastructure — `infrastructure/config/`
-
-> Configuration Spring : câblage des beans et sécurité.
-
-| Type de classe | Annotations à utiliser |
-|---|---|
-| Configuration des beans domaine | `@Configuration` + `@Bean` sur chaque méthode factory |
-| Configuration sécurité | `@Configuration` + `@Bean` pour `SecurityFilterChain` |
-
-**Pourquoi `@Bean` dans `BeanConfiguration` ?**
-Les services du domaine n'ont pas d'annotations Spring. On les instancie manuellement via `@Bean` pour respecter l'isolation du domaine.
-
+Exemple concret — ce code :
 ```java
-@Configuration
-public class BeanConfiguration {
-    @Bean
-    public BookingDomainService bookingDomainService(
-            BookingJpaRepository bookingJpaRepository,
-            PromocodeDomainService promocodeDomainService) {
-        return new BookingDomainService(bookingJpaRepository, promocodeDomainService);
-    }
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class Option {
+    private int id;
+    private int priceOption;
+    private String nameOption;
+}
+```
+Génère automatiquement : `getId()`, `setId()`, `getPriceOption()`, `setPriceOption()`, `getNameOption()`, `setNameOption()`, `equals()`, `hashCode()`, `toString()`, `Option.builder()`, `new Option()`, `new Option(id, priceOption, nameOption)`.
+
+Pour l'injection de dépendances, `@RequiredArgsConstructor` évite d'écrire le constructeur :
+```java
+@Component
+@RequiredArgsConstructor
+public class BookingJpaAdapter {
+    private final BookingSpringDataRepository bookingSpringDataRepository; // injecté automatiquement
 }
 ```
 
 ---
 
-## Checklist : ajouter une nouvelle fonctionnalité
+### 2. Relations JPA — `@ManyToOne` sauvegarde uniquement l'id
 
-Exemple : ajouter la gestion des **Chambres (Room)**.
+Quand une entité JPA a une relation `@ManyToOne`, on passe l'**objet entité complet** en Java, mais Hibernate stocke **uniquement la FK (l'id)** en base.
 
+```java
+// Dans OptionBookingJpaEntity :
+@ManyToOne
+@JoinColumn(name = "id_booking", nullable = false)
+private BookingJpaEntity booking;    // objet complet en Java
+
+@ManyToOne
+@JoinColumn(name = "id_option", nullable = false)
+private OptionJpaEntity option;      // objet complet en Java
 ```
-1. domain/model/Room.java
-   → @Data @Builder — le modèle métier
 
-2. domain/port/in/RoomCommandUseCase.java
-   → Interface : create(), update(), delete()
+A la sauvegarde, Hibernate génère :
+```sql
+INSERT INTO option_booking (id_booking, id_option, option_quantity) VALUES (3, 7, 2)
+-- Hibernate extrait automatiquement booking.getId() → 3 et option.getId() → 7
+```
 
-3. domain/port/in/RoomQueryUseCase.java
-   → Interface : getById(), getAll()
+C'est pour ça que dans le JpaAdapter, on charge les entités référencées avant de sauvegarder :
+```java
+// Dans OptionBookingJpaAdapter.toEntity() :
+BookingJpaEntity bookingEntity = bookingSpringDataRepository.findById(optionBooking.getIdBooking())
+        .orElseThrow(() -> new RuntimeException("Booking not found"));
+OptionJpaEntity optionEntity = optionSpringDataRepository.findById(optionBooking.getIdOption())
+        .orElseThrow(() -> new RuntimeException("Option not found"));
 
-4. domain/port/in/CreateRoomCommand.java
-   → @Data — objet de commande
+return new OptionBookingJpaEntity(id, bookingEntity, optionEntity, quantity);
+```
 
-5. domain/port/out/ → (l'interface repository est dans adapter/out/persistence/repository/)
-   adapter/out/persistence/repository/RoomJpaRepository.java
-   → Interface : save(), findById(), findAll(), deleteById()
-
-6. domain/service/RoomDomainService.java
-   → Implémente RoomCommandUseCase + RoomQueryUseCase
-   → Aucune annotation Spring
-
-7. domain/exception/RoomNotFoundException.java
-   → extends RuntimeException
-
-8. adapter/out/persistence/entity/RoomJpaEntity.java
-   → @Entity @Table(name="room")
-
-9. adapter/out/persistence/repository/RoomSpringDataRepository.java
-   → extends JpaRepository<RoomJpaEntity, Integer>
-
-10. adapter/out/persistence/RoomJpaAdapter.java
-    → @Component — implémente RoomJpaRepository
-    → Mapping Entity ↔ Domain Model
-
-11. adapter/in/web/RoomRequest.java + RoomResponse.java
-    → @Data — DTOs
-
-12. adapter/in/web/RoomRestAdapter.java
-    → @RestController @RequestMapping("/api/rooms")
-
-13. infrastructure/config/BeanConfiguration.java
-    → Ajouter @Bean roomDomainService(...)
-
-14. adapter/in/web/GlobalExceptionHandler.java
-    → Ajouter @ExceptionHandler(RoomNotFoundException.class)
+Le modèle domaine reste simple avec des `int` (pas de dépendance JPA) :
+```java
+// Dans domain/model/OptionBooking :
+private int idBooking;   // juste l'id
+private int idOption;    // juste l'id
 ```
 
 ---
 
-## Résumé des annotations par couche
+### 3. Règle de dépendance
 
 ```
-┌─────────────────┬──────────────────────────────────────────────────┐
-│     COUCHE       │              ANNOTATIONS                        │
-├─────────────────┼──────────────────────────────────────────────────┤
-│                 │  @Data  @Builder                                 │
-│  DOMAIN         │  @NoArgsConstructor  @AllArgsConstructor         │
-│  (model,service)│  (Lombok uniquement — AUCUN Spring/JPA)          │
-├─────────────────┼──────────────────────────────────────────────────┤
-│  ADAPTER IN     │  @RestController  @RequestMapping                │
-│  (web)          │  @GetMapping @PostMapping @PutMapping            │
-│                 │  @PatchMapping @DeleteMapping                    │
-│                 │  @PathVariable @RequestParam @RequestBody        │
-│                 │  @RestControllerAdvice @ExceptionHandler         │
-│                 │  @RequiredArgsConstructor                        │
-│                 │  @Data (DTOs)                                    │
-├─────────────────┼──────────────────────────────────────────────────┤
-│  ADAPTER OUT    │  @Entity @Table @Id @GeneratedValue              │
-│  (persistence)  │  @Column @Enumerated @ManyToOne @JoinColumn      │
-│                 │  @Component @Transactional                       │
-│                 │  @RequiredArgsConstructor                        │
-│                 │  @Data @Builder (Entities)                       │
-│                 │  JpaRepository<E, ID> (Spring Data)              │
-├─────────────────┼──────────────────────────────────────────────────┤
-│  INFRASTRUCTURE │  @Configuration  @Bean                           │
-│  (config)       │  @SpringBootApplication                          │
-└─────────────────┴──────────────────────────────────────────────────┘
+  Adapter IN (web)  →  DOMAIN  ←  Adapter OUT (persistence)
+```
+
+Les dépendances pointent toujours **vers le domaine**. Le domaine ne connait ni Spring, ni JPA, ni les controllers.
+
+---
+
+### 4. Flux d'une requête
+
+```
+Client HTTP
+  → Controller (désérialise JSON → DTO Request)
+    → Port IN (interface UseCase)
+      → Domain Service (logique métier)
+        → Port OUT (interface Repository)
+          → JPA Adapter (Domain Model ↔ JPA Entity)
+            → Spring Data Repository
+              → MySQL
 ```
 
 ---
 
-## Rappel : la règle de dépendance
+## Checklist : ajouter une nouvelle entité
 
-```
-        Adapter IN (web)
-              │
-              ▼
-    ┌───── DOMAIN ─────┐
-    │  (ne dépend de   │
-    │   rien d'autre)  │
-    └──────────────────┘
-              ▲
-              │
-        Adapter OUT (persistence)
-```
+Exemple : ajouter **Room**.
 
-**Les dépendances pointent toujours vers le domaine.** Le domaine ne connait ni Spring, ni JPA, ni les controllers, ni les entités de la base.
+1. `domain/model/Room.java` — POJO Lombok
+2. `domain/port/in/RoomCommandUseCase.java` — interface (create, update, delete)
+3. `domain/port/in/RoomQueryUseCase.java` — interface (getById, getAll)
+4. `domain/service/RoomDomainService.java` — logique métier, aucune annotation Spring
+5. `domain/exception/RoomNotFoundException.java` — extends RuntimeException
+6. `adapter/out/persistence/repository/RoomJpaRepository.java` — interface port (save, findById, deleteById...)
+7. `adapter/out/persistence/repository/RoomSpringDataRepository.java` — extends JpaRepository
+8. `adapter/out/persistence/entity/RoomJpaEntity.java` — @Entity @Table
+9. `adapter/out/persistence/RoomJpaAdapter.java` — @Component, mapping toEntity/toDomain
+10. `adapter/in/web/RoomRequest.java` + `RoomResponse.java` — DTOs
+11. `adapter/in/web/RoomRestAdapter.java` — @RestController
+12. `infrastructure/config/BeanConfiguration.java` — ajouter @Bean
+13. `adapter/in/web/GlobalExceptionHandler.java` — ajouter @ExceptionHandler
