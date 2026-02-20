@@ -1,0 +1,80 @@
+package com.hotelArtichaut.back.adapter.in.web;
+
+import com.hotelArtichaut.back.domain.model.User;
+import com.hotelArtichaut.back.domain.model.PaymentStatus;
+import com.hotelArtichaut.back.domain.port.in.UserCommandUseCase;
+import com.hotelArtichaut.back.domain.port.in.UserQueryUseCase;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Map;
+
+@RestController
+@RequestMapping("/api/bookings")
+@RequiredArgsConstructor
+public class UserRestAdapter {
+
+    private final UserCommandUseCase userCommandUseCase;
+    private final UserQueryUseCase userQueryUseCase;
+
+    @PostMapping
+    public ResponseEntity<UserResponse> create(@RequestBody UserRequest request) {
+        User command = new User(
+                0,
+                request.getNameUser(),
+                request.getSurnameUser(),
+                request.getEmailUser(),
+                request.getPasswordUser()
+        );
+        User command = userCommandUseCase.create(command);
+        return ResponseEntity.status(HttpStatus.CREATED).body(toResponse(command));
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<UserResponse> update(@PathVariable int id, @RequestBody UserRequest request) {
+        User command = new User(
+                id,
+                request.getNameUser(),
+                request.getSurnameUser(),
+                request.getEmailUser(),
+                request.getPasswordUser()
+        );
+        User user = userCommandUseCase.update(id, command);
+        return ResponseEntity.ok(toResponse(user));
+    }
+
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable int id) {
+        userCommandUseCase.delete(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<UserResponse> getById(@PathVariable int id) {
+        User user = userQueryUseCase.getById(id);
+        return ResponseEntity.ok(toResponse(user));
+    }
+
+
+    @GetMapping
+    public ResponseEntity<List<UserResponse>> getAll() {
+        List<UserResponse> responses = userQueryUseCase.getAll().stream()
+                .map(this::toResponse)
+                .toList();
+        return ResponseEntity.ok(responses);
+    }
+
+    private UserResponse toResponse(User user) {
+        return new UserResponse(
+                user.getIdUser(),
+                user.getNameUser(),
+                user.getSurnameUser(),
+                user.getEmailUser(),
+                ""
+        );
+    }
+}

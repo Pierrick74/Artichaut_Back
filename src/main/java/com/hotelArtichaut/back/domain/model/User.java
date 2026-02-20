@@ -1,4 +1,4 @@
-package com.hotelArtichaut.back.domain.port.in;
+package com.hotelArtichaut.back.domain.model;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -6,8 +6,8 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class CreateUserCommand {
-    private int id_user;
+public class User {
+    private int idUser;
     private String nameUser;
     private String surnameUser;
     private String emailUser;

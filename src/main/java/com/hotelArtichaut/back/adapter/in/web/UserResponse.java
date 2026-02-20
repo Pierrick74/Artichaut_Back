@@ -15,7 +15,6 @@ public class UserResponse {
     private String nameUser;
     private String surnameUser;
     private String emailUser;
-    private String passwordUser;
     private String loginToken;
 
 }
