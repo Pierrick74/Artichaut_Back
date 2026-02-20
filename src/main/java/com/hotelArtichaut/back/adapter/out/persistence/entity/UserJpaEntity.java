@@ -22,4 +22,16 @@ public class UserJpaEntity {
 
     @Column(nullable = false)
     private String surnameUser;
+
+    @Column(nullable  = false)
+    private String emailUser;
+
+    @Column(nullable =  false)
+    private String passwordUser;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private com.hotelArtichaut.back.domain.model.PaymentStatus UserRole;
+
+
 }
