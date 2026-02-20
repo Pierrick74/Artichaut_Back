@@ -5,6 +5,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
+import java.util.List;
 
 @Data
 @NoArgsConstructor
@@ -19,4 +20,5 @@ public class BookingResponse {
     private Integer bookingPrice;
     private String paymentStatus;
     private String promocode;
+    private List<OptionBookingResponse> optionBookings;
 }
