@@ -7,7 +7,6 @@ import com.hotelArtichaut.back.domain.model.PaymentStatus;
 import com.hotelArtichaut.back.domain.model.Promocode;
 import com.hotelArtichaut.back.domain.port.in.BookingCommandUseCase;
 import com.hotelArtichaut.back.domain.port.in.BookingQueryUseCase;
-import com.hotelArtichaut.back.domain.port.in.CreateBookingCommand;
 import com.hotelArtichaut.back.domain.port.in.PromocodeQueryUseCase;
 
 import java.time.LocalDate;
@@ -24,15 +23,17 @@ public class BookingDomainService implements BookingCommandUseCase, BookingQuery
     }
 
     @Override
-    public Booking create(CreateBookingCommand command) {
-        return bookingJpaRepository.create(command);
+    public Booking create(Booking booking) {
+        booking.setPaymentStatus(PaymentStatus.PENDING);
+        return bookingJpaRepository.save(booking);
     }
 
     @Override
-    public Booking update(int id, CreateBookingCommand command) {
+    public Booking update(int id, Booking booking) {
         bookingJpaRepository.findById(id)
                 .orElseThrow(() -> new BookingNotFoundException(id));
-        return bookingJpaRepository.update(id, command);
+        booking.setId(id);
+        return bookingJpaRepository.save(booking);
     }
 
     @Override

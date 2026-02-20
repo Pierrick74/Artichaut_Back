@@ -4,7 +4,6 @@ import com.hotelArtichaut.back.domain.model.Booking;
 import com.hotelArtichaut.back.domain.model.PaymentStatus;
 import com.hotelArtichaut.back.domain.port.in.BookingCommandUseCase;
 import com.hotelArtichaut.back.domain.port.in.BookingQueryUseCase;
-import com.hotelArtichaut.back.domain.port.in.CreateBookingCommand;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -23,32 +22,44 @@ public class BookingRestAdapter {
 
     @PostMapping
     public ResponseEntity<BookingResponse> create(@RequestBody BookingRequest request) {
-        CreateBookingCommand command = new CreateBookingCommand(
+        Booking booking = new Booking(
+                0,
                 request.getClientId(),
                 request.getRoomId(),
                 request.getBeginDate(),
                 request.getEndDate(),
                 request.getPersonCount(),
+                0,
+                false,
                 request.getIsPro(),
-                request.getPromocodeName()
+                0,
+                request.getPromocodeName(),
+                null,
+                null
         );
-        Booking booking = bookingCommandUseCase.create(command);
-        return ResponseEntity.status(HttpStatus.CREATED).body(toResponse(booking));
+        Booking created = bookingCommandUseCase.create(booking);
+        return ResponseEntity.status(HttpStatus.CREATED).body(toResponse(created));
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<BookingResponse> update(@PathVariable int id, @RequestBody BookingRequest request) {
-        CreateBookingCommand command = new CreateBookingCommand(
+        Booking booking = new Booking(
+                0,
                 request.getClientId(),
                 request.getRoomId(),
                 request.getBeginDate(),
                 request.getEndDate(),
                 request.getPersonCount(),
+                0,
+                false,
                 request.getIsPro(),
-                request.getPromocodeName()
+                0,
+                request.getPromocodeName(),
+                null,
+                null
         );
-        Booking booking = bookingCommandUseCase.update(id, command);
-        return ResponseEntity.ok(toResponse(booking));
+        Booking updated = bookingCommandUseCase.update(id, booking);
+        return ResponseEntity.ok(toResponse(updated));
     }
 
     @PatchMapping("/{id}/cancel")

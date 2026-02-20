@@ -4,8 +4,8 @@ import com.hotelArtichaut.back.domain.model.Booking;
 import com.hotelArtichaut.back.domain.model.PaymentStatus;
 
 public interface BookingCommandUseCase {
-    Booking create(CreateBookingCommand command);
-    Booking update(int id, CreateBookingCommand command);
+    Booking create(Booking booking);
+    Booking update(int id, Booking booking);
     void cancel(int id);
     void delete(int id);
     Booking updatePayment(int id, PaymentStatus paymentStatus);

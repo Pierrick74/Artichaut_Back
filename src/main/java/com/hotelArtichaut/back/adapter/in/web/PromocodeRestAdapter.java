@@ -20,24 +20,26 @@ public class PromocodeRestAdapter {
 
     @PostMapping
     public ResponseEntity<PromocodeResponse> create(@RequestBody PromocodeRequest request) {
-        Promocode promocode = Promocode.builder()
-                .name(request.getName())
-                .reduction(request.getReduction())
-                .beginDate(request.getStartDate())
-                .endDate(request.getEndDate())
-                .build();
+        Promocode promocode = new Promocode(
+                0,
+                request.getName(),
+                request.getReduction(),
+                request.getStartDate(),
+                request.getEndDate()
+        );
         Promocode saved = promocodeCommandUseCase.save(promocode);
         return ResponseEntity.status(HttpStatus.CREATED).body(toResponse(saved));
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<PromocodeResponse> update(@PathVariable int id, @RequestBody PromocodeRequest request) {
-        Promocode promocode = Promocode.builder()
-                .name(request.getName())
-                .reduction(request.getReduction())
-                .beginDate(request.getStartDate())
-                .endDate(request.getEndDate())
-                .build();
+        Promocode promocode = new Promocode(
+                0,
+                request.getName(),
+                request.getReduction(),
+                request.getStartDate(),
+                request.getEndDate()
+        );
         Promocode updated = promocodeCommandUseCase.update(id, promocode);
         return ResponseEntity.ok(toResponse(updated));
     }
