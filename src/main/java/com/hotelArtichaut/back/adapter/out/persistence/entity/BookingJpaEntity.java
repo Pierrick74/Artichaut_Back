@@ -54,7 +54,7 @@ public class BookingJpaEntity {
     private boolean isPro;
 
     @ManyToOne
-    @JoinColumn(name = "id_promo_code")
+    @JoinColumn(name = "id_promo_code", nullable = true)
     private PromocodeJpaEntity promocode;
 
     @Enumerated(EnumType.STRING)
