@@ -12,3 +12,4 @@ public class OptionRequest {
     private String nameOption;
     private String priceMode;
 }
+//TODO changer le input price ????

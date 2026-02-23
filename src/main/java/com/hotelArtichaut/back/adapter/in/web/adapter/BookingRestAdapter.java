@@ -26,11 +26,25 @@ public class BookingRestAdapter {
     private final BookingCommandUseCase bookingCommandUseCase;
     private final BookingQueryUseCase bookingQueryUseCase;
 
+    @GetMapping
+    public ResponseEntity<List<BookingResponse>> getAll() {
+        List<BookingResponse> responses = bookingQueryUseCase.getAll().stream()
+                .map(this::toResponse)
+                .toList();
+        return ResponseEntity.ok(responses);
+    }
+
     @PostMapping
     public ResponseEntity<BookingResponse> create(@RequestBody BookingRequest request) {
         Booking booking = toBooking(request);
         Booking created = bookingCommandUseCase.create(booking);
         return ResponseEntity.status(HttpStatus.CREATED).body(toResponse(created));
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<BookingResponse> getById(@PathVariable int id) {
+        Booking booking = bookingQueryUseCase.getById(id);
+        return ResponseEntity.ok(toResponse(booking));
     }
 
     @PutMapping("/{id}")
@@ -70,23 +84,9 @@ public class BookingRestAdapter {
         return ResponseEntity.ok(Map.of("price", price));
     }
 
-    @GetMapping("/{id}")
-    public ResponseEntity<BookingResponse> getById(@PathVariable int id) {
-        Booking booking = bookingQueryUseCase.getById(id);
-        return ResponseEntity.ok(toResponse(booking));
-    }
-
     @GetMapping("/client/{clientId}")
     public ResponseEntity<List<BookingResponse>> getByClient(@PathVariable int clientId) {
         List<BookingResponse> responses = bookingQueryUseCase.getByClient(clientId).stream()
-                .map(this::toResponse)
-                .toList();
-        return ResponseEntity.ok(responses);
-    }
-
-    @GetMapping
-    public ResponseEntity<List<BookingResponse>> getAll() {
-        List<BookingResponse> responses = bookingQueryUseCase.getAll().stream()
                 .map(this::toResponse)
                 .toList();
         return ResponseEntity.ok(responses);
