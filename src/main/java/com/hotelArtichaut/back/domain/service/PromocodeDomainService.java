@@ -1,10 +1,10 @@
 package com.hotelArtichaut.back.domain.service;
 
-import com.hotelArtichaut.back.adapter.out.persistence.repository.PromocodeJpaRepository;
+import com.hotelArtichaut.back.adapter.out.persistence.repository.promocode.PromocodeJpaRepository;
 import com.hotelArtichaut.back.domain.exception.PromocodeNotFoundException;
 import com.hotelArtichaut.back.domain.model.Promocode;
-import com.hotelArtichaut.back.domain.port.in.PromocodeCommandUseCase;
-import com.hotelArtichaut.back.domain.port.in.PromocodeQueryUseCase;
+import com.hotelArtichaut.back.domain.port.in.promocode.PromocodeCommandUseCase;
+import com.hotelArtichaut.back.domain.port.in.promocode.PromocodeQueryUseCase;
 
 import java.time.LocalDate;
 import java.util.List;

@@ -1,8 +1,8 @@
 package com.hotelArtichaut.back.adapter.out.persistence;
 
 import com.hotelArtichaut.back.adapter.out.persistence.entity.OptionJpaEntity;
-import com.hotelArtichaut.back.adapter.out.persistence.repository.OptionJpaRepository;
-import com.hotelArtichaut.back.adapter.out.persistence.repository.OptionSpringDataRepository;
+import com.hotelArtichaut.back.adapter.out.persistence.repository.option.OptionJpaRepository;
+import com.hotelArtichaut.back.adapter.out.persistence.repository.option.OptionSpringDataRepository;
 import com.hotelArtichaut.back.domain.model.Option;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;

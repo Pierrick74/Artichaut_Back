@@ -1,9 +1,9 @@
 package com.hotelArtichaut.back.infrastructure.config;
 
-import com.hotelArtichaut.back.adapter.out.persistence.repository.BookingJpaRepository;
-import com.hotelArtichaut.back.adapter.out.persistence.repository.OptionBookingJpaRepository;
-import com.hotelArtichaut.back.adapter.out.persistence.repository.OptionJpaRepository;
-import com.hotelArtichaut.back.adapter.out.persistence.repository.PromocodeJpaRepository;
+import com.hotelArtichaut.back.adapter.out.persistence.repository.booking.BookingJpaRepository;
+import com.hotelArtichaut.back.adapter.out.persistence.repository.option.OptionBookingJpaRepository;
+import com.hotelArtichaut.back.adapter.out.persistence.repository.option.OptionJpaRepository;
+import com.hotelArtichaut.back.adapter.out.persistence.repository.promocode.PromocodeJpaRepository;
 import com.hotelArtichaut.back.domain.service.BookingDomainService;
 import com.hotelArtichaut.back.domain.service.OptionDomainService;
 import com.hotelArtichaut.back.domain.service.PromocodeDomainService;

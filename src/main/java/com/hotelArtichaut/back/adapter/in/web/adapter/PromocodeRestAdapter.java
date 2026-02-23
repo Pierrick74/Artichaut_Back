@@ -1,8 +1,10 @@
-package com.hotelArtichaut.back.adapter.in.web;
+package com.hotelArtichaut.back.adapter.in.web.adapter;
 
+import com.hotelArtichaut.back.adapter.in.web.promocode.PromocodeRequest;
+import com.hotelArtichaut.back.adapter.in.web.promocode.PromocodeResponse;
 import com.hotelArtichaut.back.domain.model.Promocode;
-import com.hotelArtichaut.back.domain.port.in.PromocodeCommandUseCase;
-import com.hotelArtichaut.back.domain.port.in.PromocodeQueryUseCase;
+import com.hotelArtichaut.back.domain.port.in.promocode.PromocodeCommandUseCase;
+import com.hotelArtichaut.back.domain.port.in.promocode.PromocodeQueryUseCase;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

@@ -1,5 +1,6 @@
-package com.hotelArtichaut.back.adapter.in.web;
+package com.hotelArtichaut.back.adapter.in.web.booking;
 
+import com.hotelArtichaut.back.adapter.in.web.option.OptionBookingResponse;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;

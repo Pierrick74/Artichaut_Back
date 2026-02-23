@@ -1,4 +1,4 @@
-package com.hotelArtichaut.back.domain.port.in;
+package com.hotelArtichaut.back.domain.port.in.booking;
 
 import com.hotelArtichaut.back.domain.model.Booking;
 

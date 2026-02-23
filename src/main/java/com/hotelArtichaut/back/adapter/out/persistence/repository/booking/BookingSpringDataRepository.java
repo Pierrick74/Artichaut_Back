@@ -1,4 +1,4 @@
-package com.hotelArtichaut.back.adapter.out.persistence.repository;
+package com.hotelArtichaut.back.adapter.out.persistence.repository.booking;
 
 import com.hotelArtichaut.back.adapter.out.persistence.entity.BookingJpaEntity;
 import org.springframework.data.jpa.repository.JpaRepository;

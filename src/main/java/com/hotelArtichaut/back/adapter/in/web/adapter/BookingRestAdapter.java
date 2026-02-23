@@ -1,10 +1,14 @@
-package com.hotelArtichaut.back.adapter.in.web;
+package com.hotelArtichaut.back.adapter.in.web.adapter;
 
+import com.hotelArtichaut.back.adapter.in.web.booking.BookingRequest;
+import com.hotelArtichaut.back.adapter.in.web.booking.BookingResponse;
+import com.hotelArtichaut.back.adapter.in.web.option.OptionBookingRequest;
+import com.hotelArtichaut.back.adapter.in.web.option.OptionBookingResponse;
 import com.hotelArtichaut.back.domain.model.Booking;
 import com.hotelArtichaut.back.domain.model.OptionBooking;
 import com.hotelArtichaut.back.domain.model.PaymentStatus;
-import com.hotelArtichaut.back.domain.port.in.BookingCommandUseCase;
-import com.hotelArtichaut.back.domain.port.in.BookingQueryUseCase;
+import com.hotelArtichaut.back.domain.port.in.booking.BookingCommandUseCase;
+import com.hotelArtichaut.back.domain.port.in.booking.BookingQueryUseCase;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

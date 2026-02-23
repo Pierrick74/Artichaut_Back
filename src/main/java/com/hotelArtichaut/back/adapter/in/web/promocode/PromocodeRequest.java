@@ -1,4 +1,4 @@
-package com.hotelArtichaut.back.adapter.in.web;
+package com.hotelArtichaut.back.adapter.in.web.promocode;
 
 
 import lombok.AllArgsConstructor;

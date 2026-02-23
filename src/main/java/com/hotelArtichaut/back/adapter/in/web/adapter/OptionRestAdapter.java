@@ -1,9 +1,11 @@
-package com.hotelArtichaut.back.adapter.in.web;
+package com.hotelArtichaut.back.adapter.in.web.adapter;
 
+import com.hotelArtichaut.back.adapter.in.web.option.OptionRequest;
+import com.hotelArtichaut.back.adapter.in.web.option.OptionResponse;
 import com.hotelArtichaut.back.domain.model.Option;
 import com.hotelArtichaut.back.domain.model.PriceMode;
-import com.hotelArtichaut.back.domain.port.in.OptionCommandUseCase;
-import com.hotelArtichaut.back.domain.port.in.OptionQueryUseCase;
+import com.hotelArtichaut.back.domain.port.in.option.OptionCommandUseCase;
+import com.hotelArtichaut.back.domain.port.in.option.OptionQueryUseCase;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
