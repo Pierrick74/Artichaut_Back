@@ -1,4 +1,66 @@
 package com.hotelArtichaut.back.domain.service;
 
-public class RoomDomainService {
+import com.hotelArtichaut.back.adapter.out.persistence.repository.RoomJpaRepository;
+import com.hotelArtichaut.back.domain.exception.RoomNotFoundException;
+import com.hotelArtichaut.back.domain.model.Room;
+import com.hotelArtichaut.back.domain.port.in.CreateRoomCommand;
+import com.hotelArtichaut.back.domain.port.in.RoomCommandUseCase;
+import com.hotelArtichaut.back.domain.port.in.RoomQueryUseCase;
+
+import java.util.List;
+
+public class RoomDomainService implements RoomCommandUseCase, RoomQueryUseCase {
+
+    private final RoomJpaRepository roomJpaRepository;
+
+    public RoomDomainService(RoomJpaRepository roomJpaRepository) {
+        this.roomJpaRepository = roomJpaRepository;
+    }
+
+
+    @Override
+    public Room create(CreateRoomCommand command) {
+        return roomJpaRepository.create(command);
+    }
+
+    @Override
+    public Room update(int idRoom, CreateRoomCommand command) {
+        roomJpaRepository.findById(idRoom)
+                .orElseThrow(() -> new RoomNotFoundException(idRoom));
+        return roomJpaRepository.update(idRoom, command);
+    }
+
+    @Override
+    public void delete(int idRoom) {
+        roomJpaRepository.findById(idRoom)
+                .orElseThrow(() -> new RoomNotFoundException(idRoom));
+        roomJpaRepository.delete(idRoom);
+    }
+
+
+
+    @Override
+    public Room getById(int idRoom) {
+        return roomJpaRepository.findById(idRoom)
+                .orElseThrow(() -> new RoomNotFoundException(idRoom));
+    }
+
+    @Override
+    public List<Room> getAll() {
+        return roomJpaRepository.findAll();
+    }
+
+    @Override
+    public List<Room> getByNumber(int roomNumber) {
+        return roomJpaRepository.findByNumber(roomNumber)
+                .map(List::of)
+                .orElse(List.of());
+    }
+
+    @Override
+    public boolean isAvailable(int idRoom) {
+        return roomJpaRepository.findById(idRoom)
+                .map(Room::isAvailable)
+                .orElse(false);
+    }
 }
