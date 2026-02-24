@@ -287,4 +287,43 @@ public class PromocodeRestAdapterTestIT {
         assertThat(response.getBody()).contains("les dates sont invalide");
     }
 
+    // ==================== DELETE /api/promocodes/{id} ====================
+
+    @Test
+    void test_GivenDatabaseHavePromocode_WhenDeletePromocode_ThenShouldReceive200() {
+        // Given
+        ResponseEntity<PromocodeResponse> created = restTemplate.postForEntity("/api/promocodes",
+                createPromocodeRequest(PROMOCODE_NAME, PROMOCODE_REDUCTION, START_DATE, END_DATE),
+                PromocodeResponse.class);
+        int id = created.getBody().getId();
+
+        // When
+        ResponseEntity<Void> response = restTemplate.exchange(
+                "/api/promocodes/" + id,
+                HttpMethod.DELETE,
+                null,
+                Void.class
+        );
+
+        // Then
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
+    }
+
+    @Test
+    void test_GivenDatabaseHavePromocode_WhenPutPromocodeWithInvalideDate_ThenShouldReceive404() {
+        // Given : table vide (cleared in @BeforeEach)
+
+        // When
+        ResponseEntity<String> response = restTemplate.exchange(
+                "/api/promocodes/99999",
+                HttpMethod.DELETE,
+                null,
+                String.class
+        );
+
+        // Then
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+        assertThat(response.getBody()).contains("99999");
+    }
+
 }
