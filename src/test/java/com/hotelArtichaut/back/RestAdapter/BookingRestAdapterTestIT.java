@@ -87,6 +87,40 @@ public class BookingRestAdapterTestIT {
     }
 
     @Test
+    void test_GivenHaveBookingInDatabase_WhenGetOneBooking_ThenShouldReturnTheBooking() {
+        // Given
+        ResponseEntity<BookingResponse> created = restTemplate.postForEntity("/api/bookings",
+                createBookingRequest(CLIENT_1, ROOM_1, START_DATE, END_DATE, PERSON_COUNT, false),
+                BookingResponse.class);
+        int id = created.getBody().getId();
+
+        // When
+        ResponseEntity<BookingResponse> response = restTemplate.getForEntity(
+                "/api/bookings/" + id, BookingResponse.class
+        );
+
+        // Then
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getBody()).isNotNull();
+        assertThat(response.getBody().getId()).isEqualTo(id);
+        assertThat(response.getBody().getClientId()).isEqualTo(CLIENT_1);
+        assertThat(response.getBody().getRoomId()).isEqualTo(ROOM_1);
+    }
+
+    @Test
+    void test_GivenHaveNoBookingInDatabase_WhenGetOneBooking_ThenShouldReturnTheBooking() {
+        // Given : table vide
+
+        // When
+        ResponseEntity<String> response = restTemplate.getForEntity(
+                "/api/bookings/999", String.class
+        );
+
+        // Then
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+    }
+
+    @Test
     void test_GivenNoBookingInDatabase_WhenGetAllBooking_ThenShouldReturnArrayEmpty() {
         // Given : table vide
 
@@ -176,7 +210,6 @@ public class BookingRestAdapterTestIT {
         assertThat(response.getBody()).contains("réservation déjà présente pour ce client");
     }
 
-    @Disabled("En attente de la validation du promocode dans le service")
     @Test
     void test_GivenHaveBookingInDatabase_WhenPostBookingWithUnknownPromocode_ThenShouldReturn400AndPromocodeNotExist() {
         // Given : avoir un promocode en base

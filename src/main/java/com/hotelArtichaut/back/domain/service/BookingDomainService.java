@@ -49,6 +49,18 @@ public class BookingDomainService implements BookingCommandUseCase, BookingQuery
             throw new IllegalArgumentException("réservation déjà présente pour ce client");
         }
 
+        if (booking.getPromocodeName() != null && !booking.getPromocodeName().isEmpty()) {
+            try {
+                Promocode promo = promocodeQueryUseCase.getByName(booking.getPromocodeName());
+                if (!promocodeQueryUseCase.isValid(booking.getPromocodeName(), LocalDate.now())) {
+                    throw new IllegalArgumentException("promocode inconnu ou dépassé");
+                }
+                booking.setIdPromoCode(promo.getId());
+            } catch (com.hotelArtichaut.back.domain.exception.PromocodeNotFoundException e) {
+                throw new IllegalArgumentException("promocode inconnu ou dépassé");
+            }
+        }
+
         booking.setPaymentStatus(PaymentStatus.PENDING);
         Booking saved = bookingJpaRepository.save(booking);
         saveOptionBookings(saved.getId(), booking.getOptionBookings());
@@ -89,16 +101,20 @@ public class BookingDomainService implements BookingCommandUseCase, BookingQuery
         Booking booking = bookingJpaRepository.findById(bookingId)
                 .orElseThrow(() -> new BookingNotFoundException(bookingId));
 
-        Promocode promocode = promocodeQueryUseCase.getByName(promocodeName);
+        try {
+            Promocode promo = promocodeQueryUseCase.getByName(promocodeName);
+            if (!promocodeQueryUseCase.isValid(promo.getName(), LocalDate.now())) {
+                throw new IllegalArgumentException("promocode inconnu ou dépassé");
+            }
 
-        if (!promocodeQueryUseCase.isValid(promocodeName, LocalDate.now())) {
-            throw new IllegalArgumentException("Promocode '" + promocodeName + "' is expired or not yet active");
+            booking.setIdPromoCode(promo.getId());
+            booking.setIdPromoCode(promo.getId());
+            booking.setPromocodeName(promo.getName());
+            return bookingJpaRepository.save(booking);
+
+        } catch (com.hotelArtichaut.back.domain.exception.PromocodeNotFoundException e) {
+            throw new IllegalArgumentException("promocode inconnu ou dépassé");
         }
-
-        booking.setIdPromoCode(promocode.getId());
-        booking.setPromocodeName(promocode.getName());
-
-        return bookingJpaRepository.save(booking);
     }
 
     @Override
