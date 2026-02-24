@@ -69,9 +69,24 @@ public class BookingDomainService implements BookingCommandUseCase, BookingQuery
 
     @Override
     public Booking update(int id, Booking booking) {
-        bookingJpaRepository.findById(id)
+        //TODO check room still available if room change
+        Booking existing = bookingJpaRepository.findById(id)
                 .orElseThrow(() -> new BookingNotFoundException(id));
         booking.setId(id);
+        booking.setPaymentStatus(existing.getPaymentStatus());
+
+        if (booking.getPromocodeName() != null && !booking.getPromocodeName().isEmpty()) {
+            try {
+                Promocode promo = promocodeQueryUseCase.getByName(booking.getPromocodeName());
+                if (!promocodeQueryUseCase.isValid(booking.getPromocodeName(), LocalDate.now())) {
+                    throw new IllegalArgumentException("promocode inconnu ou dépassé");
+                }
+                booking.setIdPromoCode(promo.getId());
+            } catch (com.hotelArtichaut.back.domain.exception.PromocodeNotFoundException e) {
+                throw new IllegalArgumentException("promocode inconnu ou dépassé");
+            }
+        }
+
         return bookingJpaRepository.save(booking);
     }
 
