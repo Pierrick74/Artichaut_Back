@@ -1,8 +1,8 @@
 package com.hotelArtichaut.back.adapter.out.persistence;
 
 import com.hotelArtichaut.back.adapter.out.persistence.entity.PromocodeJpaEntity;
-import com.hotelArtichaut.back.adapter.out.persistence.repository.PromocodeJpaRepository;
-import com.hotelArtichaut.back.adapter.out.persistence.repository.PromocodeSpringDataRepository;
+import com.hotelArtichaut.back.adapter.out.persistence.repository.promocode.PromocodeJpaRepository;
+import com.hotelArtichaut.back.adapter.out.persistence.repository.promocode.PromocodeSpringDataRepository;
 import com.hotelArtichaut.back.domain.model.Promocode;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;

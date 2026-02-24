@@ -1,16 +1,16 @@
 package com.hotelArtichaut.back.domain.service;
 
-import com.hotelArtichaut.back.adapter.out.persistence.repository.BookingJpaRepository;
-import com.hotelArtichaut.back.adapter.out.persistence.repository.OptionBookingJpaRepository;
+import com.hotelArtichaut.back.adapter.out.persistence.repository.booking.BookingJpaRepository;
+import com.hotelArtichaut.back.adapter.out.persistence.repository.option.OptionBookingJpaRepository;
 import com.hotelArtichaut.back.domain.exception.BookingNotFoundException;
 import com.hotelArtichaut.back.domain.exception.OptionBookingNotFoundException;
 import com.hotelArtichaut.back.domain.model.Booking;
 import com.hotelArtichaut.back.domain.model.OptionBooking;
 import com.hotelArtichaut.back.domain.model.PaymentStatus;
 import com.hotelArtichaut.back.domain.model.Promocode;
-import com.hotelArtichaut.back.domain.port.in.BookingCommandUseCase;
-import com.hotelArtichaut.back.domain.port.in.BookingQueryUseCase;
-import com.hotelArtichaut.back.domain.port.in.PromocodeQueryUseCase;
+import com.hotelArtichaut.back.domain.port.in.booking.BookingCommandUseCase;
+import com.hotelArtichaut.back.domain.port.in.booking.BookingQueryUseCase;
+import com.hotelArtichaut.back.domain.port.in.promocode.PromocodeQueryUseCase;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -29,6 +29,26 @@ public class BookingDomainService implements BookingCommandUseCase, BookingQuery
 
     @Override
     public Booking create(Booking booking) {
+        List<Booking> existingBookings = bookingJpaRepository.findAll();
+
+        boolean roomConflict = existingBookings.stream().anyMatch(b ->
+                b.getIdRoom() == booking.getIdRoom() &&
+                b.getBeginDate().equals(booking.getBeginDate()) &&
+                b.getEndDate().equals(booking.getEndDate())
+        );
+        if (roomConflict) {
+            throw new IllegalArgumentException("réservation déjà présente pour cette chambre");
+        }
+
+        boolean clientConflict = existingBookings.stream().anyMatch(b ->
+                b.getIdClient() == booking.getIdClient() &&
+                b.getBeginDate().equals(booking.getBeginDate()) &&
+                b.getEndDate().equals(booking.getEndDate())
+        );
+        if (clientConflict) {
+            throw new IllegalArgumentException("réservation déjà présente pour ce client");
+        }
+
         booking.setPaymentStatus(PaymentStatus.PENDING);
         Booking saved = bookingJpaRepository.save(booking);
         saveOptionBookings(saved.getId(), booking.getOptionBookings());

@@ -1,10 +1,10 @@
 package com.hotelArtichaut.back.domain.service;
 
-import com.hotelArtichaut.back.adapter.out.persistence.repository.OptionJpaRepository;
+import com.hotelArtichaut.back.adapter.out.persistence.repository.option.OptionJpaRepository;
 import com.hotelArtichaut.back.domain.exception.OptionNotFoundException;
 import com.hotelArtichaut.back.domain.model.Option;
-import com.hotelArtichaut.back.domain.port.in.OptionCommandUseCase;
-import com.hotelArtichaut.back.domain.port.in.OptionQueryUseCase;
+import com.hotelArtichaut.back.domain.port.in.option.OptionCommandUseCase;
+import com.hotelArtichaut.back.domain.port.in.option.OptionQueryUseCase;
 
 import java.util.List;
 
