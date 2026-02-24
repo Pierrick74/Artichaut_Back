@@ -7,14 +7,13 @@ import com.hotelArtichaut.back.adapter.out.persistence.entity.PromocodeJpaEntity
 import com.hotelArtichaut.back.adapter.out.persistence.repository.booking.BookingSpringDataRepository;
 import com.hotelArtichaut.back.adapter.out.persistence.repository.option.OptionBookingSpringDataRepository;
 import com.hotelArtichaut.back.adapter.out.persistence.repository.promocode.PromocodeSpringDataRepository;
-import com.hotelArtichaut.back.domain.model.PaymentStatus;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.resttestclient.TestRestTemplate;
 import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.test.context.ActiveProfiles;
@@ -22,8 +21,6 @@ import org.springframework.test.context.ActiveProfiles;
 import java.time.LocalDate;
 import java.util.List;
 
-import static com.hotelArtichaut.back.domain.model.PaymentStatus.CAPTURED;
-import static com.hotelArtichaut.back.domain.model.PaymentStatus.PENDING;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -39,6 +36,8 @@ public class BookingRestAdapterTestIT {
     private static final LocalDate END_DATE = LocalDate.of(2024, 4, 1);
     private static final int PERSON_COUNT = 2;
     private static final String PROMOCODE_VALIDE = "PROMO_VALIDE";
+    private static final String PROMOCODE_INVALIDE = "PROMO_INVALIDE";
+    private static final String PROMOCODE_GONE = "PROMO_GONE";
 
     @Autowired
     private TestRestTemplate restTemplate;
@@ -92,6 +91,16 @@ public class BookingRestAdapterTestIT {
         promocodeSpringDataRepository.save(promocode);
     }
 
+    private void createGonePromocode() {
+        PromocodeJpaEntity promocode = PromocodeJpaEntity.builder()
+                .name(PROMOCODE_GONE)
+                .reduction(10f)
+                .beginDate(LocalDate.now().minusMonths(2))
+                .endDate(LocalDate.now().minusMonths(1))
+                .build();
+        promocodeSpringDataRepository.save(promocode);
+    }
+
     // ==================== GET /api/bookings ====================
 
     @Test
@@ -120,6 +129,7 @@ public class BookingRestAdapterTestIT {
         ResponseEntity<BookingResponse> created = restTemplate.postForEntity("/api/bookings",
                 createBookingRequest(CLIENT_1, ROOM_1, START_DATE, END_DATE, PERSON_COUNT, false),
                 BookingResponse.class);
+        assert created.getBody() != null;
         int id = created.getBody().getId();
 
         // When
@@ -248,6 +258,7 @@ public class BookingRestAdapterTestIT {
         ResponseEntity<BookingResponse> created = restTemplate.postForEntity("/api/bookings",
                 createBookingRequest(CLIENT_1, ROOM_1, START_DATE, END_DATE, PERSON_COUNT, false),
                 BookingResponse.class);
+        assert created.getBody() != null;
         int id = created.getBody().getId();
 
         // When : modifier le booking
@@ -278,6 +289,7 @@ public class BookingRestAdapterTestIT {
         ResponseEntity<BookingResponse> created = restTemplate.postForEntity("/api/bookings",
                 createBookingRequest(CLIENT_1, ROOM_1, START_DATE, END_DATE, PERSON_COUNT, false),
                 BookingResponse.class);
+        assert created.getBody() != null;
         int id = created.getBody().getId();
 
         // When
@@ -306,6 +318,140 @@ public class BookingRestAdapterTestIT {
 
         // Then
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+    }
+
+    // ==================== PATCH /api/bookings/{id}/payment ====================
+
+    @Test
+    void test_GivenHaveBookingInDatabase_WhenupdateBookingpayement_ThenShouldReturnBooking() {
+        // Given : avoir un booking présent
+        ResponseEntity<BookingResponse> created = restTemplate.postForEntity("/api/bookings",
+                createBookingRequest(CLIENT_1, ROOM_1, START_DATE, END_DATE, PERSON_COUNT, false),
+                BookingResponse.class);
+        assert created.getBody() != null;
+        int id = created.getBody().getId();
+        assertThat(created.getBody().getPaymentStatus()).isEqualTo("PENDING");
+
+        // When
+        ResponseEntity<BookingResponse> response = restTemplate.exchange(
+                "/api/bookings/" + id + "/payment?status=CAPTURED",
+                org.springframework.http.HttpMethod.PATCH,
+                null,
+                BookingResponse.class
+        );
+
+        // Then
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getBody()).isNotNull();
+        assertThat(response.getBody().getId()).isEqualTo(id);
+        assertThat(response.getBody().getPaymentStatus()).isEqualTo("CAPTURED");
+    }
+
+    @Test
+    void test_GivenHaveNoBookingInDatabase_WhenupdateBookingpayement_ThenShouldReturn404() {
+        // Given : table vide
+
+        // When
+        ResponseEntity<String> response = restTemplate.exchange(
+                "/api/bookings/999/payment?status=CAPTURED",
+                org.springframework.http.HttpMethod.PATCH,
+                null,
+                String.class
+        );
+
+        // Then
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+    }
+
+    // ==================== PATCH /api/bookings/{id}/promocode ====================
+
+    @Test
+    void test_GivenHaveBookingInDatabase_WhenupdateBookingPromocode_ThenShouldReturnBooking() {
+        // Given : avoir un booking présent + un promocode valide
+        createValidePromocode();
+        ResponseEntity<BookingResponse> created = restTemplate.postForEntity("/api/bookings",
+                createBookingRequest(CLIENT_1, ROOM_1, START_DATE, END_DATE, PERSON_COUNT, false),
+                BookingResponse.class);
+        assert created.getBody() != null;
+        int id = created.getBody().getId();
+
+        // When
+        ResponseEntity<BookingResponse> response = restTemplate.exchange(
+                "/api/bookings/" + id + "/promocode?promocodeName=" + PROMOCODE_VALIDE,
+                org.springframework.http.HttpMethod.PATCH,
+                null,
+                BookingResponse.class
+        );
+
+        // Then
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getBody()).isNotNull();
+        assertThat(response.getBody().getId()).isEqualTo(id);
+        assertThat(response.getBody().getPromocode()).isEqualTo(PROMOCODE_VALIDE);
+    }
+
+    @Test
+    void test_GivenHaveNoBookingInDatabase_WhenupdateBookingPromocode_ThenShouldReturn404() {
+        // Given : table vide
+        createValidePromocode();
+
+        // When
+        ResponseEntity<String> response = restTemplate.exchange(
+                "/api/bookings/999/promocode?promocodeName=" + PROMOCODE_VALIDE,
+                org.springframework.http.HttpMethod.PATCH,
+                null,
+                String.class
+        );
+
+        // Then
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+    }
+
+
+    @Test
+    void test_GivenHaveBookingInDatabase_WhenupdateBookingPromocodeInvalide_ThenShouldReturn404() {
+        // Given : avoir un booking présent + un promocode valide
+        createValidePromocode();
+        ResponseEntity<BookingResponse> created = restTemplate.postForEntity("/api/bookings",
+                createBookingRequest(CLIENT_1, ROOM_1, START_DATE, END_DATE, PERSON_COUNT, false),
+                BookingResponse.class);
+        assert created.getBody() != null;
+        int id = created.getBody().getId();
+
+        // When
+        ResponseEntity<String> response = restTemplate.exchange(
+                "/api/bookings/" + id + "/promocode?promocodeName=" + PROMOCODE_INVALIDE,
+                HttpMethod.PATCH,
+                null,
+                String.class
+        );
+
+        // Then
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(response.getBody()).contains("promocode inconnu ou dépassé");
+    }
+
+    @Test
+    void test_GivenHaveBookingInDatabase_WhenupdateBookingPromocodeGone_ThenShouldReturn404() {
+        // Given : avoir un booking présent + un promocode expiré
+        createGonePromocode();
+        ResponseEntity<BookingResponse> created = restTemplate.postForEntity("/api/bookings",
+                createBookingRequest(CLIENT_1, ROOM_1, START_DATE, END_DATE, PERSON_COUNT, false),
+                BookingResponse.class);
+        assert created.getBody() != null;
+        int id = created.getBody().getId();
+
+        // When
+        ResponseEntity<String> response = restTemplate.exchange(
+                "/api/bookings/" + id + "/promocode?promocodeName=" + PROMOCODE_GONE,
+                HttpMethod.PATCH,
+                null,
+                String.class
+        );
+
+        // Then
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(response.getBody()).contains("promocode inconnu ou dépassé");
     }
 
     @Test
