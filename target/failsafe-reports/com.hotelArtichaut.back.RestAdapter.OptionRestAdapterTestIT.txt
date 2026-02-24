@@ -1,4 +1,4 @@
 -------------------------------------------------------------------------------
 Test set: com.hotelArtichaut.back.RestAdapter.OptionRestAdapterTestIT
 -------------------------------------------------------------------------------
-Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.337 s -- in com.hotelArtichaut.back.RestAdapter.OptionRestAdapterTestIT
+Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.395 s -- in com.hotelArtichaut.back.RestAdapter.OptionRestAdapterTestIT

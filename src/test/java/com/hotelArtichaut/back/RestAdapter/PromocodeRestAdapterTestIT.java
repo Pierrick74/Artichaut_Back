@@ -88,6 +88,45 @@ public class PromocodeRestAdapterTestIT {
         assertThat(response.getBody()).isEmpty();
     }
 
+    // ==================== GET /api/promocodes/{id} ====================
+
+    @Test
+    void test_GivenDatabaseHavePromocode_WhenGetPromocodeByID_ThenSouldReturnPromocode() {
+        // Given
+        ResponseEntity<PromocodeResponse> created = restTemplate.postForEntity("/api/promocodes",
+                createPromocodeRequest(PROMOCODE_NAME, PROMOCODE_REDUCTION, START_DATE, END_DATE),
+                PromocodeResponse.class);
+        int id = created.getBody().getId();
+
+        // When
+        ResponseEntity<PromocodeResponse> response = restTemplate.getForEntity(
+                "/api/promocodes/" + id, PromocodeResponse.class
+        );
+
+        // Then
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getBody()).isNotNull();
+        assertThat(response.getBody().getId()).isEqualTo(id);
+        assertThat(response.getBody().getName()).isEqualTo(PROMOCODE_NAME);
+        assertThat(response.getBody().getReduction()).isEqualTo(PROMOCODE_REDUCTION);
+        assertThat(response.getBody().getStartDate()).isEqualTo(START_DATE);
+        assertThat(response.getBody().getEndDate()).isEqualTo(END_DATE);
+    }
+
+    @Test
+    void test_GivenDatabaseHaveNoPromocode_WhenGetPromocodeByID_ThenSouldReturn404() {
+        // Given : table vide (cleared in @BeforeEach)
+
+        // When
+        ResponseEntity<String> response = restTemplate.getForEntity(
+                "/api/promocodes/99999", String.class
+        );
+
+        // Then
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+        assertThat(response.getBody()).contains("99999");
+    }
+
     // ==================== POST /api/bookings ====================
 
     @Test
