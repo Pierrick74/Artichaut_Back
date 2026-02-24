@@ -29,6 +29,26 @@ public class BookingDomainService implements BookingCommandUseCase, BookingQuery
 
     @Override
     public Booking create(Booking booking) {
+        List<Booking> existingBookings = bookingJpaRepository.findAll();
+
+        boolean roomConflict = existingBookings.stream().anyMatch(b ->
+                b.getIdRoom() == booking.getIdRoom() &&
+                b.getBeginDate().equals(booking.getBeginDate()) &&
+                b.getEndDate().equals(booking.getEndDate())
+        );
+        if (roomConflict) {
+            throw new IllegalArgumentException("réservation déjà présente pour cette chambre");
+        }
+
+        boolean clientConflict = existingBookings.stream().anyMatch(b ->
+                b.getIdClient() == booking.getIdClient() &&
+                b.getBeginDate().equals(booking.getBeginDate()) &&
+                b.getEndDate().equals(booking.getEndDate())
+        );
+        if (clientConflict) {
+            throw new IllegalArgumentException("réservation déjà présente pour ce client");
+        }
+
         booking.setPaymentStatus(PaymentStatus.PENDING);
         Booking saved = bookingJpaRepository.save(booking);
         saveOptionBookings(saved.getId(), booking.getOptionBookings());
