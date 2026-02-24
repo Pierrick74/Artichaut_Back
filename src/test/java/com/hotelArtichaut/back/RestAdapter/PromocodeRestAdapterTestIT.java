@@ -1,6 +1,5 @@
 package com.hotelArtichaut.back.RestAdapter;
 
-
 import com.hotelArtichaut.back.adapter.in.web.promocode.PromocodeRequest;
 import com.hotelArtichaut.back.adapter.in.web.promocode.PromocodeResponse;
 import com.hotelArtichaut.back.adapter.out.persistence.repository.promocode.PromocodeSpringDataRepository;
@@ -10,6 +9,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.resttestclient.TestRestTemplate;
 import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.test.context.ActiveProfiles;
@@ -87,5 +88,203 @@ public class PromocodeRestAdapterTestIT {
         assertThat(response.getBody()).isEmpty();
     }
 
+    // ==================== POST /api/bookings ====================
+
+    @Test
+    void test_GivenDatabaseHaveNoPromocode_WhenPostPromocode_ThenShouldReceivePromocode() {
+        // Given : table vide
+        PromocodeRequest request = createPromocodeRequest(PROMOCODE_NAME, PROMOCODE_REDUCTION, START_DATE, END_DATE);
+
+        // When
+        ResponseEntity<PromocodeResponse> response = restTemplate.postForEntity(
+                "/api/promocodes", request, PromocodeResponse.class
+        );
+
+        // Then
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        assertThat(response.getBody()).isNotNull();
+        assertThat(response.getBody().getName()).isEqualTo(PROMOCODE_NAME);
+        assertThat(response.getBody().getReduction()).isEqualTo(PROMOCODE_REDUCTION);
+        assertThat(response.getBody().getStartDate()).isEqualTo(START_DATE);
+        assertThat(response.getBody().getEndDate()).isEqualTo(END_DATE);
+    }
+
+    @Test
+    void test_GivenDatabaseHaveNoPromocode_WhenPostPromocodeWithNegativeReduction_ThenShouldReceive400() {
+        // Given : table vide
+        PromocodeRequest request = createPromocodeRequest(PROMOCODE_NAME, (float) -100, START_DATE, END_DATE);
+
+        // When
+        ResponseEntity<String> response = restTemplate.postForEntity(
+                "/api/promocodes", request, String.class
+        );
+
+        // Then
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(response.getBody()).contains("Reduction negative");
+    }
+
+    @Test
+    void test_GivenDatabaseHaveNoPromocode_WhenPostPromocodeWithNoName_ThenShouldReceive400() {
+        // Given : table vide
+        PromocodeRequest request = createPromocodeRequest(null, PROMOCODE_REDUCTION, START_DATE, END_DATE);
+
+        // When
+        ResponseEntity<String> response = restTemplate.postForEntity(
+                "/api/promocodes", request, String.class
+        );
+
+        // Then
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(response.getBody()).contains("le promocode doit avoir un nom");
+    }
+
+    @Test
+    void test_GivenDatabaseHaveNoPromocode_WhenPostPromocodeWithStartDateAfterEndDate_ThenShouldReceive400() {
+        // Given : table vide
+        PromocodeRequest request = createPromocodeRequest(PROMOCODE_NAME, PROMOCODE_REDUCTION, END_DATE, START_DATE);
+
+        // When
+        ResponseEntity<String> response = restTemplate.postForEntity(
+                "/api/promocodes", request, String.class
+        );
+
+        // Then
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(response.getBody()).contains("les dates sont invalide");
+    }
+
+    // ==================== PUT /api/promocodes/{id} ====================
+
+    @Test
+    void test_GivenDatabaseHavePromocode_WhenPutPromocodeValide_ThenShouldReceivePromocode() {
+        // Given
+        ResponseEntity<PromocodeResponse> created = restTemplate.postForEntity("/api/promocodes",
+                createPromocodeRequest(PROMOCODE_NAME, PROMOCODE_REDUCTION, START_DATE, END_DATE),
+                PromocodeResponse.class);
+        int id = created.getBody().getId();
+
+        // When
+        PromocodeRequest updateRequest = createPromocodeRequest("UPDATED", 20F, START_DATE, END_DATE);
+        ResponseEntity<PromocodeResponse> response = restTemplate.exchange(
+                "/api/promocodes/" + id,
+                HttpMethod.PUT,
+                new HttpEntity<>(updateRequest),
+                PromocodeResponse.class
+        );
+
+        // Then
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getBody()).isNotNull();
+        assertThat(response.getBody().getName()).isEqualTo("UPDATED");
+        assertThat(response.getBody().getReduction()).isEqualTo(20F);
+        assertThat(response.getBody().getStartDate()).isEqualTo(START_DATE);
+        assertThat(response.getBody().getEndDate()).isEqualTo(END_DATE);
+    }
+
+    @Test
+    void test_GivenDatabaseHaveNoPromocode_WhenPutPromocodeNotValideId_ThenShouldReceive404() {
+        // Given : table vide
+
+        // When
+        PromocodeRequest updateRequest = createPromocodeRequest(PROMOCODE_NAME, PROMOCODE_REDUCTION, START_DATE, END_DATE);
+        ResponseEntity<String> response = restTemplate.exchange(
+                "/api/promocodes/99999",
+                HttpMethod.PUT,
+                new HttpEntity<>(updateRequest),
+                String.class
+        );
+
+        // Then
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+    }
+
+    @Test
+    void test_GivenDatabaseHavePromocode_WhenPutPromocodeWithNoName_ThenShouldReceive400() {
+        // Given
+        ResponseEntity<PromocodeResponse> created = restTemplate.postForEntity("/api/promocodes",
+                createPromocodeRequest(PROMOCODE_NAME, PROMOCODE_REDUCTION, START_DATE, END_DATE),
+                PromocodeResponse.class);
+        int id = created.getBody().getId();
+
+        // When
+        PromocodeRequest updateRequest = createPromocodeRequest(null, PROMOCODE_REDUCTION, START_DATE, END_DATE);
+        ResponseEntity<String> response = restTemplate.exchange(
+                "/api/promocodes/" + id,
+                HttpMethod.PUT,
+                new HttpEntity<>(updateRequest),
+                String.class
+        );
+
+        // Then
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(response.getBody()).contains("le promocode doit avoir un nom");
+    }
+
+    @Test
+    void test_GivenDatabaseHavePromocode_WhenPutPromocodeWithReductionNegative_ThenShouldReceive400() {
+        // Given
+        ResponseEntity<PromocodeResponse> created = restTemplate.postForEntity("/api/promocodes",
+                createPromocodeRequest(PROMOCODE_NAME, PROMOCODE_REDUCTION, START_DATE, END_DATE),
+                PromocodeResponse.class);
+        int id = created.getBody().getId();
+
+        // When
+        PromocodeRequest updateRequest = createPromocodeRequest(PROMOCODE_NAME, (float) -10, START_DATE, END_DATE);
+        ResponseEntity<String> response = restTemplate.exchange(
+                "/api/promocodes/" + id,
+                HttpMethod.PUT,
+                new HttpEntity<>(updateRequest),
+                String.class
+        );
+
+        // Then
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(response.getBody()).contains("Reduction negative");
+    }
+
+    @Test
+    void test_GivenDatabaseHavePromocode_WhenPutPromocodeWithNoDate_ThenShouldReceive400() {
+        // Given
+        ResponseEntity<PromocodeResponse> created = restTemplate.postForEntity("/api/promocodes",
+                createPromocodeRequest(PROMOCODE_NAME, PROMOCODE_REDUCTION, START_DATE, END_DATE),
+                PromocodeResponse.class);
+        int id = created.getBody().getId();
+
+        // When
+        PromocodeRequest updateRequest = createPromocodeRequest(PROMOCODE_NAME, PROMOCODE_REDUCTION, null, END_DATE);
+        ResponseEntity<String> response = restTemplate.exchange(
+                "/api/promocodes/" + id,
+                HttpMethod.PUT,
+                new HttpEntity<>(updateRequest),
+                String.class
+        );
+
+        // Then
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(response.getBody()).contains("les dates sont invalide");
+    }
+
+    @Test
+    void test_GivenDatabaseHavePromocode_WhenPutPromocodeWithInvalideDate_ThenShouldReceive400() {
+        // Given
+        ResponseEntity<PromocodeResponse> created = restTemplate.postForEntity("/api/promocodes",
+                createPromocodeRequest(PROMOCODE_NAME, PROMOCODE_REDUCTION, START_DATE, END_DATE),
+                PromocodeResponse.class);
+        int id = created.getBody().getId();
+
+        // When
+        PromocodeRequest updateRequest = createPromocodeRequest(PROMOCODE_NAME, PROMOCODE_REDUCTION, END_DATE, START_DATE);
+        ResponseEntity<String> response = restTemplate.exchange(
+                "/api/promocodes/" + id,
+                HttpMethod.PUT,
+                new HttpEntity<>(updateRequest),
+                String.class
+        );
+
+        // Then
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(response.getBody()).contains("les dates sont invalide");
+    }
 
 }

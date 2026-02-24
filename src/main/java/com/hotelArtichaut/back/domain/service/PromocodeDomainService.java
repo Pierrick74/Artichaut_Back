@@ -19,6 +19,16 @@ public class PromocodeDomainService implements PromocodeCommandUseCase, Promocod
 
     @Override
     public Promocode save(Promocode promocode) {
+        if (promocode.getName() == null || promocode.getName().isBlank()) {
+            throw new IllegalArgumentException("le promocode doit avoir un nom");
+        }
+        if (promocode.getReduction() < 0) {
+            throw new IllegalArgumentException("Reduction negative");
+        }
+        if (promocode.getBeginDate() == null || promocode.getEndDate() == null
+                || promocode.getBeginDate().isAfter(promocode.getEndDate())) {
+            throw new IllegalArgumentException("les dates sont invalide");
+        }
         return promocodeJpaRepository.save(promocode);
     }
 
@@ -26,6 +36,16 @@ public class PromocodeDomainService implements PromocodeCommandUseCase, Promocod
     public Promocode update(int id, Promocode promocode) {
         promocodeJpaRepository.findById(id)
                 .orElseThrow(() -> new PromocodeNotFoundException(id));
+        if (promocode.getName() == null || promocode.getName().isBlank()) {
+            throw new IllegalArgumentException("le promocode doit avoir un nom");
+        }
+        if (promocode.getReduction() < 0) {
+            throw new IllegalArgumentException("Reduction negative");
+        }
+        if (promocode.getBeginDate() == null || promocode.getEndDate() == null
+                || promocode.getBeginDate().isAfter(promocode.getEndDate())) {
+            throw new IllegalArgumentException("les dates sont invalide");
+        }
         promocode.setId(id);
         return promocodeJpaRepository.save(promocode);
     }
