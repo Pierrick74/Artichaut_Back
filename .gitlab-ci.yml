@@ -1,5 +1,20 @@
 stages:
+  - test
   - build
+
+test:
+  image: maven:3.9-eclipse-temurin-21
+  stage: test
+  script:
+    - ./mvnw verify
+  artifacts:
+    when: always
+    reports:
+      junit:
+        - target/surefire-reports/TEST-*.xml
+        - target/failsafe-reports/TEST-*.xml
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
 
 build:
   image: docker:24.0.5-cli
@@ -13,6 +28,7 @@ build:
     - docker build -t $IMAGE_TAG .
     - docker push $IMAGE_TAG
   rules:
-    - if: $CI_COMMIT_BRANCH == "staging"
+
+    - if: $CI_COMMIT_BRANCH == "master"
 
 
