@@ -270,6 +270,44 @@ public class BookingRestAdapterTestIT {
         assertThat(response.getBody().getPromocode()).isEqualTo(PROMOCODE_VALIDE);
     }
 
+    // ==================== DELETE /api/bookings/{id} ====================
+
+    @Test
+    void test_GivenHaveBookingInDatabase_WhenDeleteBooking_ThenShouldReturn204() {
+        // Given : avoir un booking présent
+        ResponseEntity<BookingResponse> created = restTemplate.postForEntity("/api/bookings",
+                createBookingRequest(CLIENT_1, ROOM_1, START_DATE, END_DATE, PERSON_COUNT, false),
+                BookingResponse.class);
+        int id = created.getBody().getId();
+
+        // When
+        ResponseEntity<Void> response = restTemplate.exchange(
+                "/api/bookings/" + id,
+                org.springframework.http.HttpMethod.DELETE,
+                null,
+                Void.class
+        );
+
+        // Then
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
+    }
+
+    @Test
+    void test_GivenHaveNoBookingInDatabase_WhenDeleteBooking_ThenShouldReturn404() {
+        // Given : table vide
+
+        // When
+        ResponseEntity<String> response = restTemplate.exchange(
+                "/api/bookings/999",
+                org.springframework.http.HttpMethod.DELETE,
+                null,
+                String.class
+        );
+
+        // Then
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+    }
+
     @Test
     void test_GivenHaveBookingInDatabase_WhenPostBookingWithUnknownPromocode_ThenShouldReturn400AndPromocodeNotExist() {
         // Given : avoir un promocode en base

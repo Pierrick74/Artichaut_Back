@@ -100,6 +100,8 @@ public class BookingDomainService implements BookingCommandUseCase, BookingQuery
 
     @Override
     public void delete(int id) {
+        bookingJpaRepository.findById(id)
+                .orElseThrow(() -> new BookingNotFoundException(id));
         bookingJpaRepository.deleteById(id);
     }
 
