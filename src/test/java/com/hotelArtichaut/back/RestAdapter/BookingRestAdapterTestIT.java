@@ -281,6 +281,41 @@ public class BookingRestAdapterTestIT {
         assertThat(response.getBody().getPromocode()).isEqualTo(PROMOCODE_VALIDE);
     }
 
+    // ==================== GET /api/bookings/{id}/price ====================
+
+    @Test
+    void test_GivenHaveBookingInDatabase_WhenGetPriceOfBooking_ThenShouldReturnPrice() {
+        // Given : avoir un booking présent
+        ResponseEntity<BookingResponse> created = restTemplate.postForEntity("/api/bookings",
+                createBookingRequest(CLIENT_1, ROOM_1, START_DATE, END_DATE, PERSON_COUNT, false),
+                BookingResponse.class);
+        assert created.getBody() != null;
+        int id = created.getBody().getId();
+
+        // When
+        ResponseEntity<String> response = restTemplate.getForEntity(
+                "/api/bookings/" + id + "/price", String.class
+        );
+
+        // Then
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getBody()).isNotNull();
+        assertThat(response.getBody()).contains("price");
+    }
+
+    @Test
+    void test_GivenHaveNoBookingInDatabase_WhenGetPriceOfBooking_ThenShouldReturn404() {
+        // Given : table vide
+
+        // When
+        ResponseEntity<String> response = restTemplate.getForEntity(
+                "/api/bookings/999/price", String.class
+        );
+
+        // Then
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+    }
+
     // ==================== DELETE /api/bookings/{id} ====================
 
     @Test
