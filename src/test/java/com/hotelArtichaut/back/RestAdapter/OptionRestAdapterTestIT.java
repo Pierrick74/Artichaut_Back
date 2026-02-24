@@ -3,9 +3,7 @@ package com.hotelArtichaut.back.RestAdapter;
 
 import com.hotelArtichaut.back.adapter.in.web.option.OptionRequest;
 import com.hotelArtichaut.back.adapter.in.web.option.OptionResponse;
-import com.hotelArtichaut.back.adapter.out.persistence.entity.OptionJpaEntity;
 import com.hotelArtichaut.back.adapter.out.persistence.repository.option.OptionSpringDataRepository;
-import com.hotelArtichaut.back.domain.model.PriceMode;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,7 +28,6 @@ public class OptionRestAdapterTestIT {
     private static final int PRICE_OPTION_INVALIDE = -1;
     private static final String OPTION_NAME_1 = "PRICE_NAME_1";
     private static final String OPTION_NAME_2 = "UPDATED_NAME";
-    private static final PriceMode PRICE_MODE_1 = PriceMode.PER_NIGHT;
     private static final String PRICE_MODE_STRING = "PER_NIGHT";
     private static final String PRICE_MODE_INVALIDE_STRING = "INVALIDE";
 
@@ -43,14 +40,6 @@ public class OptionRestAdapterTestIT {
     @BeforeEach
     void setUp() {
         optionSpringDataRepository.deleteAll();
-    }
-
-    private void createOption() {
-        optionSpringDataRepository.save(OptionJpaEntity.builder()
-                .nameOption(OPTION_NAME_1)
-                .priceOption(PRICE_OPTION_1)
-                .priceMode(PRICE_MODE_1)
-                .build());
     }
 
     private OptionRequest createOptionRequest(int priceOption, String nameOption, String priceMode) {
@@ -220,6 +209,80 @@ public class OptionRestAdapterTestIT {
         // Then
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
         assertThat(response.getBody()).contains("négatif");
+    }
+
+    // ==================== GET /api/options/{id} ====================
+
+    @Test
+    void test_GivenDataBaseHaveOption_WhenGetOptionById_ThenShouldReturnOption() {
+        // Given
+        ResponseEntity<OptionResponse> created = restTemplate.postForEntity("/api/options",
+                createOptionRequest(PRICE_OPTION_1, OPTION_NAME_1, PRICE_MODE_STRING),
+                OptionResponse.class);
+        assert created.getBody() != null;
+        int id = created.getBody().getId();
+
+        // When
+        ResponseEntity<OptionResponse> response = restTemplate.getForEntity(
+                "/api/options/" + id, OptionResponse.class
+        );
+
+        // Then
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getBody()).isNotNull();
+        assertThat(response.getBody().getId()).isEqualTo(id);
+        assertThat(response.getBody().getNameOption()).isEqualTo(OPTION_NAME_1);
+        assertThat(response.getBody().getPriceOption()).isEqualTo(PRICE_OPTION_1);
+        assertThat(response.getBody().getPriceMode()).isEqualTo(PRICE_MODE_STRING);
+    }
+
+    @Test
+    void test_GivenDataBaseHaveOption_WhenGetOptionByUnknownId_ThenShouldReturn404() {
+        // Given : table vide
+
+        // When
+        ResponseEntity<String> response = restTemplate.getForEntity(
+                "/api/options/999", String.class
+        );
+
+        // Then
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+    }
+
+    // ==================== GET /api/options/search ====================
+
+    @Test
+    void test_GivenDataBaseHaveOption_WhenGetOptionByName_ThenShouldReturnOption() {
+        // Given
+        restTemplate.postForEntity("/api/options",
+                createOptionRequest(PRICE_OPTION_1, OPTION_NAME_1, PRICE_MODE_STRING),
+                OptionResponse.class);
+
+        // When
+        ResponseEntity<OptionResponse[]> response = restTemplate.getForEntity(
+                "/api/options/search?name=" + OPTION_NAME_1, OptionResponse[].class
+        );
+
+        // Then
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getBody()).hasSize(1);
+        assertThat(response.getBody()[0].getNameOption()).isEqualTo(OPTION_NAME_1);
+        assertThat(response.getBody()[0].getPriceOption()).isEqualTo(PRICE_OPTION_1);
+        assertThat(response.getBody()[0].getPriceMode()).isEqualTo(PRICE_MODE_STRING);
+    }
+
+    @Test
+    void test_GivenDataBaseHaveOption_WhenGetOptionByUnknownName_ThenShouldReturn404() {
+        // Given : table vide
+
+        // When
+        ResponseEntity<String> response = restTemplate.getForEntity(
+                "/api/options/search?name=INCONNU", String.class
+        );
+
+        // Then
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+        assertThat(response.getBody()).contains("INCONNU");
     }
 
     // ==================== DELETE /api/options/{id} ====================
