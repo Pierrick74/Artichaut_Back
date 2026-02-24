@@ -3,20 +3,19 @@ package com.hotelArtichaut.back.domain.service;
 import com.hotelArtichaut.back.adapter.out.persistence.repository.RoomJpaRepository;
 import com.hotelArtichaut.back.domain.exception.RoomNotFoundException;
 import com.hotelArtichaut.back.domain.model.Room;
-import com.hotelArtichaut.back.domain.port.in.CreateRoomCommand;
-import com.hotelArtichaut.back.domain.port.in.RoomCommandUseCase;
-import com.hotelArtichaut.back.domain.port.in.RoomQueryUseCase;
+import com.hotelArtichaut.back.domain.port.in.*;
 
 import java.util.List;
 
 public class RoomDomainService implements RoomCommandUseCase, RoomQueryUseCase {
 
     private final RoomJpaRepository roomJpaRepository;
+    private final RoomTypeQueryUseCase roomTypeQueryUseCase;
 
-    public RoomDomainService(RoomJpaRepository roomJpaRepository) {
+    public RoomDomainService(RoomJpaRepository roomJpaRepository, RoomTypeQueryUseCase roomTypeQueryUseCase) {
         this.roomJpaRepository = roomJpaRepository;
+        this.roomTypeQueryUseCase = roomTypeQueryUseCase;
     }
-
 
     @Override
     public Room create(CreateRoomCommand command) {

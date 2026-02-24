@@ -9,6 +9,9 @@
 /home/user/Documents/Projet_HA/Artichaut_Back/src/main/java/com/hotelArtichaut/back/adapter/in/web/RoomRequest.java
 /home/user/Documents/Projet_HA/Artichaut_Back/src/main/java/com/hotelArtichaut/back/adapter/in/web/RoomResponse.java
 /home/user/Documents/Projet_HA/Artichaut_Back/src/main/java/com/hotelArtichaut/back/adapter/in/web/RoomRestAdapter.java
+/home/user/Documents/Projet_HA/Artichaut_Back/src/main/java/com/hotelArtichaut/back/adapter/in/web/RoomTypeRequest.java
+/home/user/Documents/Projet_HA/Artichaut_Back/src/main/java/com/hotelArtichaut/back/adapter/in/web/RoomTypeResponse.java
+/home/user/Documents/Projet_HA/Artichaut_Back/src/main/java/com/hotelArtichaut/back/adapter/in/web/RoomTypeRestAdapter.java
 /home/user/Documents/Projet_HA/Artichaut_Back/src/main/java/com/hotelArtichaut/back/adapter/out/persistence/BookingJpaAdapter.java
 /home/user/Documents/Projet_HA/Artichaut_Back/src/main/java/com/hotelArtichaut/back/adapter/out/persistence/PromocodeJpaAdapter.java
 /home/user/Documents/Projet_HA/Artichaut_Back/src/main/java/com/hotelArtichaut/back/adapter/out/persistence/RoomJpaAdapter.java
@@ -33,7 +36,9 @@
 /home/user/Documents/Projet_HA/Artichaut_Back/src/main/java/com/hotelArtichaut/back/domain/exception/RoomTypeAlreadyExistsException.java
 /home/user/Documents/Projet_HA/Artichaut_Back/src/main/java/com/hotelArtichaut/back/domain/exception/RoomTypeNotFoundException.java
 /home/user/Documents/Projet_HA/Artichaut_Back/src/main/java/com/hotelArtichaut/back/domain/model/Booking.java
+/home/user/Documents/Projet_HA/Artichaut_Back/src/main/java/com/hotelArtichaut/back/domain/model/Option.java
 /home/user/Documents/Projet_HA/Artichaut_Back/src/main/java/com/hotelArtichaut/back/domain/model/PaymentStatus.java
+/home/user/Documents/Projet_HA/Artichaut_Back/src/main/java/com/hotelArtichaut/back/domain/model/PriceMode.java
 /home/user/Documents/Projet_HA/Artichaut_Back/src/main/java/com/hotelArtichaut/back/domain/model/Promocode.java
 /home/user/Documents/Projet_HA/Artichaut_Back/src/main/java/com/hotelArtichaut/back/domain/model/Room.java
 /home/user/Documents/Projet_HA/Artichaut_Back/src/main/java/com/hotelArtichaut/back/domain/model/RoomType.java

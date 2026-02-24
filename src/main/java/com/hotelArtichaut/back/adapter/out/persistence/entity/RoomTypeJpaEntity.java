@@ -1,4 +1,39 @@
 package com.hotelArtichaut.back.adapter.out.persistence.entity;
 
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+
+@Entity
+@Table(name = "room_type")
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+
 public class RoomTypeJpaEntity {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id_type")
+    private int idType;
+
+    @Column(nullable = false)
+    private String typeName;
+
+    @Column(nullable = false)
+    private int priceRoom;
+
+    @Column(nullable = false)
+    private int capacityRoom;
+
+    @Column(nullable = false)
+    private int sizeRoom;
+
 }
+
+
+
+
