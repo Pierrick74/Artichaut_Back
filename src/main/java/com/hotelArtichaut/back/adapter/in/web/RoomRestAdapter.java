@@ -22,9 +22,9 @@ public class RoomRestAdapter {
     @PostMapping
     public ResponseEntity<RoomResponse> create(@RequestBody RoomRequest request) {
         CreateRoomCommand command = new CreateRoomCommand(
+                request.getIdType(),
                 request.getRoomNumber(),
                 request.getIdRoom(),
-                request.getIdType(),
                 request.isAvailable()
         );
         Room room = roomCommandUseCase.create(command);

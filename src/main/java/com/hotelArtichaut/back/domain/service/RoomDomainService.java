@@ -63,4 +63,11 @@ public class RoomDomainService implements RoomCommandUseCase, RoomQueryUseCase {
                 .map(Room::isAvailable)
                 .orElse(false);
     }
+
+    @Override
+    public List<Room> getByRoomType(int typeId) {
+        return roomJpaRepository.findAll().stream()
+                .filter(room -> room.getIdType() == typeId)
+                .toList();
+    }
 }

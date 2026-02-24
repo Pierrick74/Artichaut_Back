@@ -6,7 +6,7 @@ import java.util.List;
 public interface RoomQueryUseCase {
     Room getById(int id);
 
-    //List<Room> getByRoomType (int id);
+    List<Room> getByRoomType (int typeId);
     List<Room> getAll();
 
     boolean isAvailable(int id);
