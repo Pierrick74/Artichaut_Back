@@ -1,19 +1,12 @@
 package com.hotelArtichaut.back.RestAdapter;
 
-import com.hotelArtichaut.back.adapter.in.web.booking.BookingRequest;
-import com.hotelArtichaut.back.adapter.in.web.booking.BookingResponse;
-import com.hotelArtichaut.back.adapter.in.web.option.OptionBookingRequest;
+
 import com.hotelArtichaut.back.adapter.in.web.option.OptionRequest;
 import com.hotelArtichaut.back.adapter.in.web.option.OptionResponse;
 import com.hotelArtichaut.back.adapter.out.persistence.entity.OptionJpaEntity;
-import com.hotelArtichaut.back.adapter.out.persistence.entity.PromocodeJpaEntity;
-import com.hotelArtichaut.back.adapter.out.persistence.repository.booking.BookingSpringDataRepository;
-import com.hotelArtichaut.back.adapter.out.persistence.repository.option.OptionBookingSpringDataRepository;
 import com.hotelArtichaut.back.adapter.out.persistence.repository.option.OptionSpringDataRepository;
-import com.hotelArtichaut.back.adapter.out.persistence.repository.promocode.PromocodeSpringDataRepository;
 import com.hotelArtichaut.back.domain.model.PriceMode;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.resttestclient.TestRestTemplate;
@@ -25,8 +18,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.test.context.ActiveProfiles;
 
-import java.time.LocalDate;
-import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -229,5 +220,44 @@ public class OptionRestAdapterTestIT {
         // Then
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
         assertThat(response.getBody()).contains("négatif");
+    }
+
+    // ==================== DELETE /api/options/{id} ====================
+
+    @Test
+    void test_GivenDataBaseHaveOption_WhenDeleteOption_ThenShouldReturn200() {
+        // Given
+        ResponseEntity<OptionResponse> created = restTemplate.postForEntity("/api/options",
+                createOptionRequest(PRICE_OPTION_1, OPTION_NAME_1, PRICE_MODE_STRING),
+                OptionResponse.class);
+        assert created.getBody() != null;
+        int id = created.getBody().getId();
+
+        // When
+        ResponseEntity<Void> response = restTemplate.exchange(
+                "/api/options/" + id,
+                HttpMethod.DELETE,
+                null,
+                Void.class
+        );
+
+        // Then
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
+    }
+
+    @Test
+    void test_GivenDataBaseHaveNoOption_WhenDeleteOption_ThenShouldReturn404() {
+        // Given : table vide
+
+        // When
+        ResponseEntity<String> response = restTemplate.exchange(
+                "/api/options/999",
+                HttpMethod.DELETE,
+                null,
+                String.class
+        );
+
+        // Then
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
     }
 }
