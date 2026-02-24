@@ -7,7 +7,6 @@ test:
   stage: test
   script:
     - ./mvnw verify
-    - ./mvnw test
   artifacts:
     when: always
     reports:
