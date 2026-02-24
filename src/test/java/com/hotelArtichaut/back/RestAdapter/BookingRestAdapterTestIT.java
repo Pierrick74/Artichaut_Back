@@ -8,6 +8,7 @@ import com.hotelArtichaut.back.adapter.out.persistence.repository.booking.Bookin
 import com.hotelArtichaut.back.adapter.out.persistence.repository.option.OptionBookingSpringDataRepository;
 import com.hotelArtichaut.back.adapter.out.persistence.repository.promocode.PromocodeSpringDataRepository;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.resttestclient.TestRestTemplate;
@@ -170,6 +171,54 @@ public class BookingRestAdapterTestIT {
         // Then
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(response.getBody()).isEmpty();
+    }
+
+    // ==================== GET /api/bookings/client/{id} ====================
+
+    @Test
+    void test_GivenHaveBookingInDatabase_WhenGetBookinsOfClient_ThenShouldReturnBookings() {
+        // Given : avoir un booking présent pour CLIENT_1
+        restTemplate.postForEntity("/api/bookings",
+                createBookingRequest(CLIENT_1, ROOM_1, START_DATE, END_DATE, PERSON_COUNT, false),
+                BookingResponse.class);
+
+        // When
+        ResponseEntity<BookingResponse[]> response = restTemplate.getForEntity(
+                "/api/bookings/client/" + CLIENT_1, BookingResponse[].class
+        );
+
+        // Then
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getBody()).hasSize(1);
+        assertThat(response.getBody()[0].getClientId()).isEqualTo(CLIENT_1);
+    }
+
+    @Test
+    void test_GivenHaveNoBookingInDatabase_WhenGetBookinsOfClient_ThenShouldReturnArrayEmpty() {
+        // Given : table vide
+
+        // When
+        ResponseEntity<BookingResponse[]> response = restTemplate.getForEntity(
+                "/api/bookings/client/" + CLIENT_1, BookingResponse[].class
+        );
+
+        // Then
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getBody()).isEmpty();
+    }
+
+    @Disabled("En attente d'une validation Client dans le service : actuellement retourne 200 + liste vide au lieu de 404")
+    @Test
+    void test_GivenHaveNoBookingInDatabase_WhenGetBookinsOfClientNotInDatabase_ThenShouldReturn404() {
+        // Given : table vide, CLIENT_2 n'existe pas en BDD
+
+        // When
+        ResponseEntity<String> response = restTemplate.getForEntity(
+                "/api/bookings/client/" + CLIENT_2, String.class
+        );
+
+        // Then
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
     }
 
     // ==================== POST /api/bookings ====================

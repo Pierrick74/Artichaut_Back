@@ -166,6 +166,7 @@ public class BookingDomainService implements BookingCommandUseCase, BookingQuery
         return enrichWithOptions(booking);
     }
 
+    //TODO ajouter la logique de verification client quand le service ok
     @Override
     public List<Booking> getByClient(int clientId) {
         return bookingJpaRepository.findAll().stream()
