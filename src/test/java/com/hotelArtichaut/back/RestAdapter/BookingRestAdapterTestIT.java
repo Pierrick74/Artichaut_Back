@@ -3,10 +3,13 @@ package com.hotelArtichaut.back.RestAdapter;
 import com.hotelArtichaut.back.adapter.in.web.booking.BookingRequest;
 import com.hotelArtichaut.back.adapter.in.web.booking.BookingResponse;
 import com.hotelArtichaut.back.adapter.in.web.option.OptionBookingRequest;
+import com.hotelArtichaut.back.adapter.out.persistence.entity.OptionJpaEntity;
 import com.hotelArtichaut.back.adapter.out.persistence.entity.PromocodeJpaEntity;
 import com.hotelArtichaut.back.adapter.out.persistence.repository.booking.BookingSpringDataRepository;
 import com.hotelArtichaut.back.adapter.out.persistence.repository.option.OptionBookingSpringDataRepository;
+import com.hotelArtichaut.back.adapter.out.persistence.repository.option.OptionSpringDataRepository;
 import com.hotelArtichaut.back.adapter.out.persistence.repository.promocode.PromocodeSpringDataRepository;
+import com.hotelArtichaut.back.domain.model.PriceMode;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
@@ -39,6 +42,7 @@ public class BookingRestAdapterTestIT {
     private static final String PROMOCODE_VALIDE = "PROMO_VALIDE";
     private static final String PROMOCODE_INVALIDE = "PROMO_INVALIDE";
     private static final String PROMOCODE_GONE = "PROMO_GONE";
+    private static final String OPTION_NAME = "OPTION_TEST";
 
     @Autowired
     private TestRestTemplate restTemplate;
@@ -50,6 +54,9 @@ public class BookingRestAdapterTestIT {
     private OptionBookingSpringDataRepository optionBookingSpringDataRepository;
 
     @Autowired
+    private OptionSpringDataRepository optionSpringDataRepository;
+
+    @Autowired
     private PromocodeSpringDataRepository promocodeSpringDataRepository;
 
     @BeforeEach
@@ -57,6 +64,15 @@ public class BookingRestAdapterTestIT {
         optionBookingSpringDataRepository.deleteAll();
         bookingSpringDataRepository.deleteAll();
         promocodeSpringDataRepository.deleteAll();
+        optionSpringDataRepository.deleteAll();
+    }
+
+    private void createOption() {
+        optionSpringDataRepository.save(OptionJpaEntity.builder()
+                .nameOption(OPTION_NAME)
+                .priceOption(50)
+                .priceMode(PriceMode.PER_NIGHT)
+                .build());
     }
 
     private BookingRequest createBookingRequest(int clientId, int roomId, LocalDate beginDate, LocalDate endDate, int personCount, boolean isPro) {
@@ -554,5 +570,129 @@ public class BookingRestAdapterTestIT {
         // Then
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
         assertThat(response.getBody()).contains("promocode inconnu ou dépassé");
+    }
+
+    // ==================== POST /api/bookings/{id}/options ====================
+
+    @Test
+    void test_GivenHaveBookingInDatabase_WhenPostNewOption_ThenShouldReturnBookingWithNewOption() {
+        // Given : avoir un booking + une option en BDD
+        createOption();
+        ResponseEntity<BookingResponse> created = restTemplate.postForEntity("/api/bookings",
+                createBookingRequest(CLIENT_1, ROOM_1, START_DATE, END_DATE, PERSON_COUNT, false),
+                BookingResponse.class);
+        assert created.getBody() != null;
+        int bookingId = created.getBody().getId();
+
+        // When
+        OptionBookingRequest optionRequest = new OptionBookingRequest(OPTION_NAME, 1);
+        ResponseEntity<BookingResponse> response = restTemplate.postForEntity(
+                "/api/bookings/" + bookingId + "/options", optionRequest, BookingResponse.class
+        );
+
+        // Then
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        assertThat(response.getBody()).isNotNull();
+        assertThat(response.getBody().getOptionBookings()).hasSize(1);
+        assertThat(response.getBody().getOptionBookings().get(0).getNameOption()).isEqualTo(OPTION_NAME);
+    }
+
+    @Test
+    void test_GivenHaveNoBookingInDatabase_WhenPostNewOption_ThenShouldReturn404() {
+        // Given : table vide + option en BDD
+        createOption();
+
+        // When
+        OptionBookingRequest optionRequest = new OptionBookingRequest(OPTION_NAME, 1);
+        ResponseEntity<String> response = restTemplate.postForEntity(
+                "/api/bookings/999/options", optionRequest, String.class
+        );
+
+        // Then
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+    }
+
+    @Test
+    void test_GivenHaveBookingInDatabase_WhenPostNewUnknownOption_ThenShouldReturn404() {
+        // Given : avoir un booking en BDD, option inconnue (non présente en base)
+        ResponseEntity<BookingResponse> created = restTemplate.postForEntity("/api/bookings",
+                createBookingRequest(CLIENT_1, ROOM_1, START_DATE, END_DATE, PERSON_COUNT, false),
+                BookingResponse.class);
+        assert created.getBody() != null;
+        int bookingId = created.getBody().getId();
+
+        // When
+        OptionBookingRequest optionRequest = new OptionBookingRequest("OPTION_INCONNU", 1);
+        ResponseEntity<String> response = restTemplate.postForEntity(
+                "/api/bookings/" + bookingId + "/options", optionRequest, String.class
+        );
+
+        // Then
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+        assertThat(response.getBody()).contains("OPTION_INCONNU");
+    }
+
+    // ==================== DELETE /api/bookings/{id}/options/{optionBookingId} ====================
+
+    @Test
+    void test_GivenHaveBookingInDatabase_WhenDeleteOptionID_ThenShouldReturnBooking() {
+        // Given : avoir un booking avec une option
+        createOption();
+        ResponseEntity<BookingResponse> created = restTemplate.postForEntity("/api/bookings",
+                createBookingRequest(CLIENT_1, ROOM_1, START_DATE, END_DATE, PERSON_COUNT, false),
+                BookingResponse.class);
+        assert created.getBody() != null;
+        int bookingId = created.getBody().getId();
+
+        ResponseEntity<BookingResponse> withOption = restTemplate.postForEntity(
+                "/api/bookings/" + bookingId + "/options",
+                new OptionBookingRequest(OPTION_NAME, 1),
+                BookingResponse.class);
+        assert withOption.getBody() != null;
+        int optionBookingId = withOption.getBody().getOptionBookings().get(0).getId();
+
+        // When
+        ResponseEntity<BookingResponse> response = restTemplate.exchange(
+                "/api/bookings/" + bookingId + "/options/" + optionBookingId,
+                HttpMethod.DELETE, null, BookingResponse.class
+        );
+
+        // Then
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getBody()).isNotNull();
+        assertThat(response.getBody().getOptionBookings()).isEmpty();
+    }
+
+    @Test
+    void test_GivenHaveBookingInDatabase_WhenDeleteWithUnknownOptionID_ThenShouldReturn404() {
+        // Given : avoir un booking en BDD
+        ResponseEntity<BookingResponse> created = restTemplate.postForEntity("/api/bookings",
+                createBookingRequest(CLIENT_1, ROOM_1, START_DATE, END_DATE, PERSON_COUNT, false),
+                BookingResponse.class);
+        assert created.getBody() != null;
+        int bookingId = created.getBody().getId();
+
+        // When : supprimer une option avec un id inexistant
+        ResponseEntity<String> response = restTemplate.exchange(
+                "/api/bookings/" + bookingId + "/options/999",
+                HttpMethod.DELETE, null, String.class
+        );
+
+        // Then
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+    }
+
+    @Test
+    void test_GivenHaveNoBookingInDatabase_WhenDeleteOption_ThenShouldReturn404() {
+        // Given : table vide
+
+        // When
+        ResponseEntity<String> response = restTemplate.exchange(
+                "/api/bookings/999/options/1",
+                HttpMethod.DELETE, null, String.class
+        );
+
+        // Then
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
     }
 }
