@@ -54,6 +54,8 @@
 /home/user/Documents/Projet_HA/Artichaut_Back/src/main/java/com/hotelArtichaut/back/domain/port/in/RoomQueryUseCase.java
 /home/user/Documents/Projet_HA/Artichaut_Back/src/main/java/com/hotelArtichaut/back/domain/port/in/RoomTypeCommandUseCase.java
 /home/user/Documents/Projet_HA/Artichaut_Back/src/main/java/com/hotelArtichaut/back/domain/port/in/RoomTypeQueryUseCase.java
+/home/user/Documents/Projet_HA/Artichaut_Back/src/main/java/com/hotelArtichaut/back/domain/port/out/RoomRepositoryPort.java
+/home/user/Documents/Projet_HA/Artichaut_Back/src/main/java/com/hotelArtichaut/back/domain/port/out/RoomTypeRepositoryPort.java
 /home/user/Documents/Projet_HA/Artichaut_Back/src/main/java/com/hotelArtichaut/back/domain/service/BookingDomainService.java
 /home/user/Documents/Projet_HA/Artichaut_Back/src/main/java/com/hotelArtichaut/back/domain/service/PromocodeDomainService.java
 /home/user/Documents/Projet_HA/Artichaut_Back/src/main/java/com/hotelArtichaut/back/domain/service/RoomDomainService.java

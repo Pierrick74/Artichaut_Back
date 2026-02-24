@@ -7,9 +7,7 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-
 public class RoomRequest {
-    private int idRoom;
     private int roomNumber;
     private int idType;
     private boolean isAvailable;

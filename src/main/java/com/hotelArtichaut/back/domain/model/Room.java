@@ -12,6 +12,6 @@ public class Room {
 
     private int idRoom;
     private int roomNumber;
-    private int idType;
     private boolean isAvailable;
+    private RoomType roomType;
 }

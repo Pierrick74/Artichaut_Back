@@ -1,10 +1,15 @@
 package com.hotelArtichaut.back.adapter.out.persistence;
 
-import com.hotelArtichaut.back.domain.model.Room;
-import com.hotelArtichaut.back.domain.port.in.CreateRoomCommand;
 import com.hotelArtichaut.back.adapter.out.persistence.entity.RoomJpaEntity;
-import com.hotelArtichaut.back.adapter.out.persistence.repository.RoomJpaRepository;
+import com.hotelArtichaut.back.adapter.out.persistence.entity.RoomTypeJpaEntity;
 import com.hotelArtichaut.back.adapter.out.persistence.repository.RoomSpringDataRepository;
+import com.hotelArtichaut.back.adapter.out.persistence.repository.RoomTypeSpringDataRepository;
+import com.hotelArtichaut.back.domain.exception.RoomNotFoundException;
+import com.hotelArtichaut.back.domain.exception.RoomTypeNotFoundException;
+import com.hotelArtichaut.back.domain.model.Room;
+import com.hotelArtichaut.back.domain.model.RoomType;
+import com.hotelArtichaut.back.domain.port.in.CreateRoomCommand;
+import com.hotelArtichaut.back.domain.port.out.RoomRepositoryPort;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -13,34 +18,40 @@ import java.util.Optional;
 
 @Component
 @RequiredArgsConstructor
-public class RoomJpaAdapter implements RoomJpaRepository {
+public class RoomJpaAdapter implements RoomRepositoryPort {
 
     private final RoomSpringDataRepository roomSpringDataRepository;
+    private final RoomTypeSpringDataRepository roomTypeSpringDataRepository;
 
     @Override
     public Room create(CreateRoomCommand command) {
+        // Verifica que o tipo de quarto existe antes de criar
+        roomTypeSpringDataRepository.findById(command.getIdType())
+                .orElseThrow(() -> new RoomTypeNotFoundException(command.getIdType()));
 
         RoomJpaEntity entity = RoomJpaEntity.builder()
                 .roomNumber(command.getRoomNumber())
                 .idType(command.getIdType())
-                .isAvailable(true)
+                .isAvailable(command.isAvailable())
                 .build();
 
-        RoomJpaEntity saved = roomSpringDataRepository.save(entity);
-        return toDomain(saved);
+        return toDomain(roomSpringDataRepository.save(entity));
     }
 
     @Override
     public Room update(int idRoom, CreateRoomCommand command) {
         RoomJpaEntity entity = roomSpringDataRepository.findById(idRoom)
-                .orElseThrow(() -> new RuntimeException("Room with id: " + idRoom + "not found"));
+                .orElseThrow(() -> new RoomNotFoundException(idRoom));
+
+        // Verifica que o novo tipo existe
+        roomTypeSpringDataRepository.findById(command.getIdType())
+                .orElseThrow(() -> new RoomTypeNotFoundException(command.getIdType()));
 
         entity.setRoomNumber(command.getRoomNumber());
         entity.setIdType(command.getIdType());
+        entity.setAvailable(command.isAvailable());
 
-
-        RoomJpaEntity saved = roomSpringDataRepository.save(entity);
-        return toDomain(saved);
+        return toDomain(roomSpringDataRepository.save(entity));
     }
 
     @Override
@@ -67,13 +78,23 @@ public class RoomJpaAdapter implements RoomJpaRepository {
         roomSpringDataRepository.deleteById(idRoom);
     }
 
-
     private Room toDomain(RoomJpaEntity entity) {
+        RoomTypeJpaEntity roomTypeEntity = roomTypeSpringDataRepository.findById(entity.getIdType())
+                .orElseThrow(() -> new RoomTypeNotFoundException(entity.getIdType()));
+
+        RoomType roomType = new RoomType(
+                roomTypeEntity.getIdType(),
+                roomTypeEntity.getTypeName(),
+                roomTypeEntity.getPriceRoom(),
+                roomTypeEntity.getCapacityRoom(),
+                roomTypeEntity.getSizeRoom()
+        );
+
         return new Room(
                 entity.getIdRoom(),
                 entity.getRoomNumber(),
-                entity.getIdType(),
-                entity.isAvailable()
+                entity.isAvailable(),
+                roomType
         );
     }
 }

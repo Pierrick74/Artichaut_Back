@@ -24,7 +24,6 @@ public class RoomRestAdapter {
         CreateRoomCommand command = new CreateRoomCommand(
                 request.getIdType(),
                 request.getRoomNumber(),
-                request.getIdRoom(),
                 request.isAvailable()
         );
         Room room = roomCommandUseCase.create(command);
@@ -33,16 +32,12 @@ public class RoomRestAdapter {
 
     @PutMapping("/{id}")
     public ResponseEntity<RoomResponse> update(@PathVariable int id, @RequestBody RoomRequest request) {
-
         CreateRoomCommand command = new CreateRoomCommand(
-                request.getRoomNumber(),
                 request.getIdType(),
-                request.getIdRoom(),
+                request.getRoomNumber(),
                 request.isAvailable()
         );
-
         Room room = roomCommandUseCase.update(id, command);
-
         return ResponseEntity.ok(toResponse(room));
     }
 
@@ -78,8 +73,12 @@ public class RoomRestAdapter {
         return new RoomResponse(
                 room.getIdRoom(),
                 room.getRoomNumber(),
-                room.getIdType(),
-                room.isAvailable()
+                room.isAvailable(),
+                room.getRoomType().getIdType(),
+                room.getRoomType().getTypeName(),
+                room.getRoomType().getPriceRoom(),
+                room.getRoomType().getCapacityRoom(),
+                room.getRoomType().getSizeRoom()
         );
     }
 }

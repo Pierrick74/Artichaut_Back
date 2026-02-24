@@ -19,6 +19,7 @@ com/hotelArtichaut/back/adapter/in/web/BookingResponse.class
 com/hotelArtichaut/back/adapter/out/persistence/entity/BookingJpaEntity$BookingJpaEntityBuilder.class
 com/hotelArtichaut/back/adapter/out/persistence/PromocodeJpaAdapter.class
 com/hotelArtichaut/back/adapter/in/web/RoomTypeRestAdapter.class
+com/hotelArtichaut/back/domain/port/out/RoomRepositoryPort.class
 com/hotelArtichaut/back/adapter/in/web/GlobalExceptionHandler.class
 com/hotelArtichaut/back/adapter/in/web/RoomTypeRequest.class
 com/hotelArtichaut/back/domain/model/Room$RoomBuilder.class
@@ -52,6 +53,7 @@ com/hotelArtichaut/back/domain/model/RoomType.class
 com/hotelArtichaut/back/adapter/out/persistence/entity/PromocodeJpaEntity.class
 com/hotelArtichaut/back/adapter/out/persistence/repository/RoomTypeSpringDataRepository.class
 com/hotelArtichaut/back/adapter/in/web/PromocodeResponse.class
+com/hotelArtichaut/back/domain/port/out/RoomTypeRepositoryPort.class
 com/hotelArtichaut/back/domain/port/in/BookingQueryUseCase.class
 com/hotelArtichaut/back/domain/model/Room.class
 com/hotelArtichaut/back/adapter/out/persistence/entity/RoomTypeJpaEntity.class

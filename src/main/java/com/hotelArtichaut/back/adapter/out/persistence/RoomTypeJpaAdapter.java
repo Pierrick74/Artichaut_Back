@@ -1,11 +1,11 @@
 package com.hotelArtichaut.back.adapter.out.persistence;
 
 import com.hotelArtichaut.back.adapter.out.persistence.entity.RoomTypeJpaEntity;
-import com.hotelArtichaut.back.adapter.out.persistence.repository.RoomTypeJpaRepository;
 import com.hotelArtichaut.back.adapter.out.persistence.repository.RoomTypeSpringDataRepository;
 import com.hotelArtichaut.back.domain.exception.RoomTypeNotFoundException;
 import com.hotelArtichaut.back.domain.model.RoomType;
 import com.hotelArtichaut.back.domain.port.in.CreateRoomTypeCommand;
+import com.hotelArtichaut.back.domain.port.out.RoomTypeRepositoryPort;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -14,7 +14,7 @@ import java.util.Optional;
 
 @Component
 @RequiredArgsConstructor
-public class RoomTypeJpaAdapter implements RoomTypeJpaRepository {
+public class RoomTypeJpaAdapter implements RoomTypeRepositoryPort {
 
     private final RoomTypeSpringDataRepository repository;
 

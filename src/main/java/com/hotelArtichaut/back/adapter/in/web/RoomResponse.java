@@ -7,10 +7,13 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-
 public class RoomResponse {
     private int idRoom;
     private int roomNumber;
-    private int idType;
     private boolean isAvailable;
+    private int idType;
+    private String typeName;
+    private int priceRoom;
+    private int capacityRoom;
+    private int sizeRoom;
 }

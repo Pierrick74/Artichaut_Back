@@ -1,49 +1,47 @@
 package com.hotelArtichaut.back.domain.service;
 
-import com.hotelArtichaut.back.adapter.out.persistence.RoomTypeJpaAdapter;
 import com.hotelArtichaut.back.domain.exception.RoomTypeNotFoundException;
 import com.hotelArtichaut.back.domain.model.RoomType;
 import com.hotelArtichaut.back.domain.port.in.*;
+import com.hotelArtichaut.back.domain.port.out.RoomTypeRepositoryPort;
 
 import java.util.List;
 
 public class RoomTypeDomainService implements RoomTypeCommandUseCase, RoomTypeQueryUseCase {
 
-    private final RoomTypeJpaAdapter roomTypeJpaAdapter;
+    private final RoomTypeRepositoryPort roomTypeRepositoryPort;
 
-    public RoomTypeDomainService(RoomTypeJpaAdapter roomTypeJpaAdapter) {
-        this.roomTypeJpaAdapter = roomTypeJpaAdapter;
+    public RoomTypeDomainService(RoomTypeRepositoryPort roomTypeRepositoryPort) {
+        this.roomTypeRepositoryPort = roomTypeRepositoryPort;
     }
-
 
     @Override
     public RoomType create(CreateRoomTypeCommand command) {
-        return roomTypeJpaAdapter.create(command);
+        return roomTypeRepositoryPort.create(command);
     }
 
     @Override
     public RoomType update(int idType, CreateRoomTypeCommand command) {
-        RoomType existing = roomTypeJpaAdapter.findById(idType)
+        roomTypeRepositoryPort.findById(idType)
                 .orElseThrow(() -> new RoomTypeNotFoundException(idType));
-        return roomTypeJpaAdapter.update(idType, command);
+        return roomTypeRepositoryPort.update(idType, command);
     }
 
     @Override
     public void delete(int idType) {
-        RoomType existing = roomTypeJpaAdapter.findById(idType)
+        roomTypeRepositoryPort.findById(idType)
                 .orElseThrow(() -> new RoomTypeNotFoundException(idType));
-        roomTypeJpaAdapter.delete(idType);
+        roomTypeRepositoryPort.delete(idType);
     }
-
 
     @Override
     public RoomType getById(int idType) {
-        return roomTypeJpaAdapter.findById(idType)
+        return roomTypeRepositoryPort.findById(idType)
                 .orElseThrow(() -> new RoomTypeNotFoundException(idType));
     }
 
     @Override
     public List<RoomType> getAll() {
-        return roomTypeJpaAdapter.findAll();
+        return roomTypeRepositoryPort.findAll();
     }
 }
