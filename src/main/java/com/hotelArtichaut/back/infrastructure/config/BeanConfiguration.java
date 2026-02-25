@@ -1,5 +1,6 @@
 package com.hotelArtichaut.back.infrastructure.config;
 
+import com.hotelArtichaut.back.adapter.out.persistence.repository.NewsJpaRepository;
 import com.hotelArtichaut.back.adapter.out.persistence.repository.booking.BookingJpaRepository;
 import com.hotelArtichaut.back.adapter.out.persistence.repository.option.OptionBookingJpaRepository;
 import com.hotelArtichaut.back.adapter.out.persistence.repository.option.OptionJpaRepository;
