@@ -3,9 +3,9 @@ package com.hotelArtichaut.back.adapter.out.persistence;
 import com.hotelArtichaut.back.domain.model.Booking;
 import com.hotelArtichaut.back.adapter.out.persistence.entity.BookingJpaEntity;
 import com.hotelArtichaut.back.adapter.out.persistence.entity.PromocodeJpaEntity;
-import com.hotelArtichaut.back.adapter.out.persistence.repository.BookingJpaRepository;
-import com.hotelArtichaut.back.adapter.out.persistence.repository.BookingSpringDataRepository;
-import com.hotelArtichaut.back.adapter.out.persistence.repository.PromocodeSpringDataRepository;
+import com.hotelArtichaut.back.adapter.out.persistence.repository.booking.BookingJpaRepository;
+import com.hotelArtichaut.back.adapter.out.persistence.repository.booking.BookingSpringDataRepository;
+import com.hotelArtichaut.back.adapter.out.persistence.repository.promocode.PromocodeSpringDataRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 

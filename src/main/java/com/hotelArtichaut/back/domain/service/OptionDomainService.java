@@ -1,10 +1,10 @@
 package com.hotelArtichaut.back.domain.service;
 
-import com.hotelArtichaut.back.adapter.out.persistence.repository.OptionJpaRepository;
+import com.hotelArtichaut.back.adapter.out.persistence.repository.option.OptionJpaRepository;
 import com.hotelArtichaut.back.domain.exception.OptionNotFoundException;
 import com.hotelArtichaut.back.domain.model.Option;
-import com.hotelArtichaut.back.domain.port.in.OptionCommandUseCase;
-import com.hotelArtichaut.back.domain.port.in.OptionQueryUseCase;
+import com.hotelArtichaut.back.domain.port.in.option.OptionCommandUseCase;
+import com.hotelArtichaut.back.domain.port.in.option.OptionQueryUseCase;
 
 import java.util.List;
 
@@ -44,9 +44,13 @@ public class OptionDomainService implements OptionCommandUseCase, OptionQueryUse
 
     @Override
     public List<Option> getByName(String name) {
-        return optionJpaRepository.findAll().stream()
+        List<Option> result = optionJpaRepository.findAll().stream()
                 .filter(o -> o.getNameOption().toLowerCase().contains(name.toLowerCase()))
                 .toList();
+        if (result.isEmpty()) {
+            throw new OptionNotFoundException(name);
+        }
+        return result;
     }
 
     @Override
