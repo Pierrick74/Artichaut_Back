@@ -31,7 +31,9 @@ public class BeanConfiguration {
     public UserDomainService userDomainService(UserJpaRepository userJpaRepository)
     {
         return new UserDomainService(userJpaRepository);
+    }
 
+    @Bean
     public OptionDomainService optionDomainService(OptionJpaRepository optionJpaRepository) {
         return new OptionDomainService(optionJpaRepository);
     }
