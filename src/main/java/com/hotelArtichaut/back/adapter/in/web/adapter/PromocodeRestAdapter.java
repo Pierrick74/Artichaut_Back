@@ -33,6 +33,14 @@ public class PromocodeRestAdapter {
         return ResponseEntity.status(HttpStatus.CREATED).body(toResponse(saved));
     }
 
+    @GetMapping
+    public ResponseEntity<List<PromocodeResponse>> getAll() {
+        List<PromocodeResponse> responses = promocodeQueryUseCase.getAll().stream()
+                .map(this::toResponse)
+                .toList();
+        return ResponseEntity.ok(responses);
+    }
+
     @PutMapping("/{id}")
     public ResponseEntity<PromocodeResponse> update(@PathVariable int id, @RequestBody PromocodeRequest request) {
         Promocode promocode = new Promocode(
@@ -62,14 +70,6 @@ public class PromocodeRestAdapter {
     public ResponseEntity<PromocodeResponse> getByName(@PathVariable String name) {
         Promocode promocode = promocodeQueryUseCase.getByName(name);
         return ResponseEntity.ok(toResponse(promocode));
-    }
-
-    @GetMapping
-    public ResponseEntity<List<PromocodeResponse>> getAll() {
-        List<PromocodeResponse> responses = promocodeQueryUseCase.getAll().stream()
-                .map(this::toResponse)
-                .toList();
-        return ResponseEntity.ok(responses);
     }
 
     private PromocodeResponse toResponse(Promocode promocode) {
