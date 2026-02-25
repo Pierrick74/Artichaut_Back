@@ -22,8 +22,17 @@ public class OptionRestAdapter {
     private final OptionCommandUseCase optionCommandUseCase;
     private final OptionQueryUseCase optionQueryUseCase;
 
+    @GetMapping
+    public ResponseEntity<List<OptionResponse>> getAll() {
+        List<OptionResponse> responses = optionQueryUseCase.getAll().stream()
+                .map(this::toResponse)
+                .toList();
+        return ResponseEntity.ok(responses);
+    }
+
     @PostMapping
     public ResponseEntity<OptionResponse> create(@RequestBody OptionRequest request) {
+        validatePrice(request.getPriceOption());
         Option option = new Option(
                 0,
                 request.getPriceOption(),
@@ -36,6 +45,7 @@ public class OptionRestAdapter {
 
     @PutMapping("/{id}")
     public ResponseEntity<OptionResponse> update(@PathVariable int id, @RequestBody OptionRequest request) {
+        validatePrice(request.getPriceOption());
         Option option = new Option(
                 0,
                 request.getPriceOption(),
@@ -66,12 +76,10 @@ public class OptionRestAdapter {
         return ResponseEntity.ok(responses);
     }
 
-    @GetMapping
-    public ResponseEntity<List<OptionResponse>> getAll() {
-        List<OptionResponse> responses = optionQueryUseCase.getAll().stream()
-                .map(this::toResponse)
-                .toList();
-        return ResponseEntity.ok(responses);
+    private void validatePrice(int price) {
+        if (price < 0) {
+            throw new IllegalArgumentException("Le prix ne peut pas être négatif : " + price);
+        }
     }
 
     private PriceMode parsePriceMode(String value) {
@@ -79,7 +87,7 @@ public class OptionRestAdapter {
                 .filter(mode -> mode.name().equalsIgnoreCase(value.toUpperCase()))
                 .findFirst()
                 .orElseThrow(() -> new IllegalArgumentException(
-                        "Invalid priceMode: '" + value + "'. Accepted values: " + Arrays.toString(PriceMode.values())
+                        "Price mode invalide : '" + value + "'. Valeurs acceptées : " + Arrays.toString(PriceMode.values())
                 ));
     }
 

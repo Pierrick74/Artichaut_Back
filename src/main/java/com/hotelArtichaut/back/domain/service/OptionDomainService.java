@@ -44,9 +44,13 @@ public class OptionDomainService implements OptionCommandUseCase, OptionQueryUse
 
     @Override
     public List<Option> getByName(String name) {
-        return optionJpaRepository.findAll().stream()
+        List<Option> result = optionJpaRepository.findAll().stream()
                 .filter(o -> o.getNameOption().toLowerCase().contains(name.toLowerCase()))
                 .toList();
+        if (result.isEmpty()) {
+            throw new OptionNotFoundException(name);
+        }
+        return result;
     }
 
     @Override
