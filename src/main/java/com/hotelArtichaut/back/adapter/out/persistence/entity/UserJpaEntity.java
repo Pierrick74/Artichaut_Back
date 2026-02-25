@@ -1,0 +1,37 @@
+package com.hotelArtichaut.back.adapter.out.persistence.entity;
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Entity
+@Table(name = "user")
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class UserJpaEntity {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private int idUser;
+
+    @Column(nullable = false)
+    private String nameUser;
+
+    @Column(nullable = false)
+    private String surnameUser;
+
+    @Column(nullable  = false)
+    private String emailUser;
+
+    @Column(nullable =  false)
+    private String passwordUser;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private com.hotelArtichaut.back.domain.model.UserRole UserRole;
+
+
+}
