@@ -1,8 +1,8 @@
 package com.hotelArtichaut.back.adapter.out.persistence;
 
 import com.hotelArtichaut.back.adapter.out.persistence.entity.PromocodeJpaEntity;
-import com.hotelArtichaut.back.adapter.out.persistence.repository.PromocodeJpaRepository;
-import com.hotelArtichaut.back.adapter.out.persistence.repository.PromocodeSpringDataRepository;
+import com.hotelArtichaut.back.adapter.out.persistence.repository.promocode.PromocodeJpaRepository;
+import com.hotelArtichaut.back.adapter.out.persistence.repository.promocode.PromocodeSpringDataRepository;
 import com.hotelArtichaut.back.domain.model.Promocode;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -19,18 +19,6 @@ public class PromocodeJpaAdapter implements PromocodeJpaRepository {
     @Override
     public Promocode save(Promocode promocode) {
         PromocodeJpaEntity entity = toEntity(promocode);
-        PromocodeJpaEntity saved = promocodeSpringDataRepository.save(entity);
-        return toDomain(saved);
-    }
-
-    @Override
-    public Promocode update(int id, Promocode promocode) {
-        PromocodeJpaEntity entity = promocodeSpringDataRepository.findById(id)
-                .orElseThrow();
-        entity.setName(promocode.getName());
-        entity.setReduction(promocode.getReduction());
-        entity.setBeginDate(promocode.getBeginDate());
-        entity.setEndDate(promocode.getEndDate());
         PromocodeJpaEntity saved = promocodeSpringDataRepository.save(entity);
         return toDomain(saved);
     }
