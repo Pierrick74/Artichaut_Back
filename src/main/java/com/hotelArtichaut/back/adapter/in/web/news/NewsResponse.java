@@ -1,4 +1,4 @@
-package com.hotelArtichaut.back.adapter.in.web;
+package com.hotelArtichaut.back.adapter.in.web.news;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;

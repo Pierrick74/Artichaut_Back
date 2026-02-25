@@ -1,8 +1,8 @@
 package com.hotelArtichaut.back.adapter.out.persistence;
 
 import com.hotelArtichaut.back.adapter.out.persistence.entity.NewsJpaEntity;
-import com.hotelArtichaut.back.adapter.out.persistence.repository.NewsJpaRepository;
-import com.hotelArtichaut.back.adapter.out.persistence.repository.NewsSpringDataRepository;
+import com.hotelArtichaut.back.adapter.out.persistence.repository.news.NewsJpaRepository;
+import com.hotelArtichaut.back.adapter.out.persistence.repository.news.NewsSpringDataRepository;
 import com.hotelArtichaut.back.domain.model.News;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;

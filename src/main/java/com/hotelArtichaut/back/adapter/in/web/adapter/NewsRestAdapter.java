@@ -1,8 +1,11 @@
-package com.hotelArtichaut.back.adapter.in.web;
+package com.hotelArtichaut.back.adapter.in.web.adapter;
 
+import com.hotelArtichaut.back.adapter.in.web.news.NewsRequest;
+import com.hotelArtichaut.back.adapter.in.web.news.NewsResponse;
+import com.hotelArtichaut.back.adapter.in.web.news.PublishRequest;
 import com.hotelArtichaut.back.domain.model.News;
-import com.hotelArtichaut.back.domain.port.in.NewsCommandUseCase;
-import com.hotelArtichaut.back.domain.port.in.NewsQueryUseCase;
+import com.hotelArtichaut.back.domain.port.in.news.NewsCommandUseCase;
+import com.hotelArtichaut.back.domain.port.in.news.NewsQueryUseCase;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -74,6 +77,12 @@ public class NewsRestAdapter {
     public ResponseEntity<NewsResponse> getByName(@PathVariable String title) {
         News news = newsQueryUseCase.getByTitle(title);
         return ResponseEntity.ok(toResponse(news));
+    }
+
+    @DeleteMapping("/title/{title}")
+    public ResponseEntity<Void> delete(@PathVariable String title) {
+        newsCommandUseCase.deleteByTitle(title);
+        return ResponseEntity.noContent().build();
     }
 
     private NewsResponse toResponse(News news) {

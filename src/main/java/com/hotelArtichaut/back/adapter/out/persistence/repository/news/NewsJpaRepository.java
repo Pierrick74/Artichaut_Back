@@ -1,4 +1,4 @@
-package com.hotelArtichaut.back.adapter.out.persistence.repository;
+package com.hotelArtichaut.back.adapter.out.persistence.repository.news;
 
 import com.hotelArtichaut.back.domain.model.News;
 

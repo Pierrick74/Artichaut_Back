@@ -1,10 +1,10 @@
 package com.hotelArtichaut.back.domain.service;
 
-import com.hotelArtichaut.back.adapter.out.persistence.repository.NewsJpaRepository;
+import com.hotelArtichaut.back.adapter.out.persistence.repository.news.NewsJpaRepository;
 import com.hotelArtichaut.back.domain.exception.NewsNotFoundException;
 import com.hotelArtichaut.back.domain.model.News;
-import com.hotelArtichaut.back.domain.port.in.NewsCommandUseCase;
-import com.hotelArtichaut.back.domain.port.in.NewsQueryUseCase;
+import com.hotelArtichaut.back.domain.port.in.news.NewsCommandUseCase;
+import com.hotelArtichaut.back.domain.port.in.news.NewsQueryUseCase;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -27,6 +27,13 @@ public class NewsDomainService implements NewsCommandUseCase, NewsQueryUseCase {
         newsJpaRepository.findById(id)
                 .orElseThrow(() -> new NewsNotFoundException(id));
         newsJpaRepository.deleteById(id);
+    }
+
+    @Override
+    public void deleteByTitle(String title) {
+        newsJpaRepository.findByTitle(title)
+                .orElseThrow(() -> new NewsNotFoundException(title));
+        newsJpaRepository.deleteByTitle(title);
     }
 
     @Override
