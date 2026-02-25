@@ -1,6 +1,6 @@
 package com.hotelArtichaut.back.domain.service;
 
-import com.hotelArtichaut.back.adapter.out.persistence.repository.UserJpaRepository;
+import com.hotelArtichaut.back.adapter.out.persistence.repository.user.UserJpaRepository;
 import com.hotelArtichaut.back.domain.exception.UserNotFoundException;
 import com.hotelArtichaut.back.domain.model.User;
 import com.hotelArtichaut.back.domain.model.UserRole;
@@ -74,6 +74,13 @@ public class UserDomainService implements UserCommandUseCase, UserQueryUseCase {
     public List<User> getAll()
     {
         return userJpaRepository.findAll().stream().toList();
+    }
+
+    @Override
+    public User save(User user)
+    {
+        user.setPasswordUser(Integer.toString(user.getPasswordUser().hashCode()));
+        return userJpaRepository.save(user);
     }
 
 
