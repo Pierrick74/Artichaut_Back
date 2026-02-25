@@ -12,4 +12,5 @@ public class User {
     private String surnameUser;
     private String emailUser;
     private String passwordUser;
+    private UserRole userRole;
 }

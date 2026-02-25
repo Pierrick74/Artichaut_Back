@@ -1,7 +1,7 @@
 package com.hotelArtichaut.back.adapter.in.web;
 
 import com.hotelArtichaut.back.domain.model.User;
-import com.hotelArtichaut.back.domain.model.PaymentStatus;
+import com.hotelArtichaut.back.domain.model.UserRole;
 import com.hotelArtichaut.back.domain.port.in.UserCommandUseCase;
 import com.hotelArtichaut.back.domain.port.in.UserQueryUseCase;
 import lombok.RequiredArgsConstructor;
@@ -10,10 +10,12 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Map;
 
+import static com.hotelArtichaut.back.domain.model.UserRole.CLIENT;
+
+//TODO: changer le user role par défaut
 @RestController
-@RequestMapping("/api/bookings")
+@RequestMapping("/api/users")
 @RequiredArgsConstructor
 public class UserRestAdapter {
 
@@ -27,9 +29,10 @@ public class UserRestAdapter {
                 request.getNameUser(),
                 request.getSurnameUser(),
                 request.getEmailUser(),
-                request.getPasswordUser()
+                request.getPasswordUser(),
+                request.getUserRole()
         );
-        User command = userCommandUseCase.create(command);
+        userCommandUseCase.create(command);
         return ResponseEntity.status(HttpStatus.CREATED).body(toResponse(command));
     }
 
@@ -40,10 +43,18 @@ public class UserRestAdapter {
                 request.getNameUser(),
                 request.getSurnameUser(),
                 request.getEmailUser(),
-                request.getPasswordUser()
+                request.getPasswordUser(),
+                request.getUserRole()
         );
-        User user = userCommandUseCase.update(id, command);
-        return ResponseEntity.ok(toResponse(user));
+        userCommandUseCase.update(id, command);
+        return ResponseEntity.ok(toResponse(command));
+    }
+
+    @PutMapping("/role/{id}")
+    public ResponseEntity<UserResponse> updateRole(@PathVariable int id, @RequestBody UserRole userRole)
+    {
+        User updatedUser = userCommandUseCase.updateUserRole(id, userRole);
+        return ResponseEntity.ok(toResponse(updatedUser));
     }
 
 
@@ -74,7 +85,8 @@ public class UserRestAdapter {
                 user.getNameUser(),
                 user.getSurnameUser(),
                 user.getEmailUser(),
-                ""
+                "",
+                user.getUserRole()
         );
     }
 }

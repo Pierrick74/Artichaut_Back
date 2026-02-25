@@ -1,7 +1,9 @@
 package com.hotelArtichaut.back.domain.service;
 
 import com.hotelArtichaut.back.adapter.out.persistence.repository.UserJpaRepository;
+import com.hotelArtichaut.back.domain.exception.UserNotFoundException;
 import com.hotelArtichaut.back.domain.model.User;
+import com.hotelArtichaut.back.domain.model.UserRole;
 import com.hotelArtichaut.back.domain.port.in.UserCommandUseCase;
 import com.hotelArtichaut.back.domain.port.in.UserQueryUseCase;
 
@@ -9,45 +11,69 @@ import java.util.List;
 
 public class UserDomainService implements UserCommandUseCase, UserQueryUseCase {
 
-    private  UserJpaRepository userJpaRepository;
+    private  final UserJpaRepository userJpaRepository;
 
     public UserDomainService(UserJpaRepository userJpaRepository) {
         this.userJpaRepository = userJpaRepository;
     }
 
 
-    public UserDomainService(){
-
-    }
-
     @Override
     public User create(User user)
     {
-        return userJpaRepository.create(user);
+        List<User> existingUsers = userJpaRepository.findAll();
+        boolean invalidUser = existingUsers.stream().anyMatch(u -> u.getIdUser() == user.getIdUser() || u.getEmailUser().equals(user.getEmailUser()));
+        if(invalidUser)
+        {
+            throw new IllegalArgumentException("Utilisateur invalide");
+        }
+        boolean validEmail = user.getEmailUser().contains("@");
+        if(!validEmail)
+        {
+            throw new IllegalArgumentException("Email invalide");
+        }
+        User saved = userJpaRepository.save(user);
+        return getById(saved.getIdUser());
     }
 
     @Override
     public User update(int id, User user)
     {
-        return userJpaRepository.update(id, user);
+        userJpaRepository.findById(id)
+                .orElseThrow(() -> new UserNotFoundException(id));
+        user.setIdUser(id);
+        return userJpaRepository.save(user);
     }
 
     @Override
     public void delete(int id)
     {
-        userJpaRepository.delete(id);
+        userJpaRepository.findById(id)
+                .orElseThrow(() -> new UserNotFoundException(id));
+        userJpaRepository.deletedById(id);
+    }
+
+    @Override
+    public User updateUserRole(int id, UserRole userRole)
+    {
+        User user = userJpaRepository.findById(id)
+                .orElseThrow(() -> new UserNotFoundException(id));
+        user.setUserRole(userRole);
+        return userJpaRepository.save(user);
     }
 
     @Override
     public User getById(int id)
     {
-        return userJpaRepository.getById(id);
+        User user = userJpaRepository.findById(id)
+                .orElseThrow(() -> new UserNotFoundException(id));
+        return user;
     }
 
     @Override
     public List<User> getAll()
     {
-        return userJpaRepository.getAll();
+        return userJpaRepository.findAll().stream().toList();
     }
 
 

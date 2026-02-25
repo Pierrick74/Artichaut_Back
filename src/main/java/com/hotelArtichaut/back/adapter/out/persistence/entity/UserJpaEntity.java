@@ -6,7 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Entity
-@Table(name = "booking")
+@Table(name = "user")
 @Data
 @Builder
 @NoArgsConstructor
@@ -31,7 +31,7 @@ public class UserJpaEntity {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private com.hotelArtichaut.back.domain.model.PaymentStatus UserRole;
+    private com.hotelArtichaut.back.domain.model.UserRole UserRole;
 
 
 }

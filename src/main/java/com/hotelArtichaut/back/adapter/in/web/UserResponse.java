@@ -1,5 +1,6 @@
 package com.hotelArtichaut.back.adapter.in.web;
 
+import com.hotelArtichaut.back.domain.model.UserRole;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -16,5 +17,6 @@ public class UserResponse {
     private String surnameUser;
     private String emailUser;
     private String loginToken;
+    private UserRole userRole;
 
 }
