@@ -326,6 +326,46 @@ public class PromocodeRestAdapterTestIT {
         assertThat(response.getBody()).contains("les dates sont invalide");
     }
 
+    // ==================== GET /api/promocodes/name/{name} ====================
+
+    @Test
+    void test_GivenDatabaseHavePromocode_WhenGetPromocodeByName_ThenSouldReturnPromocode() {
+        // Given
+        restTemplate.postForEntity("/api/promocodes",
+                createPromocodeRequest(PROMOCODE_NAME, PROMOCODE_REDUCTION, START_DATE, END_DATE),
+                PromocodeResponse.class);
+
+        // When
+        ResponseEntity<PromocodeResponse> response = restTemplate.getForEntity(
+                "/api/promocodes/name/" + PROMOCODE_NAME, PromocodeResponse.class
+        );
+
+        // Then
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getBody()).isNotNull();
+        assertThat(response.getBody().getName()).isEqualTo(PROMOCODE_NAME);
+        assertThat(response.getBody().getReduction()).isEqualTo(PROMOCODE_REDUCTION);
+        assertThat(response.getBody().getStartDate()).isEqualTo(START_DATE);
+        assertThat(response.getBody().getEndDate()).isEqualTo(END_DATE);
+    }
+
+    @Test
+    void test_GivenDatabaseHavePromocode_WhenGetPromocodeByNameUnknown_ThenSouldReturn404() {
+        // Given
+        restTemplate.postForEntity("/api/promocodes",
+                createPromocodeRequest(PROMOCODE_NAME, PROMOCODE_REDUCTION, START_DATE, END_DATE),
+                PromocodeResponse.class);
+
+        // When
+        ResponseEntity<String> response = restTemplate.getForEntity(
+                "/api/promocodes/name/UNKNOWN", String.class
+        );
+
+        // Then
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+        assertThat(response.getBody()).contains("UNKNOWN");
+    }
+
     // ==================== DELETE /api/promocodes/{id} ====================
 
     @Test

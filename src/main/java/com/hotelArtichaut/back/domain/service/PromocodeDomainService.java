@@ -65,6 +65,9 @@ public class PromocodeDomainService implements PromocodeCommandUseCase, Promocod
 
     @Override
     public Promocode getByName(String name) {
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("le promocode doit avoir un nom");
+        }
         return promocodeJpaRepository.findByName(name)
                 .orElseThrow(() -> new PromocodeNotFoundException(name));
     }
