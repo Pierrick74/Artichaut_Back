@@ -1,5 +1,5 @@
-com/hotelArtichaut/back/HotelArtichautApplicationTests.class
 com/hotelArtichaut/back/RestAdapter/BookingRestAdapterTest.class
 com/hotelArtichaut/back/RestAdapter/OptionRestAdapterTestIT.class
+com/hotelArtichaut/back/HotelArtichautApplicationTests.class
 com/hotelArtichaut/back/RestAdapter/PromocodeRestAdapterTestIT.class
 com/hotelArtichaut/back/RestAdapter/BookingRestAdapterTestIT.class
