@@ -6,6 +6,9 @@
 /home/user/Documents/Projet_HA/Artichaut_Back/src/main/java/com/hotelArtichaut/back/adapter/in/web/RoomTypeRequest.java
 /home/user/Documents/Projet_HA/Artichaut_Back/src/main/java/com/hotelArtichaut/back/adapter/in/web/RoomTypeResponse.java
 /home/user/Documents/Projet_HA/Artichaut_Back/src/main/java/com/hotelArtichaut/back/adapter/in/web/RoomTypeRestAdapter.java
+/home/user/Documents/Projet_HA/Artichaut_Back/src/main/java/com/hotelArtichaut/back/adapter/in/web/UserRequest.java
+/home/user/Documents/Projet_HA/Artichaut_Back/src/main/java/com/hotelArtichaut/back/adapter/in/web/UserResponse.java
+/home/user/Documents/Projet_HA/Artichaut_Back/src/main/java/com/hotelArtichaut/back/adapter/in/web/UserRestAdapter.java
 /home/user/Documents/Projet_HA/Artichaut_Back/src/main/java/com/hotelArtichaut/back/adapter/in/web/adapter/BookingRestAdapter.java
 /home/user/Documents/Projet_HA/Artichaut_Back/src/main/java/com/hotelArtichaut/back/adapter/in/web/adapter/NewsRestAdapter.java
 /home/user/Documents/Projet_HA/Artichaut_Back/src/main/java/com/hotelArtichaut/back/adapter/in/web/adapter/OptionRestAdapter.java
@@ -33,6 +36,7 @@
 /home/user/Documents/Projet_HA/Artichaut_Back/src/main/java/com/hotelArtichaut/back/adapter/out/persistence/PromocodeJpaAdapter.java
 /home/user/Documents/Projet_HA/Artichaut_Back/src/main/java/com/hotelArtichaut/back/adapter/out/persistence/RoomJpaAdapter.java
 /home/user/Documents/Projet_HA/Artichaut_Back/src/main/java/com/hotelArtichaut/back/adapter/out/persistence/RoomTypeJpaAdapter.java
+/home/user/Documents/Projet_HA/Artichaut_Back/src/main/java/com/hotelArtichaut/back/adapter/out/persistence/UserJpaAdapter.java
 /home/user/Documents/Projet_HA/Artichaut_Back/src/main/java/com/hotelArtichaut/back/adapter/out/persistence/entity/BookingJpaEntity.java
 /home/user/Documents/Projet_HA/Artichaut_Back/src/main/java/com/hotelArtichaut/back/adapter/out/persistence/entity/NewsJpaEntity.java
 /home/user/Documents/Projet_HA/Artichaut_Back/src/main/java/com/hotelArtichaut/back/adapter/out/persistence/entity/OptionBookingJpaEntity.java
@@ -41,10 +45,13 @@
 /home/user/Documents/Projet_HA/Artichaut_Back/src/main/java/com/hotelArtichaut/back/adapter/out/persistence/entity/PromocodeJpaEntity.java
 /home/user/Documents/Projet_HA/Artichaut_Back/src/main/java/com/hotelArtichaut/back/adapter/out/persistence/entity/RoomJpaEntity.java
 /home/user/Documents/Projet_HA/Artichaut_Back/src/main/java/com/hotelArtichaut/back/adapter/out/persistence/entity/RoomTypeJpaEntity.java
+/home/user/Documents/Projet_HA/Artichaut_Back/src/main/java/com/hotelArtichaut/back/adapter/out/persistence/entity/UserJpaEntity.java
 /home/user/Documents/Projet_HA/Artichaut_Back/src/main/java/com/hotelArtichaut/back/adapter/out/persistence/repository/RoomJpaRepository.java
 /home/user/Documents/Projet_HA/Artichaut_Back/src/main/java/com/hotelArtichaut/back/adapter/out/persistence/repository/RoomSpringDataRepository.java
 /home/user/Documents/Projet_HA/Artichaut_Back/src/main/java/com/hotelArtichaut/back/adapter/out/persistence/repository/RoomTypeJpaRepository.java
 /home/user/Documents/Projet_HA/Artichaut_Back/src/main/java/com/hotelArtichaut/back/adapter/out/persistence/repository/RoomTypeSpringDataRepository.java
+/home/user/Documents/Projet_HA/Artichaut_Back/src/main/java/com/hotelArtichaut/back/adapter/out/persistence/repository/UserJpaRepository.java
+/home/user/Documents/Projet_HA/Artichaut_Back/src/main/java/com/hotelArtichaut/back/adapter/out/persistence/repository/UserSpringDataRepository.java
 /home/user/Documents/Projet_HA/Artichaut_Back/src/main/java/com/hotelArtichaut/back/adapter/out/persistence/repository/booking/BookingJpaRepository.java
 /home/user/Documents/Projet_HA/Artichaut_Back/src/main/java/com/hotelArtichaut/back/adapter/out/persistence/repository/booking/BookingSpringDataRepository.java
 /home/user/Documents/Projet_HA/Artichaut_Back/src/main/java/com/hotelArtichaut/back/adapter/out/persistence/repository/news/NewsJpaRepository.java
@@ -69,6 +76,7 @@
 /home/user/Documents/Projet_HA/Artichaut_Back/src/main/java/com/hotelArtichaut/back/domain/exception/RoomNotFoundException.java
 /home/user/Documents/Projet_HA/Artichaut_Back/src/main/java/com/hotelArtichaut/back/domain/exception/RoomTypeAlreadyExistsException.java
 /home/user/Documents/Projet_HA/Artichaut_Back/src/main/java/com/hotelArtichaut/back/domain/exception/RoomTypeNotFoundException.java
+/home/user/Documents/Projet_HA/Artichaut_Back/src/main/java/com/hotelArtichaut/back/domain/exception/UserNotFoundException.java
 /home/user/Documents/Projet_HA/Artichaut_Back/src/main/java/com/hotelArtichaut/back/domain/model/Booking.java
 /home/user/Documents/Projet_HA/Artichaut_Back/src/main/java/com/hotelArtichaut/back/domain/model/News.java
 /home/user/Documents/Projet_HA/Artichaut_Back/src/main/java/com/hotelArtichaut/back/domain/model/Option.java
@@ -79,6 +87,8 @@
 /home/user/Documents/Projet_HA/Artichaut_Back/src/main/java/com/hotelArtichaut/back/domain/model/Promocode.java
 /home/user/Documents/Projet_HA/Artichaut_Back/src/main/java/com/hotelArtichaut/back/domain/model/Room.java
 /home/user/Documents/Projet_HA/Artichaut_Back/src/main/java/com/hotelArtichaut/back/domain/model/RoomType.java
+/home/user/Documents/Projet_HA/Artichaut_Back/src/main/java/com/hotelArtichaut/back/domain/model/User.java
+/home/user/Documents/Projet_HA/Artichaut_Back/src/main/java/com/hotelArtichaut/back/domain/model/UserRole.java
 /home/user/Documents/Projet_HA/Artichaut_Back/src/main/java/com/hotelArtichaut/back/domain/port/in/CreateRoomCommand.java
 /home/user/Documents/Projet_HA/Artichaut_Back/src/main/java/com/hotelArtichaut/back/domain/port/in/CreateRoomTypeCommand.java
 /home/user/Documents/Projet_HA/Artichaut_Back/src/main/java/com/hotelArtichaut/back/domain/port/in/OptionRoomTypeCommandUseCase.java
@@ -86,6 +96,8 @@
 /home/user/Documents/Projet_HA/Artichaut_Back/src/main/java/com/hotelArtichaut/back/domain/port/in/RoomQueryUseCase.java
 /home/user/Documents/Projet_HA/Artichaut_Back/src/main/java/com/hotelArtichaut/back/domain/port/in/RoomTypeCommandUseCase.java
 /home/user/Documents/Projet_HA/Artichaut_Back/src/main/java/com/hotelArtichaut/back/domain/port/in/RoomTypeQueryUseCase.java
+/home/user/Documents/Projet_HA/Artichaut_Back/src/main/java/com/hotelArtichaut/back/domain/port/in/UserCommandUseCase.java
+/home/user/Documents/Projet_HA/Artichaut_Back/src/main/java/com/hotelArtichaut/back/domain/port/in/UserQueryUseCase.java
 /home/user/Documents/Projet_HA/Artichaut_Back/src/main/java/com/hotelArtichaut/back/domain/port/in/booking/BookingCommandUseCase.java
 /home/user/Documents/Projet_HA/Artichaut_Back/src/main/java/com/hotelArtichaut/back/domain/port/in/booking/BookingQueryUseCase.java
 /home/user/Documents/Projet_HA/Artichaut_Back/src/main/java/com/hotelArtichaut/back/domain/port/in/news/NewsCommandUseCase.java
@@ -106,5 +118,6 @@
 /home/user/Documents/Projet_HA/Artichaut_Back/src/main/java/com/hotelArtichaut/back/domain/service/PromocodeDomainService.java
 /home/user/Documents/Projet_HA/Artichaut_Back/src/main/java/com/hotelArtichaut/back/domain/service/RoomDomainService.java
 /home/user/Documents/Projet_HA/Artichaut_Back/src/main/java/com/hotelArtichaut/back/domain/service/RoomTypeDomainService.java
+/home/user/Documents/Projet_HA/Artichaut_Back/src/main/java/com/hotelArtichaut/back/domain/service/UserDomainService.java
 /home/user/Documents/Projet_HA/Artichaut_Back/src/main/java/com/hotelArtichaut/back/infrastructure/config/BeanConfiguration.java
 /home/user/Documents/Projet_HA/Artichaut_Back/src/main/java/com/hotelArtichaut/back/infrastructure/config/SecurityConfiguration.java

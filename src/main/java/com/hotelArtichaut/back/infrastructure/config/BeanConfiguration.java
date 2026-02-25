@@ -49,6 +49,7 @@ public class BeanConfiguration {
     public RoomDomainService roomDomainService(RoomJpaAdapter roomJpaAdapter) {
         return new RoomDomainService(roomJpaAdapter);}
 
+    @Bean
     public UserDomainService userDomainService(UserJpaRepository userJpaRepository)
     {
         return new UserDomainService(userJpaRepository);
