@@ -2,7 +2,6 @@ package com.hotelArtichaut.back.adapter.out.persistence.repository;
 
 import com.hotelArtichaut.back.domain.model.RoomType;
 import com.hotelArtichaut.back.domain.port.in.CreateRoomTypeCommand;
-
 import java.util.List;
 import java.util.Optional;
 
@@ -18,3 +17,4 @@ public interface RoomTypeJpaRepository {
 
     List<RoomType> findAll();
 }
+
