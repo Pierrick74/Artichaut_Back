@@ -6,3 +6,4 @@ public enum PriceMode {
     ONE_TIME,
     PER_WEEK
 }
+
