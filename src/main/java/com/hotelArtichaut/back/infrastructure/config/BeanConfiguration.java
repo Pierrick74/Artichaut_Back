@@ -4,7 +4,14 @@ import com.hotelArtichaut.back.adapter.out.persistence.RoomJpaAdapter;
 import com.hotelArtichaut.back.adapter.out.persistence.RoomTypeJpaAdapter;
 import com.hotelArtichaut.back.adapter.out.persistence.repository.BookingJpaRepository;
 import com.hotelArtichaut.back.adapter.out.persistence.repository.PromocodeJpaRepository;
+import com.hotelArtichaut.back.adapter.out.persistence.repository.news.NewsJpaRepository;
+import com.hotelArtichaut.back.adapter.out.persistence.repository.booking.BookingJpaRepository;
+import com.hotelArtichaut.back.adapter.out.persistence.repository.option.OptionBookingJpaRepository;
+import com.hotelArtichaut.back.adapter.out.persistence.repository.option.OptionJpaRepository;
+import com.hotelArtichaut.back.adapter.out.persistence.repository.promocode.PromocodeJpaRepository;
 import com.hotelArtichaut.back.domain.service.BookingDomainService;
+import com.hotelArtichaut.back.domain.service.NewsDomainService;
+import com.hotelArtichaut.back.domain.service.OptionDomainService;
 import com.hotelArtichaut.back.domain.service.PromocodeDomainService;
 import com.hotelArtichaut.back.domain.service.RoomDomainService;
 import com.hotelArtichaut.back.domain.service.RoomTypeDomainService;
@@ -15,9 +22,8 @@ import org.springframework.context.annotation.Configuration;
 public class BeanConfiguration {
 
     @Bean
-    public BookingDomainService bookingDomainService(BookingJpaRepository bookingJpaRepository,
-                                                     PromocodeDomainService promocodeDomainService) {
-        return new BookingDomainService(bookingJpaRepository, promocodeDomainService);
+    public BookingDomainService bookingDomainService(BookingJpaRepository bookingJpaRepository, OptionBookingJpaRepository optionBookingJpaRepository, PromocodeDomainService promocodeDomainService) {
+        return new BookingDomainService(bookingJpaRepository, optionBookingJpaRepository, promocodeDomainService);
     }
 
     @Bean
@@ -33,5 +39,15 @@ public class BeanConfiguration {
     @Bean
     public RoomDomainService roomDomainService(RoomJpaAdapter roomJpaAdapter) {
         return new RoomDomainService(roomJpaAdapter);
+    }
+
+    @Bean
+    public OptionDomainService optionDomainService(OptionJpaRepository optionJpaRepository) {
+        return new OptionDomainService(optionJpaRepository);
+    }
+
+    @Bean
+    public NewsDomainService newsDomainService(NewsJpaRepository newsJpaRepository) {
+        return new NewsDomainService(newsJpaRepository);
     }
 }

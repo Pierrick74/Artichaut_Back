@@ -1,5 +1,11 @@
 package com.hotelArtichaut.back.adapter.in.web;
 
+import com.hotelArtichaut.back.domain.exception.BookingAlreadyExistsException;
+import com.hotelArtichaut.back.domain.exception.BookingNotFoundException;
+import com.hotelArtichaut.back.domain.exception.OptionBookingNotFoundException;
+import com.hotelArtichaut.back.domain.exception.NewsNotFoundException;
+import com.hotelArtichaut.back.domain.exception.OptionNotFoundException;
+import com.hotelArtichaut.back.domain.exception.PromocodeNotFoundException;
 import com.hotelArtichaut.back.domain.exception.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -29,6 +35,12 @@ public class GlobalExceptionHandler {
                 .body(Map.of("error", ex.getMessage()));
     }
 
+    @ExceptionHandler(NewsNotFoundException.class)
+    public ResponseEntity<Map<String, String>> handleNewsNotFound(NewsNotFoundException ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(Map.of("error", ex.getMessage()));
+    }
+
     @ExceptionHandler(RoomNotFoundException.class)
     public ResponseEntity<Map<String, String>> handleRoomNotFound(RoomNotFoundException ex) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
@@ -38,6 +50,24 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(PromocodeNotFoundException.class)
     public ResponseEntity<Map<String, String>> handlePromocodeNotFound(PromocodeNotFoundException ex) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(Map.of("error", ex.getMessage()));
+    }
+
+    @ExceptionHandler(OptionBookingNotFoundException.class)
+    public ResponseEntity<Map<String, String>> handleOptionBookingNotFound(OptionBookingNotFoundException ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(Map.of("error", ex.getMessage()));
+    }
+
+    @ExceptionHandler(OptionNotFoundException.class)
+    public ResponseEntity<Map<String, String>> handleOptionNotFound(OptionNotFoundException ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(Map.of("error", ex.getMessage()));
+    }
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<Map<String, String>> handleIllegalArgument(IllegalArgumentException ex) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .body(Map.of("error", ex.getMessage()));
     }
 }

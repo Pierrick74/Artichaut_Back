@@ -1,6 +1,8 @@
 package com.hotelArtichaut.back.domain.model;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -25,4 +27,6 @@ public class Booking {
     private String promocodeName;
     private PaymentStatus paymentStatus;
     private String payementToken;
+    @Builder.Default
+    private List<OptionBooking> optionBookings = new ArrayList<>();
 }

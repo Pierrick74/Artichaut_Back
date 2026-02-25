@@ -1,1 +1,5 @@
-/home/user/Documents/Projet_HA/Artichaut_Back/src/test/java/com/hotelArtichaut/back/HotelArtichautApplicationTests.java
+/home/user/Documents/artichaud/Artichaut_Back/src/test/java/com/hotelArtichaut/back/HotelArtichautApplicationTests.java
+/home/user/Documents/artichaud/Artichaut_Back/src/test/java/com/hotelArtichaut/back/RestAdapter/BookingRestAdapterTest.java
+/home/user/Documents/artichaud/Artichaut_Back/src/test/java/com/hotelArtichaut/back/RestAdapter/BookingRestAdapterTestIT.java
+/home/user/Documents/artichaud/Artichaut_Back/src/test/java/com/hotelArtichaut/back/RestAdapter/OptionRestAdapterTestIT.java
+/home/user/Documents/artichaud/Artichaut_Back/src/test/java/com/hotelArtichaut/back/RestAdapter/PromocodeRestAdapterTestIT.java
