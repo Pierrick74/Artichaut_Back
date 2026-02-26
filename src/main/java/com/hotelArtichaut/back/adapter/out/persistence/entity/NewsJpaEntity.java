@@ -5,6 +5,7 @@ import java.time.LocalDate;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.Index;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
@@ -14,7 +15,9 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Entity
-@Table(name = "news")
+@Table(name = "news", indexes = {
+    @Index(name = "idx_news_title", columnList = "newsTitle")
+})
 @Data
 @Builder
 @NoArgsConstructor
@@ -31,7 +34,6 @@ public class NewsJpaEntity {
     @Column(nullable = false)
     private String newsText;
 
-    @Column(nullable = false)
     private LocalDate publicationDate;
 
     @Column(nullable = false)

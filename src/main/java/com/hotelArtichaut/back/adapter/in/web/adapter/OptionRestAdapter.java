@@ -9,6 +9,7 @@ import com.hotelArtichaut.back.domain.port.in.option.OptionQueryUseCase;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Arrays;
@@ -30,6 +31,7 @@ public class OptionRestAdapter {
         return ResponseEntity.ok(responses);
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN','SUPER_ADMIN')")
     @PostMapping
     public ResponseEntity<OptionResponse> create(@RequestBody OptionRequest request) {
         validatePrice(request.getPriceOption());
@@ -43,6 +45,7 @@ public class OptionRestAdapter {
         return ResponseEntity.status(HttpStatus.CREATED).body(toResponse(created));
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN','SUPER_ADMIN')")
     @PutMapping("/{id}")
     public ResponseEntity<OptionResponse> update(@PathVariable int id, @RequestBody OptionRequest request) {
         validatePrice(request.getPriceOption());
@@ -56,6 +59,7 @@ public class OptionRestAdapter {
         return ResponseEntity.ok(toResponse(updated));
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN','SUPER_ADMIN')")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable int id) {
         optionCommandUseCase.delete(id);

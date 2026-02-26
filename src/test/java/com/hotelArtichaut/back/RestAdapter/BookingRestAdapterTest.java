@@ -1,18 +1,21 @@
 package com.hotelArtichaut.back.RestAdapter;
 
 
-import tools.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.hotelArtichaut.back.adapter.in.web.adapter.BookingRestAdapter;
 import com.hotelArtichaut.back.adapter.in.web.booking.BookingRequest;
 import com.hotelArtichaut.back.domain.model.Booking;
 import com.hotelArtichaut.back.domain.port.in.booking.BookingCommandUseCase;
 import com.hotelArtichaut.back.domain.port.in.booking.BookingQueryUseCase;
+import com.hotelArtichaut.back.infrastructure.security.JwtAuthenticationFilter;
+import com.hotelArtichaut.back.infrastructure.security.JwtService;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.http.MediaType;
+import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -43,6 +46,12 @@ public class BookingRestAdapterTest {
     private BookingCommandUseCase bookingCommandUseCase;
     @MockitoBean
     private BookingQueryUseCase bookingQueryUseCase;
+    @MockitoBean
+    private JwtService jwtService;
+    @MockitoBean
+    private JwtAuthenticationFilter jwtAuthenticationFilter;
+    @MockitoBean
+    private AuthenticationProvider authenticationProvider;
 
 
 

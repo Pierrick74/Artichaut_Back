@@ -1,6 +1,7 @@
 package com.hotelArtichaut.back.domain.service;
 
 import com.hotelArtichaut.back.adapter.out.persistence.repository.news.NewsJpaRepository;
+import com.hotelArtichaut.back.domain.exception.NewsAlreadyExistsException;
 import com.hotelArtichaut.back.domain.exception.NewsNotFoundException;
 import com.hotelArtichaut.back.domain.model.News;
 import com.hotelArtichaut.back.domain.port.in.news.NewsCommandUseCase;
@@ -19,6 +20,10 @@ public class NewsDomainService implements NewsCommandUseCase, NewsQueryUseCase {
 
     @Override
     public News save(News news) {
+        newsJpaRepository.findByTitle(news.getNewsTitle())
+                .ifPresent(existing -> {
+                    throw new NewsAlreadyExistsException(news.getNewsTitle());
+                });
         return newsJpaRepository.save(news);
     }
 
