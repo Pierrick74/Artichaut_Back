@@ -1,27 +1,27 @@
 package com.hotelArtichaut.back.domain.service;
 
-import com.hotelArtichaut.back.adapter.out.persistence.repository.user.UserJpaRepository;
 import com.hotelArtichaut.back.domain.exception.UserNotFoundException;
 import com.hotelArtichaut.back.domain.model.User;
 import com.hotelArtichaut.back.domain.model.UserRole;
 import com.hotelArtichaut.back.domain.port.in.UserCommandUseCase;
 import com.hotelArtichaut.back.domain.port.in.UserQueryUseCase;
+import com.hotelArtichaut.back.domain.port.out.UserRepositoryPort;
 
 import java.util.List;
 
 public class UserDomainService implements UserCommandUseCase, UserQueryUseCase {
 
-    private  final UserJpaRepository userJpaRepository;
+    private final UserRepositoryPort userRepositoryPort;
 
-    public UserDomainService(UserJpaRepository userJpaRepository) {
-        this.userJpaRepository = userJpaRepository;
+    public UserDomainService(UserRepositoryPort userRepositoryPort) {
+        this.userRepositoryPort = userRepositoryPort;
     }
 
 
     @Override
     public User create(User user)
     {
-        List<User> existingUsers = userJpaRepository.findAll();
+        List<User> existingUsers = userRepositoryPort.findAll();
         boolean invalidUser = existingUsers.stream().anyMatch(u -> u.getIdUser() == user.getIdUser() || u.getEmailUser().equals(user.getEmailUser()));
         if(invalidUser)
         {
@@ -32,40 +32,40 @@ public class UserDomainService implements UserCommandUseCase, UserQueryUseCase {
         {
             throw new IllegalArgumentException("Email invalide");
         }
-        User saved = userJpaRepository.save(user);
+        User saved = userRepositoryPort.save(user);
         return getById(saved.getIdUser());
     }
 
     @Override
     public User update(int id, User user)
     {
-        userJpaRepository.findById(id)
+        userRepositoryPort.findById(id)
                 .orElseThrow(() -> new UserNotFoundException(id));
         user.setIdUser(id);
-        return userJpaRepository.save(user);
+        return userRepositoryPort.save(user);
     }
 
     @Override
     public void delete(int id)
     {
-        userJpaRepository.findById(id)
+        userRepositoryPort.findById(id)
                 .orElseThrow(() -> new UserNotFoundException(id));
-        userJpaRepository.deletedById(id);
+        userRepositoryPort.deletedById(id);
     }
 
     @Override
     public User updateUserRole(int id, UserRole userRole)
     {
-        User user = userJpaRepository.findById(id)
+        User user = userRepositoryPort.findById(id)
                 .orElseThrow(() -> new UserNotFoundException(id));
         user.setUserRole(userRole);
-        return userJpaRepository.save(user);
+        return userRepositoryPort.save(user);
     }
 
     @Override
     public User getById(int id)
     {
-        User user = userJpaRepository.findById(id)
+        User user = userRepositoryPort.findById(id)
                 .orElseThrow(() -> new UserNotFoundException(id));
         return user;
     }
@@ -73,14 +73,14 @@ public class UserDomainService implements UserCommandUseCase, UserQueryUseCase {
     @Override
     public List<User> getAll()
     {
-        return userJpaRepository.findAll().stream().toList();
+        return userRepositoryPort.findAll().stream().toList();
     }
 
     @Override
     public User save(User user)
     {
 
-        List<User> existingUsers = userJpaRepository.findAll();
+        List<User> existingUsers = userRepositoryPort.findAll();
         boolean invalidUser = existingUsers.stream().anyMatch(u -> u.getIdUser() == user.getIdUser() || u.getEmailUser().equals(user.getEmailUser()));
         if(invalidUser)
         {
@@ -91,11 +91,6 @@ public class UserDomainService implements UserCommandUseCase, UserQueryUseCase {
         {
             throw new IllegalArgumentException("Email invalide");
         }
-        user.setPasswordUser(Integer.toString(user.getPasswordUser().hashCode()));
-        return userJpaRepository.save(user);
+        return userRepositoryPort.save(user);
     }
-
-
-
-
 }

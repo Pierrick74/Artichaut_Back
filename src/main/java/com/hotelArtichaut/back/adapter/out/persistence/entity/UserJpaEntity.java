@@ -1,4 +1,5 @@
 package com.hotelArtichaut.back.adapter.out.persistence.entity;
+
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -6,7 +7,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Entity
-@Table(name = "user", indexes = {
+@Table(name = "\"user\"", indexes = {
     @Index(name = "idx_user_email", columnList = "emailUser", unique = true)
 })
 @Data
@@ -25,15 +26,13 @@ public class UserJpaEntity {
     @Column(nullable = false)
     private String surnameUser;
 
-    @Column(nullable  = false)
+    @Column(nullable = false, unique = true)
     private String emailUser;
 
-    @Column(nullable =  false)
+    @Column(nullable = false)
     private String passwordUser;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private com.hotelArtichaut.back.domain.model.UserRole UserRole;
-
-
 }
