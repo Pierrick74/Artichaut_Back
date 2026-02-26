@@ -33,6 +33,6 @@ public class UserJpaEntity {
     private String passwordUser;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
+    @Column(nullable = false, length = 50)
     private com.hotelArtichaut.back.domain.model.UserRole UserRole;
 }

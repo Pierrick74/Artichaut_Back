@@ -573,5 +573,8 @@ $RECYCLE.BIN/
 # Maven build output
 target/
 
+# Variables d'environnement
+.env
+
 # Claude Code
 CLAUDE.md
