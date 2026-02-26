@@ -79,6 +79,18 @@ public class UserDomainService implements UserCommandUseCase, UserQueryUseCase {
     @Override
     public User save(User user)
     {
+
+        List<User> existingUsers = userJpaRepository.findAll();
+        boolean invalidUser = existingUsers.stream().anyMatch(u -> u.getIdUser() == user.getIdUser() || u.getEmailUser().equals(user.getEmailUser()));
+        if(invalidUser)
+        {
+            throw new IllegalArgumentException("Utilisateur déjà présent");
+        }
+        boolean validEmail = user.getEmailUser().contains("@");
+        if(!validEmail)
+        {
+            throw new IllegalArgumentException("Email invalide");
+        }
         user.setPasswordUser(Integer.toString(user.getPasswordUser().hashCode()));
         return userJpaRepository.save(user);
     }
