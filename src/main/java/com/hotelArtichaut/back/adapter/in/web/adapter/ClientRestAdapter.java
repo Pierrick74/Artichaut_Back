@@ -3,6 +3,7 @@ package com.hotelArtichaut.back.adapter.in.web.adapter;
 import com.hotelArtichaut.back.adapter.in.web.client.ClientRequest;
 import com.hotelArtichaut.back.adapter.in.web.client.ClientResponse;
 import com.hotelArtichaut.back.domain.model.Client;
+import com.hotelArtichaut.back.domain.port.in.ClientQueryUseCase;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -50,7 +51,7 @@ public class ClientRestAdapter {
     @GetMapping("/{id}")
     public ResponseEntity<ClientResponse> getById(@PathVariable int id) {
         Client client = clientQueryUseCase.getById(id);
-        return ResponseEntity.ok(toResponse(user));
+        return ResponseEntity.ok(toResponse(client));
     }
 
     @GetMapping
