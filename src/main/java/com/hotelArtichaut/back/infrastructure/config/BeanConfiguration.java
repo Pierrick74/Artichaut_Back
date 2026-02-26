@@ -40,12 +40,12 @@ public class BeanConfiguration {
     }
 
     @Bean
-    public RoomTypeDomainService roomTypeDomainService(RoomTypeJpaRepository roomTypeJpaRepository) {
+    public RoomTypeDomainService roomTypeDomainService(RoomTypeJpaAdapter roomTypeJpaRepository) {
         return new RoomTypeDomainService(roomTypeJpaRepository);
     }
 
     @Bean
-    public RoomDomainService roomDomainService(RoomJpaRepository roomJpaRepository) {
+    public RoomDomainService roomDomainService(RoomJpaAdapter roomJpaRepository) {
         return new RoomDomainService(roomJpaRepository);}
 
     @Bean
