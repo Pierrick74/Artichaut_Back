@@ -27,7 +27,7 @@ public class AuthController {
     private final JwtService jwtService;
     private final UserDetailsService userDetailsService;
     private final BCryptPasswordEncoder passwordEncoder;
-
+//TODO enlever la logique d'ici
     @PostMapping("/signup")
     public ResponseEntity<AuthResponse> signup(@RequestBody SignupRequest request) {
         User user = new User(

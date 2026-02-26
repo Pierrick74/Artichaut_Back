@@ -12,6 +12,7 @@ import com.hotelArtichaut.back.domain.port.in.booking.BookingQueryUseCase;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
@@ -26,6 +27,7 @@ public class BookingRestAdapter {
     private final BookingCommandUseCase bookingCommandUseCase;
     private final BookingQueryUseCase bookingQueryUseCase;
 
+    @PreAuthorize("hasAnyRole('ADMIN','SUPER_ADMIN')")
     @GetMapping
     public ResponseEntity<List<BookingResponse>> getAll() {
         List<BookingResponse> responses = bookingQueryUseCase.getAll().stream()
@@ -47,6 +49,7 @@ public class BookingRestAdapter {
         return ResponseEntity.ok(toResponse(booking));
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN','SUPER_ADMIN')")
     @PutMapping("/{id}")
     public ResponseEntity<BookingResponse> update(@PathVariable int id, @RequestBody BookingRequest request) {
         Booking booking = toBooking(request);
@@ -60,12 +63,14 @@ public class BookingRestAdapter {
         return ResponseEntity.noContent().build();
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN','SUPER_ADMIN')")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable int id) {
         bookingCommandUseCase.delete(id);
         return ResponseEntity.noContent().build();
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN','SUPER_ADMIN')")
     @PatchMapping("/{id}/payment")
     public ResponseEntity<BookingResponse> updatePayment(@PathVariable int id, @RequestParam PaymentStatus status) {
         Booking booking = bookingCommandUseCase.updatePayment(id, status);

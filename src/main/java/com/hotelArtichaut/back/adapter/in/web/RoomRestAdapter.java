@@ -7,6 +7,7 @@ import com.hotelArtichaut.back.domain.port.in.RoomQueryUseCase;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -19,6 +20,7 @@ public class RoomRestAdapter {
     private final RoomCommandUseCase roomCommandUseCase;
     private final RoomQueryUseCase roomQueryUseCase;
 
+    @PreAuthorize("hasAnyRole('ADMIN','SUPER_ADMIN')")
     @PostMapping
     public ResponseEntity<RoomResponse> create(@RequestBody RoomRequest request) {
         CreateRoomCommand command = new CreateRoomCommand(
@@ -30,6 +32,7 @@ public class RoomRestAdapter {
         return ResponseEntity.status(HttpStatus.CREATED).body(toResponse(room));
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN','SUPER_ADMIN')")
     @PutMapping("/{id}")
     public ResponseEntity<RoomResponse> update(@PathVariable int id, @RequestBody RoomRequest request) {
         CreateRoomCommand command = new CreateRoomCommand(
@@ -41,6 +44,7 @@ public class RoomRestAdapter {
         return ResponseEntity.ok(toResponse(room));
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN','SUPER_ADMIN')")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable int id) {
         roomCommandUseCase.delete(id);
