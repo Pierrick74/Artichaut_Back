@@ -93,6 +93,51 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiJ9...
 
 Sans token ou avec un token expire/invalide → `401 Unauthorized`.
 
+### Roles et autorisations
+
+Les roles disponibles sont definis dans `UserRole` :
+
+| Role          | Description                        |
+|---------------|------------------------------------|
+| `SUPER_ADMIN` | Acces complet                      |
+| `ADMIN`       | Gestion de l'hotel                 |
+| `EMPLOYEE`    | Employe de l'hotel                 |
+| `CLIENT`      | Client                             |
+
+Les routes d'administration sont protegees par `@PreAuthorize("hasAnyRole('ADMIN','SUPER_ADMIN')")`. Un `403 Forbidden` est retourne si le role est insuffisant.
+
+| Routes protegees (ADMIN / SUPER_ADMIN)                        | Routes accessibles (tout utilisateur authentifie)              |
+|---------------------------------------------------------------|----------------------------------------------------------------|
+| `GET /api/users` et toutes les sous-routes                    |                                                                |
+| `POST/PUT/DELETE /api/rooms`                                  | `GET /api/rooms/**`                                            |
+| `POST/PUT/DELETE /api/room-types`                             | `GET /api/room-types/**`                                       |
+| `GET /api/bookings`, `PUT`, `DELETE`, `PATCH .../payment`     | `POST /api/bookings`, annulation, options, promo, prix, client |
+| `POST/PUT/DELETE /api/options`                                | `GET /api/options/**`                                          |
+| Toutes les routes `/api/promocodes` sauf `/name/{name}`       | `GET /api/promocodes/name/{name}`                              |
+| `POST/PUT/DELETE/PATCH .../publish` sur `/api/news`           | `GET /api/news/**`                                             |
+
+### Compte SUPER_ADMIN par defaut
+
+Un compte `SUPER_ADMIN` est cree automatiquement au premier demarrage si aucun n'existe en base.
+
+| Champ    | Valeur              |
+|----------|---------------------|
+| Email    | admin@artichaut.com |
+| Password | admin1234           |
+| Role     | SUPER_ADMIN         |
+
+> **A changer apres le premier demarrage.**
+
+### Changer le role d'un utilisateur
+
+```
+PUT /api/users/role/{id}
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9...
+Content-Type: application/json
+
+"ADMIN"
+```
+
 ### Endpoints publics (sans token)
 
 | Endpoint           | Usage              |
