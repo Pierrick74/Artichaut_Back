@@ -6,7 +6,9 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Entity
-@Table(name = "user")
+@Table(name = "user", indexes = {
+    @Index(name = "idx_user_email", columnList = "emailUser", unique = true)
+})
 @Data
 @Builder
 @NoArgsConstructor

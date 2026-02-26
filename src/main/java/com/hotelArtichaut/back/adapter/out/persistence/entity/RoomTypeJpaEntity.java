@@ -8,7 +8,9 @@ import lombok.NoArgsConstructor;
 
 
 @Entity
-@Table(name = "room_type")
+@Table(name = "room_type", indexes = {
+    @Index(name = "idx_room_type_name", columnList = "typeName")
+})
 @Data
 @Builder
 @NoArgsConstructor

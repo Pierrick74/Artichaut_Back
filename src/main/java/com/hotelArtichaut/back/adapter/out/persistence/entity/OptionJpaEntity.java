@@ -4,6 +4,7 @@ import com.hotelArtichaut.back.domain.model.PriceMode;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
+import jakarta.persistence.Index;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -15,7 +16,9 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Entity
-@Table(name = "`option`")
+@Table(name = "`option`", indexes = {
+    @Index(name = "idx_option_name", columnList = "nameOption")
+})
 @Data
 @Builder
 @NoArgsConstructor
