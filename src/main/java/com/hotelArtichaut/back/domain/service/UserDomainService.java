@@ -21,19 +21,13 @@ public class UserDomainService implements UserCommandUseCase, UserQueryUseCase {
     @Override
     public User create(User user)
     {
-        List<User> existingUsers = userRepositoryPort.findAll();
-        boolean invalidUser = existingUsers.stream().anyMatch(u -> u.getIdUser() == user.getIdUser() || u.getEmailUser().equals(user.getEmailUser()));
-        if(invalidUser)
-        {
-            throw new IllegalArgumentException("Utilisateur invalide");
-        }
-        boolean validEmail = user.getEmailUser().contains("@");
-        if(!validEmail)
-        {
+        if (!user.getEmailUser().contains("@")) {
             throw new IllegalArgumentException("Email invalide");
         }
-        User saved = userRepositoryPort.save(user);
-        return getById(saved.getIdUser());
+        if (userRepositoryPort.findByEmail(user.getEmailUser()).isPresent()) {
+            throw new IllegalArgumentException("Utilisateur déjà présent");
+        }
+        return userRepositoryPort.save(user);
     }
 
     @Override
@@ -79,18 +73,6 @@ public class UserDomainService implements UserCommandUseCase, UserQueryUseCase {
     @Override
     public User save(User user)
     {
-
-        List<User> existingUsers = userRepositoryPort.findAll();
-        boolean invalidUser = existingUsers.stream().anyMatch(u -> u.getIdUser() == user.getIdUser() || u.getEmailUser().equals(user.getEmailUser()));
-        if(invalidUser)
-        {
-            throw new IllegalArgumentException("Utilisateur déjà présent");
-        }
-        boolean validEmail = user.getEmailUser().contains("@");
-        if(!validEmail)
-        {
-            throw new IllegalArgumentException("Email invalide");
-        }
         return userRepositoryPort.save(user);
     }
 }
