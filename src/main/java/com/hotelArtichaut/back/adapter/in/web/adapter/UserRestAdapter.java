@@ -32,7 +32,7 @@ public class UserRestAdapter {
                 request.getPasswordUser(),
                 request.getUserRole()
         );
-        User saved = userCommandUseCase.save(command);
+        User saved = userCommandUseCase.create(command);
         return ResponseEntity.status(HttpStatus.CREATED).body(toResponse(saved));
     }
 
