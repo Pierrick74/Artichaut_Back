@@ -31,7 +31,6 @@ public class NewsJpaEntity {
     @Column(nullable = false)
     private String newsText;
 
-    @Column(nullable = false)
     private LocalDate publicationDate;
 
     @Column(nullable = false)
