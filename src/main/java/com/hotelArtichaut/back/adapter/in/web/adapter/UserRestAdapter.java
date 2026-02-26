@@ -1,5 +1,7 @@
-package com.hotelArtichaut.back.adapter.in.web;
+package com.hotelArtichaut.back.adapter.in.web.adapter;
 
+import com.hotelArtichaut.back.adapter.in.web.user.UserRequest;
+import com.hotelArtichaut.back.adapter.in.web.user.UserResponse;
 import com.hotelArtichaut.back.domain.model.User;
 import com.hotelArtichaut.back.domain.model.UserRole;
 import com.hotelArtichaut.back.domain.port.in.UserCommandUseCase;
@@ -10,8 +12,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-
-import static com.hotelArtichaut.back.domain.model.UserRole.CLIENT;
 
 //TODO: changer le user role par défaut
 @RestController
@@ -32,8 +32,8 @@ public class UserRestAdapter {
                 request.getPasswordUser(),
                 request.getUserRole()
         );
-        userCommandUseCase.create(command);
-        return ResponseEntity.status(HttpStatus.CREATED).body(toResponse(command));
+        User saved = userCommandUseCase.save(command);
+        return ResponseEntity.status(HttpStatus.CREATED).body(toResponse(saved));
     }
 
     @PutMapping("/{id}")

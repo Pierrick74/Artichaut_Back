@@ -1,13 +1,12 @@
 package com.hotelArtichaut.back.adapter.out.persistence;
 
 import com.hotelArtichaut.back.adapter.out.persistence.entity.UserJpaEntity;
-import com.hotelArtichaut.back.adapter.out.persistence.repository.UserJpaRepository;
-import com.hotelArtichaut.back.adapter.out.persistence.repository.UserSpringDataRepository;
+import com.hotelArtichaut.back.adapter.out.persistence.repository.user.UserJpaRepository;
+import com.hotelArtichaut.back.adapter.out.persistence.repository.user.UserSpringDataRepository;
 import com.hotelArtichaut.back.domain.model.User;
 import com.hotelArtichaut.back.domain.model.UserRole;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
-import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.Optional;
@@ -94,7 +93,8 @@ public class UserJpaAdapter implements UserJpaRepository {
         entity.setSurnameUser(user.getSurnameUser());
         entity.setEmailUser(user.getEmailUser());
         entity.setPasswordUser(user.getPasswordUser());
-        return user;
+        UserJpaEntity saved = userSpringDataRepository.save(entity);
+        return toDomain(saved);
     }
 
 

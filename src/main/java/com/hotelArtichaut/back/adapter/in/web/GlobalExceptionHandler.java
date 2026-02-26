@@ -2,6 +2,7 @@ package com.hotelArtichaut.back.adapter.in.web;
 
 import com.hotelArtichaut.back.domain.exception.BookingAlreadyExistsException;
 import com.hotelArtichaut.back.domain.exception.BookingNotFoundException;
+import com.hotelArtichaut.back.domain.exception.NewsAlreadyExistsException;
 import com.hotelArtichaut.back.domain.exception.OptionBookingNotFoundException;
 import com.hotelArtichaut.back.domain.exception.NewsNotFoundException;
 import com.hotelArtichaut.back.domain.exception.OptionNotFoundException;
@@ -9,6 +10,8 @@ import com.hotelArtichaut.back.domain.exception.PromocodeNotFoundException;
 import com.hotelArtichaut.back.domain.exception.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -63,6 +66,24 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Map<String, String>> handleOptionNotFound(OptionNotFoundException ex) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(Map.of("error", ex.getMessage()));
+    }
+
+    @ExceptionHandler(NewsAlreadyExistsException.class)
+    public ResponseEntity<Map<String, String>> handleNewsAlreadyExists(NewsAlreadyExistsException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(Map.of("error", ex.getMessage()));
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<Map<String, String>> handleHttpMessageNotReadable(HttpMessageNotReadableException ex) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(Map.of("error", "Mauvaise entrée"));
+    }
+
+    @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
+    public ResponseEntity<Map<String, String>> handleHttpMediaTypeNotSupported(HttpMediaTypeNotSupportedException ex) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(Map.of("error", "Mauvaise entrée"));
     }
 
     @ExceptionHandler(IllegalArgumentException.class)

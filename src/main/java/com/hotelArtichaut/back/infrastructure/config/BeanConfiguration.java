@@ -1,5 +1,8 @@
 package com.hotelArtichaut.back.infrastructure.config;
 
+import com.hotelArtichaut.back.adapter.out.persistence.repository.RoomJpaRepository;
+import com.hotelArtichaut.back.adapter.out.persistence.repository.RoomTypeJpaRepository;
+import com.hotelArtichaut.back.adapter.out.persistence.repository.user.UserJpaRepository;
 
 import com.hotelArtichaut.back.adapter.out.persistence.OptionRoomTypeJpaAdapter;
 import com.hotelArtichaut.back.adapter.out.persistence.RoomJpaAdapter;
@@ -7,13 +10,10 @@ import com.hotelArtichaut.back.adapter.out.persistence.RoomTypeJpaAdapter;
 import com.hotelArtichaut.back.adapter.out.persistence.repository.booking.BookingJpaRepository;
 import com.hotelArtichaut.back.adapter.out.persistence.repository.promocode.PromocodeJpaRepository;
 
-import com.hotelArtichaut.back.adapter.out.persistence.repository.UserJpaRepository;
-
 import com.hotelArtichaut.back.adapter.out.persistence.repository.news.NewsJpaRepository;
-import com.hotelArtichaut.back.adapter.out.persistence.repository.booking.BookingJpaRepository;
 import com.hotelArtichaut.back.adapter.out.persistence.repository.option.OptionBookingJpaRepository;
 import com.hotelArtichaut.back.adapter.out.persistence.repository.option.OptionJpaRepository;
-import com.hotelArtichaut.back.adapter.out.persistence.repository.promocode.PromocodeJpaRepository;
+
 
 import com.hotelArtichaut.back.domain.service.*;
 
@@ -40,14 +40,13 @@ public class BeanConfiguration {
     }
 
     @Bean
-
-    public RoomTypeDomainService roomTypeDomainService(RoomTypeJpaAdapter roomTypeJpaAdapter) {
-        return new RoomTypeDomainService(roomTypeJpaAdapter);
+    public RoomTypeDomainService roomTypeDomainService(RoomTypeJpaAdapter roomTypeJpaRepository) {
+        return new RoomTypeDomainService(roomTypeJpaRepository);
     }
 
     @Bean
-    public RoomDomainService roomDomainService(RoomJpaAdapter roomJpaAdapter) {
-        return new RoomDomainService(roomJpaAdapter);}
+    public RoomDomainService roomDomainService(RoomJpaAdapter roomJpaRepository) {
+        return new RoomDomainService(roomJpaRepository);}
 
     @Bean
     public UserDomainService userDomainService(UserJpaRepository userJpaRepository)
