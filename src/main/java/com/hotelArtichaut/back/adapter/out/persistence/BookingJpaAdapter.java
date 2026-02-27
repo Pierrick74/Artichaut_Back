@@ -9,6 +9,7 @@ import com.hotelArtichaut.back.adapter.out.persistence.repository.promocode.Prom
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -34,6 +35,25 @@ public class BookingJpaAdapter implements BookingJpaRepository {
     @Override
     public void deleteById(int id) {
         bookingSpringDataRepository.deleteById(id);
+    }
+
+    @Override
+    public List<Booking> findByIdClient(int idClient) {
+        return bookingSpringDataRepository.findByIdClient(idClient).stream()
+                .map(this::toDomain)
+                .toList();
+    }
+
+    @Override
+    public boolean existsConflictForRoom(int idRoom, LocalDate beginDate, LocalDate endDate) {
+        return bookingSpringDataRepository.existsByIdRoomAndBeginDateLessThanEqualAndEndDateGreaterThanEqual(
+                idRoom, endDate, beginDate);
+    }
+
+    @Override
+    public boolean existsConflictForClient(int idClient, LocalDate beginDate, LocalDate endDate) {
+        return bookingSpringDataRepository.existsByIdClientAndBeginDateLessThanEqualAndEndDateGreaterThanEqual(
+                idClient, endDate, beginDate);
     }
 
     @Override

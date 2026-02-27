@@ -139,7 +139,7 @@ public class BookingRestAdapter {
                 optionBooking.getId(),
                 optionBooking.getPriceOption(),
                 optionBooking.getNameOption(),
-                optionBooking.getPriceMode(),
+                optionBooking.getPriceMode().name(),
                 optionBooking.getOptionQuantity(),
                 optionBooking.getAddedDate()
         );
