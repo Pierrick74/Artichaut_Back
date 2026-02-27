@@ -1,6 +1,9 @@
 package com.hotelArtichaut.back.adapter.out.persistence;
 
+import com.hotelArtichaut.back.adapter.in.web.adress.Adress;
+import com.hotelArtichaut.back.adapter.out.persistence.entity.AdressJpaEntity;
 import com.hotelArtichaut.back.adapter.out.persistence.entity.ClientJpaEntity;
+import com.hotelArtichaut.back.adapter.out.persistence.repository.adress.AdressSpringDataRepository;
 import com.hotelArtichaut.back.adapter.out.persistence.repository.client.ClientJpaRepository;
 import com.hotelArtichaut.back.adapter.out.persistence.repository.client.ClientSpringDataRepository;
 import com.hotelArtichaut.back.domain.model.Client;
@@ -15,11 +18,14 @@ import java.util.Optional;
 public class ClientJpaAdapter implements ClientJpaRepository {
 
     private final ClientSpringDataRepository clientSpringDataRepository;
+    private final AdressSpringDataRepository adressSpringDataRepository;
 
     @Override
     public Client save(Client client)
     {
         ClientJpaEntity entity = toEntity(client);
+        adressSpringDataRepository.save(toAdressEntity(client.getProfessionalAdressClient()));
+        adressSpringDataRepository.save(toAdressEntity(client.getPersonalAdressClient()));
         ClientJpaEntity saved = clientSpringDataRepository.save(entity);
         return toDomain(saved);
     }
@@ -44,13 +50,25 @@ public class ClientJpaAdapter implements ClientJpaRepository {
         clientSpringDataRepository.deleteById(id);
     }
 
+    private AdressJpaEntity toAdressEntity(Adress adress)
+    {
+        return new AdressJpaEntity(
+                adress.getIdAdress(),
+                adress.getZipCode(),
+                adress.getStreetName(),
+                adress.getCityName(),
+                adress.getCountryName()
+        );
+    }
+
     private ClientJpaEntity toEntity(Client client)
     {
         return new ClientJpaEntity(
                 client.getIdClient(),
+                client.getIdUser(),
                 client.getBirthdayClient(),
-                client.getIdPersonalAdressClient(),
-                client.getIdProfessionalAdressClient(),
+                client.getPersonalAdressClient().getIdAdress(),
+                client.getProfessionalAdressClient().getIdAdress(),
                 client.getPhoneNumberClient(),
                 client.getReviewTitleClient(),
                 client.getReviewTextClient(),
@@ -65,13 +83,25 @@ public class ClientJpaAdapter implements ClientJpaRepository {
         );
     }
 
+    private Adress adressJpaEntityToAdress(AdressJpaEntity entity)
+    {
+        return new Adress(
+                entity.getIdAdress(),
+                entity.getZipCode(),
+                entity.getStreetName(),
+                entity.getCityName(),
+                entity.getCountryName()
+        );
+    }
+
     private Client toDomain(ClientJpaEntity entity)
     {
         return new Client(
                 entity.getIdClient(),
+                entity.getIdUser(),
                 entity.getBirthdayClient(),
-                entity.getIdPersonalAdressClient(),
-                entity.getIdProfessionalAdressClient(),
+                adressJpaEntityToAdress(adressSpringDataRepository.getById(entity.getIdPersonalAdressClient())),
+                adressJpaEntityToAdress(adressSpringDataRepository.getById(entity.getIdProfessionalAdressClient())),
                 entity.getPhoneNumberClient(),
                 entity.getReviewTitleClient(),
                 entity.getReviewTextClient(),
@@ -92,8 +122,8 @@ public class ClientJpaAdapter implements ClientJpaRepository {
         ClientJpaEntity entity = new ClientJpaEntity();
         entity.setIdClient(client.getIdClient());
                 entity.setBirthdayClient(client.getBirthdayClient());
-                entity.setIdPersonalAdressClient(client.getIdPersonalAdressClient());
-                entity.setIdProfessionalAdressClient(client.getIdProfessionalAdressClient());
+                entity.setIdPersonalAdressClient(client.getPersonalAdressClient().getIdAdress());
+                entity.setIdProfessionalAdressClient(client.getProfessionalAdressClient().getIdAdress());
                 entity.setPhoneNumberClient(client.getPhoneNumberClient());
                 entity.setReviewTitleClient(client.getReviewTitleClient());
                 entity.setReviewTextClient(client.getReviewTextClient());
@@ -115,8 +145,8 @@ public class ClientJpaAdapter implements ClientJpaRepository {
         ClientJpaEntity entity = clientSpringDataRepository.findById(id)
                 .orElseThrow();
         entity.setBirthdayClient(client.getBirthdayClient());
-        entity.setIdPersonalAdressClient(client.getIdPersonalAdressClient());
-        entity.setIdProfessionalAdressClient(client.getIdProfessionalAdressClient());
+        entity.setIdPersonalAdressClient(client.getPersonalAdressClient().getIdAdress());
+        entity.setIdProfessionalAdressClient(client.getProfessionalAdressClient().getIdAdress());
         entity.setPhoneNumberClient(client.getPhoneNumberClient());
         entity.setReviewTitleClient(client.getReviewTitleClient());
         entity.setReviewTextClient(client.getReviewTextClient());

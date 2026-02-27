@@ -1,5 +1,6 @@
 package com.hotelArtichaut.back.adapter.in.web.client;
 
+import com.hotelArtichaut.back.adapter.in.web.adress.Adress;
 import com.hotelArtichaut.back.domain.model.GenderClient;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -13,9 +14,10 @@ import java.time.LocalDate;
 public class ClientResponse {
 
     private int idClient;
+    private int idUser;
     private LocalDate birthdayClient;
-    private int idPersonalAdressClient;
-    private int idProfessionalAdressClient;
+    private Adress personalAdressClient;
+    private Adress professionalAdressClient;
     private int phoneNumberClient;
     private String reviewTitleClient;
     private String reviewTextClient;

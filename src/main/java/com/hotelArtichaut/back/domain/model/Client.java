@@ -1,6 +1,7 @@
 package com.hotelArtichaut.back.domain.model;
 
 
+import com.hotelArtichaut.back.adapter.in.web.adress.Adress;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -12,9 +13,10 @@ import java.time.LocalDate;
 @AllArgsConstructor
 public class Client {
     private int idClient;
+    private int idUser;
     private LocalDate birthdayClient;
-    private int idPersonalAdressClient;
-    private int idProfessionalAdressClient;
+    private Adress personalAdressClient;
+    private Adress professionalAdressClient;
     private int phoneNumberClient;
     private String reviewTitleClient;
     private String reviewTextClient;

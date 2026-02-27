@@ -22,6 +22,9 @@ public class ClientJpaEntity {
     private int idClient;
 
     @Column(nullable = false)
+    private int idUser;
+
+    @Column(nullable = false)
     private LocalDate birthdayClient;
 
     @Column(nullable = false)

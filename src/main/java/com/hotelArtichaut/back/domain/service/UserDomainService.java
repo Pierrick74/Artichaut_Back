@@ -13,7 +13,8 @@ public class UserDomainService implements UserCommandUseCase, UserQueryUseCase {
 
     private  final UserJpaRepository userJpaRepository;
 
-    public UserDomainService(UserJpaRepository userJpaRepository) {
+    public UserDomainService(UserJpaRepository userJpaRepository)
+    {
         this.userJpaRepository = userJpaRepository;
     }
 

@@ -23,9 +23,10 @@ public class ClientRestAdapter {
     public ResponseEntity<ClientResponse> create(@RequestBody ClientRequest request) {
         Client command = new Client(
                 0,
+                request.getIdUser(),
                 request.getBirthdayClient(),
-                request.getIdPersonalAdressClient(),
-                request.getIdProfessionalAdressClient(),
+                request.getPersonalAdressClient(),
+                request.getProfessionalAdressClient(),
                 request.getPhoneNumberClient(),
                 request.getReviewTitleClient(),
                 request.getReviewTextClient(),
@@ -66,9 +67,10 @@ public class ClientRestAdapter {
     private ClientResponse toResponse(Client client) {
         return new ClientResponse(
                 client.getIdClient(),
+                client.getIdUser(),
                 client.getBirthdayClient(),
-                client.getIdPersonalAdressClient(),
-                client.getIdProfessionalAdressClient(),
+                client.getPersonalAdressClient(),
+                client.getProfessionalAdressClient(),
                 client.getPhoneNumberClient(),
                 client.getReviewTitleClient(),
                 client.getReviewTextClient(),
