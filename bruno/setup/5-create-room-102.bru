@@ -1,0 +1,33 @@
+meta {
+  name: 5 - Create Room 102 (Double)
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/api/rooms
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "roomNumber": 102,
+    "idType": {{roomTypeId}},
+    "isAvailable": true
+  }
+}
+
+tests {
+  test("should return 201 or 200", function() {
+    expect(res.getStatus()).to.be.oneOf([200, 201]);
+  });
+
+  test("should have room number 102", function() {
+    expect(res.getBody().roomNumber).to.equal(102);
+  });
+}
