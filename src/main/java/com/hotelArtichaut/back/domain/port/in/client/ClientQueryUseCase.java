@@ -8,5 +8,5 @@ import java.util.List;
 public interface ClientQueryUseCase {
 
     Client getById(int id);
-    List<ClientResponse> getAll();
+    List<Client> getAll();
 }

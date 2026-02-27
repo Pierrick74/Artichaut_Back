@@ -44,6 +44,30 @@ public class ClientRestAdapter {
     }
 
 
+    @PutMapping("/{id}")
+    public ResponseEntity<ClientResponse> update(@PathVariable int id, @RequestBody ClientRequest request) {
+        Client command = new Client(
+                id,
+                request.getIdUser(),
+                request.getBirthdayClient(),
+                request.getPersonalAdressClient(),
+                request.getProfessionalAdressClient(),
+                request.getPhoneNumberClient(),
+                request.getReviewTitleClient(),
+                request.getReviewTextClient(),
+                request.getReviewNoteClient(),
+                request.getNbBookingClient(),
+                request.getGdprConsentDateClient(),
+                request.getDataRetentionLimitClient(),
+                request.isAnonymizedClient(),
+                request.getReviewCreatedAtClient(),
+                request.isReviewIsPublishedClient(),
+                request.getGenderClient()
+        );
+        clientCommandUseCase.update(id, command);
+        return ResponseEntity.ok(toResponse(command));
+    }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable int id) {
         clientCommandUseCase.delete(id);

@@ -94,6 +94,17 @@ public class ClientJpaAdapter implements ClientJpaRepository {
         );
     }
 
+    private AdressJpaEntity adressToAdressJpaEntity(Adress adress)
+    {
+        return new AdressJpaEntity(
+                adress.getIdAdress(),
+                adress.getZipCode(),
+                adress.getStreetName(),
+                adress.getCityName(),
+                adress.getCountryName()
+        );
+    }
+
     private Client toDomain(ClientJpaEntity entity)
     {
         return new Client(
@@ -136,6 +147,11 @@ public class ClientJpaAdapter implements ClientJpaRepository {
                 entity.setReviewPublishedClient(client.isReviewPublishedClient());
                 entity.setGenderClient(client.getGenderClient());
         ClientJpaEntity saved = clientSpringDataRepository.save(entity);
+        adressSpringDataRepository.save(adressToAdressJpaEntity(client.getProfessionalAdressClient()));
+        adressSpringDataRepository.save(adressToAdressJpaEntity(client.getPersonalAdressClient()));
+
+
+
         return toDomain(saved);
     }
 
@@ -160,6 +176,8 @@ public class ClientJpaAdapter implements ClientJpaRepository {
         entity.setGenderClient(client.getGenderClient());
 
         ClientJpaEntity saved = clientSpringDataRepository.save(entity);
+        adressSpringDataRepository.save(adressToAdressJpaEntity(client.getProfessionalAdressClient()));
+        adressSpringDataRepository.save(adressToAdressJpaEntity(client.getPersonalAdressClient()));
         return toDomain(saved);
     }
 

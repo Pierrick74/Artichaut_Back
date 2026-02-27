@@ -1,16 +1,97 @@
 package com.hotelArtichaut.back.domain.service;
 
 import com.hotelArtichaut.back.adapter.out.persistence.repository.client.ClientJpaRepository;
+import com.hotelArtichaut.back.adapter.out.persistence.repository.user.UserJpaRepository;
+import com.hotelArtichaut.back.domain.exception.ClientNotFoundException;
+import com.hotelArtichaut.back.domain.model.Client;
+import com.hotelArtichaut.back.domain.model.User;
 import com.hotelArtichaut.back.domain.port.in.client.ClientCommandUseCase;
 import com.hotelArtichaut.back.domain.port.in.client.ClientQueryUseCase;
+
+import java.util.List;
 
 public class ClientDomainService implements ClientCommandUseCase, ClientQueryUseCase {
 
 
     private final ClientJpaRepository clientJpaRepository;
+    private  final UserJpaRepository userJpaRepository;
 
-    private ClientDomainService(ClientJpaRepository clientJpaRepository)
+
+    private ClientDomainService(ClientJpaRepository clientJpaRepository, UserJpaRepository userJpaRepository)
     {
         this.clientJpaRepository = clientJpaRepository;
+        this.userJpaRepository = userJpaRepository;
     }
+
+    @Override
+    public Client create(Client client)
+    {
+        List<Client> existingClients = clientJpaRepository.findAll();
+        List<User> existingUsers = userJpaRepository.findAll();
+
+        boolean invalidClient = existingClients.stream().anyMatch(c -> c.getIdClient() == client.getIdClient());
+
+        if(invalidClient)
+        {
+            throw new IllegalArgumentException("Client déjà dans la base");
+        }
+
+        boolean inUser = existingUsers.stream().anyMatch(u -> u.getIdUser() == client.getIdUser());
+
+        if(!inUser)
+        {
+            throw new IllegalArgumentException("Client n'est pas dans la base user");
+        }
+
+        Client saved = clientJpaRepository.save(client);
+        return getById(saved.getIdUser());
+
+    }
+
+    @Override
+    public Client update(int id, Client client)
+    {
+        clientJpaRepository.findById(id)
+                .orElseThrow(() -> new ClientNotFoundException(id));
+        client.setIdClient(id);
+        return clientJpaRepository.save(client);
+    }
+
+    @Override
+    public void delete(int id)
+    {
+        clientJpaRepository.findById(id)
+                .orElseThrow(() -> new ClientNotFoundException(id));
+        clientJpaRepository.delete(id);
+    }
+
+    @Override
+    public Client getById(int id)
+    {
+        Client client = clientJpaRepository.findById(id)
+                .orElseThrow(() -> new ClientNotFoundException(id));
+        return client;
+    }
+
+    @Override
+    public List<Client> getAll()
+    {
+        return clientJpaRepository.findAll().stream().toList();
+    }
+
+    @Override
+    public Client save(Client client)
+    {
+
+        List<Client> existingClients = clientJpaRepository.findAll();
+        boolean invalidClient= existingClients.stream().anyMatch(c -> c.getIdClient() == client.getIdClient());
+        if(invalidClient)
+        {
+            throw new IllegalArgumentException("Client déjà présent");
+        }
+
+        return clientJpaRepository.save(client);
+    }
+
+
 }
