@@ -46,16 +46,23 @@ public class ClientJpaEntity {
     private int nbBookingClient;
 
     @Column(nullable = false)
-    private LocalDate gdprConsentDate;
+    private LocalDate gdprConsentDateClient;
 
     @Column(nullable = false)
-    private LocalDate dataRetentionLimit;
+    private LocalDate dataRetentionLimitClient;
 
     @Column(nullable = false)
-    private boolean isAnonymized;
+    private boolean isAnonymizedClient;
+
+    @Column(nullable = true)
+    private LocalDate reviewCreatedAtClient;
 
     @Column(nullable = false)
-    private boolean isReviewPublished;
+    private boolean isReviewPublishedClient;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private com.hotelArtichaut.back.domain.model.GenderClient genderClient;
 
 
 

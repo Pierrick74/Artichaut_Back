@@ -7,5 +7,4 @@ public interface ClientCommandUseCase {
     Client update(Client client);
     void delete(int id);
     Client save(Client client);
-
 }
