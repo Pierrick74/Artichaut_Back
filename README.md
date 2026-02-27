@@ -34,6 +34,11 @@ La doc Swagger est disponible sur `http://localhost:8080/swagger-ui.html`.
 docker compose down
 ```
 
+### Lancer les tests
+```bash
+./mvnw verify
+```
+
 ## Securite (JWT)
 
 L'API est protegee par des tokens JWT. Seuls les endpoints d'authentification et Swagger sont publics.
