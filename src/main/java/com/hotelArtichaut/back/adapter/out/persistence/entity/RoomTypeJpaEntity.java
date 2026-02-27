@@ -22,7 +22,7 @@ public class RoomTypeJpaEntity {
     @Column(name = "id_type")
     private int idType;
 
-    @Column(nullable = false)
+    @Column(nullable = false, unique = true)
     private String typeName;
 
     @Column(nullable = false)

@@ -17,6 +17,7 @@ public class Booking {
     private int id;
     private int idClient;
     private int idRoom;
+    private String roomTypeName;
     private LocalDate beginDate;
     private LocalDate endDate;
     private int personCount;

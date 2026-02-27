@@ -1,0 +1,33 @@
+meta {
+  name: 6 - Create Room 201 (Suite)
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/api/rooms
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "roomNumber": 201,
+    "idType": {{suiteTypeId}},
+    "isAvailable": true
+  }
+}
+
+tests {
+  test("should return 201 or 200", function() {
+    expect(res.getStatus()).to.be.oneOf([200, 201]);
+  });
+
+  test("should have room number 201", function() {
+    expect(res.getBody().roomNumber).to.equal(201);
+  });
+}

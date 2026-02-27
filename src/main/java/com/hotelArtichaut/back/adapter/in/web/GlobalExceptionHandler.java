@@ -71,6 +71,12 @@ public class GlobalExceptionHandler {
                 .body(Map.of("error", ex.getMessage()));
     }
 
+    @ExceptionHandler(RoomTypeNotFoundException.class)
+    public ResponseEntity<Map<String, String>> handleRoomTypeNotFound(RoomTypeNotFoundException ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(Map.of("error", ex.getMessage()));
+    }
+
     @ExceptionHandler(NewsAlreadyExistsException.class)
     public ResponseEntity<Map<String, String>> handleNewsAlreadyExists(NewsAlreadyExistsException ex) {
         return ResponseEntity.status(HttpStatus.CONFLICT)
