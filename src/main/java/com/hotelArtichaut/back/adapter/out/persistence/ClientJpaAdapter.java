@@ -130,6 +130,10 @@ public class ClientJpaAdapter implements ClientJpaRepository {
     @Override
     public Client create(Client client)
     {
+
+        adressSpringDataRepository.save(adressToAdressJpaEntity(client.getProfessionalAdressClient()));
+        adressSpringDataRepository.save(adressToAdressJpaEntity(client.getPersonalAdressClient()));
+
         ClientJpaEntity entity = new ClientJpaEntity();
         entity.setIdClient(client.getIdClient());
                 entity.setBirthdayClient(client.getBirthdayClient());
@@ -147,8 +151,7 @@ public class ClientJpaAdapter implements ClientJpaRepository {
                 entity.setReviewPublishedClient(client.isReviewPublishedClient());
                 entity.setGenderClient(client.getGenderClient());
         ClientJpaEntity saved = clientSpringDataRepository.save(entity);
-        adressSpringDataRepository.save(adressToAdressJpaEntity(client.getProfessionalAdressClient()));
-        adressSpringDataRepository.save(adressToAdressJpaEntity(client.getPersonalAdressClient()));
+
 
 
 
