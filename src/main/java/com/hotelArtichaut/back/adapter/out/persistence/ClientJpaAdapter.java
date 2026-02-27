@@ -1,12 +1,9 @@
 package com.hotelArtichaut.back.adapter.out.persistence;
 
 import com.hotelArtichaut.back.adapter.out.persistence.entity.ClientJpaEntity;
-import com.hotelArtichaut.back.adapter.out.persistence.entity.UserJpaEntity;
 import com.hotelArtichaut.back.adapter.out.persistence.repository.client.ClientJpaRepository;
 import com.hotelArtichaut.back.adapter.out.persistence.repository.client.ClientSpringDataRepository;
 import com.hotelArtichaut.back.domain.model.Client;
-import com.hotelArtichaut.back.domain.model.User;
-import com.hotelArtichaut.back.domain.model.UserRole;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -114,8 +111,7 @@ public class ClientJpaAdapter implements ClientJpaRepository {
 
 
     @Override
-    public Client update(int id, Client client)
-    {
+    public Client update(int id, Client client) {
         ClientJpaEntity entity = clientSpringDataRepository.findById(id)
                 .orElseThrow();
         entity.setBirthdayClient(client.getBirthdayClient());
@@ -127,7 +123,7 @@ public class ClientJpaAdapter implements ClientJpaRepository {
         entity.setReviewNoteClient(client.getReviewNoteClient());
         entity.setNbBookingClient(client.getNbBookingClient());
         entity.setGdprConsentDateClient(client.getGdprConsentDateClient());
-        entity.setDataRetentionLimitClient( client.getDataRetentionLimitClient());
+        entity.setDataRetentionLimitClient(client.getDataRetentionLimitClient());
         entity.setAnonymizedClient(client.isAnonymizedClient());
         entity.setReviewCreatedAtClient(client.getReviewCreatedAtClient());
         entity.setReviewPublishedClient(client.isReviewPublishedClient());
@@ -135,7 +131,7 @@ public class ClientJpaAdapter implements ClientJpaRepository {
 
         ClientJpaEntity saved = clientSpringDataRepository.save(entity);
         return toDomain(saved);
-
+    }
 
 
 
