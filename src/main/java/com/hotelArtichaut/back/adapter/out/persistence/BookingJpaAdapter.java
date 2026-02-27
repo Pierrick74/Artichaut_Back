@@ -3,9 +3,11 @@ package com.hotelArtichaut.back.adapter.out.persistence;
 import com.hotelArtichaut.back.domain.model.Booking;
 import com.hotelArtichaut.back.adapter.out.persistence.entity.BookingJpaEntity;
 import com.hotelArtichaut.back.adapter.out.persistence.entity.PromocodeJpaEntity;
+import com.hotelArtichaut.back.adapter.out.persistence.entity.RoomJpaEntity;
 import com.hotelArtichaut.back.adapter.out.persistence.repository.booking.BookingJpaRepository;
 import com.hotelArtichaut.back.adapter.out.persistence.repository.booking.BookingSpringDataRepository;
 import com.hotelArtichaut.back.adapter.out.persistence.repository.promocode.PromocodeSpringDataRepository;
+import com.hotelArtichaut.back.adapter.out.persistence.repository.RoomSpringDataRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -19,6 +21,7 @@ public class BookingJpaAdapter implements BookingJpaRepository {
 
     private final BookingSpringDataRepository bookingSpringDataRepository;
     private final PromocodeSpringDataRepository promocodeSpringDataRepository;
+    private final RoomSpringDataRepository roomSpringDataRepository;
 
     @Override
     public Optional<Booking> findById(int id) {
@@ -46,7 +49,7 @@ public class BookingJpaAdapter implements BookingJpaRepository {
 
     @Override
     public boolean existsConflictForRoom(int idRoom, LocalDate beginDate, LocalDate endDate) {
-        return bookingSpringDataRepository.existsByIdRoomAndBeginDateLessThanEqualAndEndDateGreaterThanEqual(
+        return bookingSpringDataRepository.existsByRoom_IdRoomAndBeginDateLessThanEqualAndEndDateGreaterThanEqual(
                 idRoom, endDate, beginDate);
     }
 
@@ -64,6 +67,7 @@ public class BookingJpaAdapter implements BookingJpaRepository {
     }
 
     private BookingJpaEntity toEntity(Booking booking) {
+        RoomJpaEntity roomEntity = roomSpringDataRepository.getReferenceById(booking.getIdRoom());
         PromocodeJpaEntity promocodeEntity = null;
         if (booking.getIdPromoCode() != 0) {
             promocodeEntity = promocodeSpringDataRepository.findById(booking.getIdPromoCode())
@@ -72,7 +76,7 @@ public class BookingJpaAdapter implements BookingJpaRepository {
         return new BookingJpaEntity(
                 booking.getId(),
                 booking.getIdClient(),
-                booking.getIdRoom(),
+                roomEntity,
                 booking.getBeginDate(),
                 booking.getEndDate(),
                 booking.getPersonCount(),
@@ -89,7 +93,7 @@ public class BookingJpaAdapter implements BookingJpaRepository {
         return new Booking(
                 entity.getId(),
                 entity.getIdClient(),
-                entity.getIdRoom(),
+                entity.getRoom().getIdRoom(),
                 entity.getBeginDate(),
                 entity.getEndDate(),
                 entity.getPersonCount(),
