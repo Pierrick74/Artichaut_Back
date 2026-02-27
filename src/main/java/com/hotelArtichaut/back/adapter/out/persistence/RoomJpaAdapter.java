@@ -74,6 +74,13 @@ public class RoomJpaAdapter implements RoomRepositoryPort {
     }
 
     @Override
+    public List<Room> findAvailableByType(int idType) {
+        return roomSpringDataRepository.findByIdTypeAndIsAvailableTrue(idType).stream()
+                .map(this::toDomain)
+                .toList();
+    }
+
+    @Override
     public void delete(int idRoom) {
         roomSpringDataRepository.deleteById(idRoom);
     }

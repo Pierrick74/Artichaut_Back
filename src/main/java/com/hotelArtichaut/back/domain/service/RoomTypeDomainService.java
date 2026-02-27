@@ -41,6 +41,12 @@ public class RoomTypeDomainService implements RoomTypeCommandUseCase, RoomTypeQu
     }
 
     @Override
+    public RoomType getByName(String typeName) {
+        return roomTypeRepositoryPort.findByName(typeName)
+                .orElseThrow(() -> new RoomTypeNotFoundException(typeName));
+    }
+
+    @Override
     public List<RoomType> getAll() {
         return roomTypeRepositoryPort.findAll();
     }

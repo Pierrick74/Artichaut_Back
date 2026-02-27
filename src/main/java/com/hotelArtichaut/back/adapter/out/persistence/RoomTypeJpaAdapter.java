@@ -54,6 +54,11 @@ public class RoomTypeJpaAdapter implements RoomTypeRepositoryPort {
     }
 
     @Override
+    public Optional<RoomType> findByName(String typeName) {
+        return repository.findByTypeName(typeName).map(this::toDomain);
+    }
+
+    @Override
     public List<RoomType> findAll() {
         return repository.findAll().stream()
                 .map(this::toDomain)

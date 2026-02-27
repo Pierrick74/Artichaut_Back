@@ -12,4 +12,6 @@ public interface RoomSpringDataRepository extends JpaRepository<RoomJpaEntity, I
     List<RoomJpaEntity> findByIdType(int idType);
 
     List<RoomJpaEntity> findByRoomNumber(int roomNumber);
+
+    List<RoomJpaEntity> findByIdTypeAndIsAvailableTrue(int idType);
 }

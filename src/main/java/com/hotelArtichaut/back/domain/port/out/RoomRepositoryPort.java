@@ -12,5 +12,6 @@ public interface RoomRepositoryPort {
     Optional<Room> findById(int idRoom);
     List<Room> findAll();
     Optional<Room> findByNumber(int roomNumber);
+    List<Room> findAvailableByType(int idType);
     void delete(int idRoom);
 }

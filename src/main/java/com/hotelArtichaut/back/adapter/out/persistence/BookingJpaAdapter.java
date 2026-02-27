@@ -94,6 +94,7 @@ public class BookingJpaAdapter implements BookingJpaRepository {
                 entity.getId(),
                 entity.getIdClient(),
                 entity.getRoom().getIdRoom(),
+                null,
                 entity.getBeginDate(),
                 entity.getEndDate(),
                 entity.getPersonCount(),
