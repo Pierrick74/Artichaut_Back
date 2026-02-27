@@ -27,7 +27,11 @@ body:json {
 
 tests {
   test("should return 201", function() {
-    expect(res.getStatus()).to.equal(201);
+    var status = res.getStatus();
+    var body = res.getBody();
+    console.log("Status:", status);
+    console.log("Body:", JSON.stringify(body));
+    expect(status).to.equal(201);
   });
 
   test("should have an id", function() {
@@ -44,7 +48,8 @@ tests {
 }
 
 script:post-response {
-  if (res.getStatus() === 201) {
-    bru.setVar("bookingId", res.getBody().id);
+  var body = res.getBody();
+  if (body && body.id) {
+    bru.setVar("bookingId", body.id);
   }
 }

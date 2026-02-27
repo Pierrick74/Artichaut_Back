@@ -7,5 +7,5 @@ import java.util.Optional;
 
 public interface RoomTypeSpringDataRepository extends JpaRepository<RoomTypeJpaEntity, Integer> {
     boolean existsByTypeName(String typeName);
-    Optional<RoomTypeJpaEntity> findByTypeName(String typeName);
+    Optional<RoomTypeJpaEntity> findByTypeNameIgnoreCase(String typeName);
 }
