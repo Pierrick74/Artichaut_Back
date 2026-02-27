@@ -36,8 +36,9 @@ public class BookingJpaEntity {
     @Column(nullable = false)
     private int idClient;
 
-    @Column(nullable = false)
-    private int idRoom;
+    @ManyToOne
+    @JoinColumn(name = "idRoom", nullable = false)
+    private RoomJpaEntity room;
 
     @Column(nullable = false)
     private LocalDate beginDate;

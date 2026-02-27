@@ -17,6 +17,9 @@ public class RoomTypeDomainService implements RoomTypeCommandUseCase, RoomTypeQu
 
     @Override
     public RoomType create(CreateRoomTypeCommand command) {
+        if (roomTypeRepositoryPort.findByName(command.getTypeName()).isPresent()) {
+            throw new IllegalArgumentException("Room type already exists: " + command.getTypeName());
+        }
         return roomTypeRepositoryPort.create(command);
     }
 
@@ -38,6 +41,12 @@ public class RoomTypeDomainService implements RoomTypeCommandUseCase, RoomTypeQu
     public RoomType getById(int idType) {
         return roomTypeRepositoryPort.findById(idType)
                 .orElseThrow(() -> new RoomTypeNotFoundException(idType));
+    }
+
+    @Override
+    public RoomType getByName(String typeName) {
+        return roomTypeRepositoryPort.findByName(typeName)
+                .orElseThrow(() -> new RoomTypeNotFoundException(typeName));
     }
 
     @Override

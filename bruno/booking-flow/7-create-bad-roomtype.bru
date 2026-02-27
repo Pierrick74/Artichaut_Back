@@ -1,0 +1,36 @@
+meta {
+  name: 7 - Create with unknown room type
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/api/bookings
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "clientId": 2,
+    "roomType": "TypeInexistant",
+    "beginDate": "2025-07-01",
+    "endDate": "2025-07-07",
+    "personCount": 1,
+    "isPro": false
+  }
+}
+
+tests {
+  test("should return 404", function() {
+    expect(res.getStatus()).to.equal(404);
+  });
+
+  test("should say room type not found", function() {
+    expect(res.getBody().error).to.contain("Room type not found");
+  });
+}

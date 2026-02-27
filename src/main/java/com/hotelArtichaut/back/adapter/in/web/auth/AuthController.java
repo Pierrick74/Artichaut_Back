@@ -4,13 +4,14 @@ import com.hotelArtichaut.back.domain.model.User;
 import com.hotelArtichaut.back.domain.model.UserRole;
 import com.hotelArtichaut.back.domain.port.in.UserCommandUseCase;
 import com.hotelArtichaut.back.infrastructure.security.JwtService;
+import com.hotelArtichaut.back.infrastructure.security.UserDetailsAdapter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -25,7 +26,6 @@ public class AuthController {
     private final UserCommandUseCase userCommandUseCase;
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
-    private final UserDetailsService userDetailsService;
     private final BCryptPasswordEncoder passwordEncoder;
 //TODO enlever la logique d'ici
     @PostMapping("/signup")
@@ -38,9 +38,9 @@ public class AuthController {
                 passwordEncoder.encode(request.getPasswordUser()),
                 UserRole.CLIENT
         );
-        userCommandUseCase.create(user);
+        User savedUser = userCommandUseCase.create(user);
 
-        UserDetails userDetails = userDetailsService.loadUserByUsername(request.getEmailUser());
+        UserDetails userDetails = new UserDetailsAdapter(savedUser);
         String token = jwtService.generateToken(userDetails);
 
         return ResponseEntity.status(HttpStatus.CREATED)
@@ -49,11 +49,11 @@ public class AuthController {
 
     @PostMapping("/login")
     public ResponseEntity<AuthResponse> login(@RequestBody LoginRequest request) {
-        authenticationManager.authenticate(
+        Authentication auth = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(request.getEmail(), request.getPassword())
         );
 
-        UserDetails userDetails = userDetailsService.loadUserByUsername(request.getEmail());
+        UserDetails userDetails = (UserDetails) auth.getPrincipal();
         String token = jwtService.generateToken(userDetails);
 
         return ResponseEntity.ok(new AuthResponse(token, jwtService.getExpirationTime()));

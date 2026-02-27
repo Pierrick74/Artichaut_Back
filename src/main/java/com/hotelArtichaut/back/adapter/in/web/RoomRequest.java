@@ -10,5 +10,5 @@ import lombok.NoArgsConstructor;
 public class RoomRequest {
     private int roomNumber;
     private int idType;
-    private boolean isAvailable;
+    private boolean available;
 }

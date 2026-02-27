@@ -15,7 +15,7 @@ public class OptionBooking {
     private Integer id;
     private Integer priceOption;
     private String nameOption;
-    private String priceMode;
+    private PriceMode priceMode;
     private int optionQuantity;
     private LocalDate addedDate;
 }

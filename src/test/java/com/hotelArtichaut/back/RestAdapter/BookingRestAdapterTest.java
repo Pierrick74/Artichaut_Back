@@ -86,7 +86,7 @@ public class BookingRestAdapterTest {
         // Build the request DTO (what the controller expects)
         BookingRequest request = new BookingRequest();
         request.setClientId(1);
-        request.setRoomId(1);
+        request.setRoomType("Double");
         request.setBeginDate(LocalDate.of(2024, 3, 1));
         request.setEndDate(LocalDate.of(2024, 4, 1));
         request.setPersonCount(2);

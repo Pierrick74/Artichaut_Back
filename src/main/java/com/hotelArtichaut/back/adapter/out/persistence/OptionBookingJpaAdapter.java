@@ -65,7 +65,7 @@ public class OptionBookingJpaAdapter implements OptionBookingJpaRepository {
                 entity.getId(),
                 option.getPriceOption(),
                 option.getNameOption(),
-                option.getPriceMode().name(),
+                option.getPriceMode(),
                 entity.getOptionQuantity(),
                 entity.getAddedDate()
         );
