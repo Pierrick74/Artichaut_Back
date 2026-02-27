@@ -4,8 +4,8 @@ import com.hotelArtichaut.back.adapter.out.persistence.repository.user.UserJpaRe
 import com.hotelArtichaut.back.domain.exception.UserNotFoundException;
 import com.hotelArtichaut.back.domain.model.User;
 import com.hotelArtichaut.back.domain.model.UserRole;
-import com.hotelArtichaut.back.domain.port.in.UserCommandUseCase;
-import com.hotelArtichaut.back.domain.port.in.UserQueryUseCase;
+import com.hotelArtichaut.back.domain.port.in.user.UserCommandUseCase;
+import com.hotelArtichaut.back.domain.port.in.user.UserQueryUseCase;
 
 import java.util.List;
 
