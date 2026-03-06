@@ -52,41 +52,43 @@ public class ClientJpaAdapter implements ClientJpaRepository {
 
     private AdressJpaEntity toAdressEntity(Adress adress)
     {
-        return new AdressJpaEntity(
-                adress.getIdAdress(),
-                adress.getZipCode(),
-                adress.getStreetName(),
-                adress.getCityName(),
-                adress.getCountryName()
-        );
+        AdressJpaEntity entity = new AdressJpaEntity();
+
+        entity.setZipCode(adress.getZipCode());
+        entity.setStreetName(adress.getStreetName());
+        entity.setCityName(adress.getCityName());
+        entity.setCountryName(adress.getCountryName());
+
+        return entity;
     }
 
     private ClientJpaEntity toEntity(Client client)
     {
-        return new ClientJpaEntity(
-                client.getIdClient(),
-                client.getIdUser(),
-                client.getBirthdayClient(),
-                client.getPersonalAdressClient().getIdAdress(),
-                client.getProfessionalAdressClient().getIdAdress(),
-                client.getPhoneNumberClient(),
-                client.getReviewTitleClient(),
-                client.getReviewTextClient(),
-                client.getReviewNoteClient(),
-                client.getNbBookingClient(),
-                client.getGdprConsentDateClient(),
-                client.getDataRetentionLimitClient(),
-                client.isAnonymizedClient(),
-                client.getReviewCreatedAtClient(),
-                client.isReviewPublishedClient(),
-                client.getGenderClient()
-        );
+        ClientJpaEntity entity = new ClientJpaEntity();
+
+        entity.setIdClient(client.getIdClient());
+        entity.setIdUser(client.getIdUser());
+        entity.setBirthdayClient(client.getBirthdayClient());
+        entity.setPersonalAdressClient(adressToAdressJpaEntity(client.getPersonalAdressClient()));
+        entity.setProfessionalAdressClient(adressToAdressJpaEntity(client.getProfessionalAdressClient()));
+        entity.setPhoneNumberClient(client.getPhoneNumberClient());
+        entity.setReviewTitleClient(client.getReviewTitleClient());
+        entity.setReviewTextClient(client.getReviewTextClient());
+        entity.setReviewNoteClient(client.getReviewNoteClient());
+        entity.setNbBookingClient(client.getNbBookingClient());
+        entity.setGdprConsentDateClient(client.getGdprConsentDateClient());
+        entity.setDataRetentionLimitClient(client.getDataRetentionLimitClient());
+        entity.setAnonymizedClient(client.isAnonymizedClient());
+        entity.setReviewCreatedAtClient(client.getReviewCreatedAtClient());
+        entity.setReviewPublishedClient(client.isReviewPublishedClient());
+        entity.setGenderClient(client.getGenderClient());
+
+        return entity;
     }
 
     private Adress adressJpaEntityToAdress(AdressJpaEntity entity)
     {
         return new Adress(
-                entity.getIdAdress(),
                 entity.getZipCode(),
                 entity.getStreetName(),
                 entity.getCityName(),
@@ -96,13 +98,18 @@ public class ClientJpaAdapter implements ClientJpaRepository {
 
     private AdressJpaEntity adressToAdressJpaEntity(Adress adress)
     {
-        return new AdressJpaEntity(
-                adress.getIdAdress(),
-                adress.getZipCode(),
-                adress.getStreetName(),
-                adress.getCityName(),
-                adress.getCountryName()
-        );
+        if (adress == null) {
+            return null;
+        }
+
+        AdressJpaEntity entity = new AdressJpaEntity();
+
+        entity.setZipCode(adress.getZipCode());
+        entity.setStreetName(adress.getStreetName());
+        entity.setCityName(adress.getCityName());
+        entity.setCountryName(adress.getCountryName());
+
+        return entity;
     }
 
     private Client toDomain(ClientJpaEntity entity)
@@ -111,8 +118,8 @@ public class ClientJpaAdapter implements ClientJpaRepository {
                 entity.getIdClient(),
                 entity.getIdUser(),
                 entity.getBirthdayClient(),
-                adressJpaEntityToAdress(adressSpringDataRepository.getById(entity.getIdPersonalAdressClient())),
-                adressJpaEntityToAdress(adressSpringDataRepository.getById(entity.getIdProfessionalAdressClient())),
+                adressJpaEntityToAdress(entity.getPersonalAdressClient()),
+                adressJpaEntityToAdress(entity.getProfessionalAdressClient()),
                 entity.getPhoneNumberClient(),
                 entity.getReviewTitleClient(),
                 entity.getReviewTextClient(),
@@ -137,8 +144,9 @@ public class ClientJpaAdapter implements ClientJpaRepository {
         ClientJpaEntity entity = new ClientJpaEntity();
         entity.setIdClient(client.getIdClient());
                 entity.setBirthdayClient(client.getBirthdayClient());
-                entity.setIdPersonalAdressClient(client.getPersonalAdressClient().getIdAdress());
-                entity.setIdProfessionalAdressClient(client.getProfessionalAdressClient().getIdAdress());
+
+        entity.setPersonalAdressClient(adressToAdressJpaEntity(client.getPersonalAdressClient()));
+        entity.setProfessionalAdressClient(adressToAdressJpaEntity(client.getProfessionalAdressClient()));
                 entity.setPhoneNumberClient(client.getPhoneNumberClient());
                 entity.setReviewTitleClient(client.getReviewTitleClient());
                 entity.setReviewTextClient(client.getReviewTextClient());
@@ -164,8 +172,9 @@ public class ClientJpaAdapter implements ClientJpaRepository {
         ClientJpaEntity entity = clientSpringDataRepository.findById(id)
                 .orElseThrow();
         entity.setBirthdayClient(client.getBirthdayClient());
-        entity.setIdPersonalAdressClient(client.getPersonalAdressClient().getIdAdress());
-        entity.setIdProfessionalAdressClient(client.getProfessionalAdressClient().getIdAdress());
+
+        entity.setPersonalAdressClient(adressToAdressJpaEntity(client.getPersonalAdressClient()));
+        entity.setProfessionalAdressClient(adressToAdressJpaEntity(client.getProfessionalAdressClient()));
         entity.setPhoneNumberClient(client.getPhoneNumberClient());
         entity.setReviewTitleClient(client.getReviewTitleClient());
         entity.setReviewTextClient(client.getReviewTextClient());

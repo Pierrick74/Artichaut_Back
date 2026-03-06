@@ -26,12 +26,13 @@ public class ClientJpaEntity {
 
     @Column(nullable = false)
     private LocalDate birthdayClient;
+    @ManyToOne(cascade = CascadeType.ALL)
+    @JoinColumn(name = "id_personal_adress_client")
+    private AdressJpaEntity personalAdressClient;
 
-    @Column(nullable = false)
-    private int idPersonalAdressClient;
-
-    @Column(nullable = false)
-    private int idProfessionalAdressClient;
+    @ManyToOne(cascade = CascadeType.ALL)
+    @JoinColumn(name = "id_professional_adress_client")
+    private AdressJpaEntity professionalAdressClient;
 
     @Column(nullable = false)
     private int phoneNumberClient;
