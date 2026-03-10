@@ -6,8 +6,10 @@ import com.hotelArtichaut.back.adapter.out.persistence.entity.ClientJpaEntity;
 import com.hotelArtichaut.back.adapter.out.persistence.repository.adress.AdressSpringDataRepository;
 import com.hotelArtichaut.back.adapter.out.persistence.repository.client.ClientJpaRepository;
 import com.hotelArtichaut.back.adapter.out.persistence.repository.client.ClientSpringDataRepository;
+import com.hotelArtichaut.back.adapter.out.persistence.repository.user.UserSpringDataRepository;
 import com.hotelArtichaut.back.domain.model.Client;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -19,6 +21,8 @@ public class ClientJpaAdapter implements ClientJpaRepository {
 
     private final ClientSpringDataRepository clientSpringDataRepository;
     private final AdressSpringDataRepository adressSpringDataRepository;
+    @Autowired
+    private UserSpringDataRepository userRepository;
 
     @Override
     public Client save(Client client)
@@ -141,6 +145,10 @@ public class ClientJpaAdapter implements ClientJpaRepository {
         adressSpringDataRepository.save(adressToAdressJpaEntity(client.getProfessionalAdressClient()));
         adressSpringDataRepository.save(adressToAdressJpaEntity(client.getPersonalAdressClient()));
 
+        if(!userRepository.existsById(client.getIdUser())) {
+            throw new RuntimeException("User not found for id " + client.getIdUser());
+        }
+
         ClientJpaEntity entity = new ClientJpaEntity();
         entity.setIdClient(client.getIdClient());
                 entity.setBirthdayClient(client.getBirthdayClient());
@@ -172,6 +180,10 @@ public class ClientJpaAdapter implements ClientJpaRepository {
         ClientJpaEntity entity = clientSpringDataRepository.findById(id)
                 .orElseThrow();
         entity.setBirthdayClient(client.getBirthdayClient());
+
+        if(!(entity.getIdUser()==client.getIdUser())) {
+            throw new RuntimeException("Client does not belong to this user");
+        }
 
         entity.setPersonalAdressClient(adressToAdressJpaEntity(client.getPersonalAdressClient()));
         entity.setProfessionalAdressClient(adressToAdressJpaEntity(client.getProfessionalAdressClient()));
