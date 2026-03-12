@@ -21,7 +21,7 @@ public class ClientJpaEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int idClient;
 
-    @Column(nullable = false)
+    @Column(nullable = false, unique = true)
     private int idUser;
 
     @Column(nullable = false)

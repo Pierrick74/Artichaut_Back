@@ -33,5 +33,8 @@ public class UserJpaEntity {
     @Column(nullable = false)
     private com.hotelArtichaut.back.domain.model.UserRole UserRole;
 
+    @OneToOne(mappedBy = "user", cascade = CascadeType.REMOVE, orphanRemoval = true)
+    private ClientJpaEntity client;
+
 
 }

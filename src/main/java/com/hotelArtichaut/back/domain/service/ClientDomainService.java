@@ -44,7 +44,7 @@ public class ClientDomainService implements ClientCommandUseCase, ClientQueryUse
         }
 
         Client saved = clientJpaRepository.save(client);
-        return getById(saved.getIdUser());
+        return getById(saved.getIdClient());
 
     }
 
