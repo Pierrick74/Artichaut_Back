@@ -21,8 +21,9 @@ public class ClientJpaEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int idClient;
 
-    @Column(nullable = false, unique = true)
-    private int idUser;
+    @OneToOne
+    @JoinColumn(name = "id_user", nullable = false, unique = true)
+    private UserJpaEntity user;
 
     @Column(nullable = false)
     private LocalDate birthdayClient;

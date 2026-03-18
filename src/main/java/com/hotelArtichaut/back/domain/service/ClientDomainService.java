@@ -7,9 +7,10 @@ import com.hotelArtichaut.back.domain.model.Client;
 import com.hotelArtichaut.back.domain.model.User;
 import com.hotelArtichaut.back.domain.port.in.client.ClientCommandUseCase;
 import com.hotelArtichaut.back.domain.port.in.client.ClientQueryUseCase;
+import org.springframework.stereotype.Service;
 
 import java.util.List;
-
+@Service
 public class ClientDomainService implements ClientCommandUseCase, ClientQueryUseCase {
 
 
@@ -17,7 +18,7 @@ public class ClientDomainService implements ClientCommandUseCase, ClientQueryUse
     private  final UserJpaRepository userJpaRepository;
 
 
-    private ClientDomainService(ClientJpaRepository clientJpaRepository, UserJpaRepository userJpaRepository)
+    public ClientDomainService(ClientJpaRepository clientJpaRepository, UserJpaRepository userJpaRepository)
     {
         this.clientJpaRepository = clientJpaRepository;
         this.userJpaRepository = userJpaRepository;

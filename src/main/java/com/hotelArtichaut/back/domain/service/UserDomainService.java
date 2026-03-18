@@ -41,7 +41,7 @@ public class UserDomainService implements UserCommandUseCase, UserQueryUseCase {
     public User update(int id, User user)
     {
         userJpaRepository.findById(id)
-                .orElseThrow(() -> new UserNotFoundException(id));
+                .orElseThrow(() -> new UserNotFoundException("User not found: " + id));
         user.setIdUser(id);
         return userJpaRepository.save(user);
     }
@@ -50,7 +50,7 @@ public class UserDomainService implements UserCommandUseCase, UserQueryUseCase {
     public void delete(int id)
     {
         userJpaRepository.findById(id)
-                .orElseThrow(() -> new UserNotFoundException(id));
+                .orElseThrow(() -> new UserNotFoundException("User not found: " + id));
         userJpaRepository.deletedById(id);
     }
 
@@ -58,7 +58,7 @@ public class UserDomainService implements UserCommandUseCase, UserQueryUseCase {
     public User updateUserRole(int id, UserRole userRole)
     {
         User user = userJpaRepository.findById(id)
-                .orElseThrow(() -> new UserNotFoundException(id));
+                .orElseThrow(() -> new UserNotFoundException("User not found: " + id));
         user.setUserRole(userRole);
         return userJpaRepository.save(user);
     }
@@ -67,7 +67,7 @@ public class UserDomainService implements UserCommandUseCase, UserQueryUseCase {
     public User getById(int id)
     {
         User user = userJpaRepository.findById(id)
-                .orElseThrow(() -> new UserNotFoundException(id));
+                .orElseThrow(() -> new UserNotFoundException("User not found: " + id));
         return user;
     }
 

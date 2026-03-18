@@ -71,7 +71,11 @@ public class ClientJpaAdapter implements ClientJpaRepository {
         ClientJpaEntity entity = new ClientJpaEntity();
 
         entity.setIdClient(client.getIdClient());
-        entity.setIdUser(client.getIdUser());
+
+        var user = userRepository.findById(client.getIdUser())
+                .orElseThrow(() -> new RuntimeException("User not found for id " + client.getIdUser()));
+        entity.setUser(user);
+
         entity.setBirthdayClient(client.getBirthdayClient());
         entity.setPersonalAdressClient(adressToAdressJpaEntity(client.getPersonalAdressClient()));
         entity.setProfessionalAdressClient(adressToAdressJpaEntity(client.getProfessionalAdressClient()));
@@ -120,7 +124,7 @@ public class ClientJpaAdapter implements ClientJpaRepository {
     {
         return new Client(
                 entity.getIdClient(),
-                entity.getIdUser(),
+                entity.getUser().getIdUser(),
                 entity.getBirthdayClient(),
                 adressJpaEntityToAdress(entity.getPersonalAdressClient()),
                 adressJpaEntityToAdress(entity.getProfessionalAdressClient()),
@@ -151,6 +155,9 @@ public class ClientJpaAdapter implements ClientJpaRepository {
 
         ClientJpaEntity entity = new ClientJpaEntity();
         entity.setIdClient(client.getIdClient());
+        var user = userRepository.findById(client.getIdUser())
+                .orElseThrow(() -> new RuntimeException("User not found for id " + client.getIdUser()));
+        entity.setUser(user);
                 entity.setBirthdayClient(client.getBirthdayClient());
 
         entity.setPersonalAdressClient(adressToAdressJpaEntity(client.getPersonalAdressClient()));
@@ -181,7 +188,7 @@ public class ClientJpaAdapter implements ClientJpaRepository {
                 .orElseThrow();
         entity.setBirthdayClient(client.getBirthdayClient());
 
-        if(!(entity.getIdUser()==client.getIdUser())) {
+        if (entity.getUser() == null || entity.getUser().getIdUser() != client.getIdUser()) {
             throw new RuntimeException("Client does not belong to this user");
         }
 

@@ -47,15 +47,14 @@ public class UserJpaAdapter implements UserJpaRepository {
 
     private UserJpaEntity toEntity(User user)
     {
-        return new UserJpaEntity(
-                user.getIdUser(),
-                user.getNameUser(),
-                user.getSurnameUser(),
-                user.getEmailUser(),
-                user.getPasswordUser(),
-                user.getUserRole()
-
-        );
+        return UserJpaEntity.builder()
+                .idUser(user.getIdUser())
+                .nameUser(user.getNameUser())
+                .surnameUser(user.getSurnameUser())
+                .emailUser(user.getEmailUser())
+                .passwordUser(user.getPasswordUser())
+                .UserRole(user.getUserRole())
+                .build();
     }
 
     private User toDomain(UserJpaEntity entity)
