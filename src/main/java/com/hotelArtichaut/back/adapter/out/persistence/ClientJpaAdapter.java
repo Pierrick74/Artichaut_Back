@@ -28,8 +28,14 @@ public class ClientJpaAdapter implements ClientJpaRepository {
     public Client save(Client client)
     {
         ClientJpaEntity entity = toEntity(client);
-        adressSpringDataRepository.save(toAdressEntity(client.getProfessionalAdressClient()));
+
+        if (client.getProfessionalAdressClient() != null) {
+            adressSpringDataRepository.save(toAdressEntity(client.getProfessionalAdressClient()));
+        }
+
         adressSpringDataRepository.save(toAdressEntity(client.getPersonalAdressClient()));
+
+
         ClientJpaEntity saved = clientSpringDataRepository.save(entity);
         return toDomain(saved);
     }
@@ -49,13 +55,28 @@ public class ClientJpaAdapter implements ClientJpaRepository {
     }
 
     @Override
-    public void delete(int id)
-    {
-        clientSpringDataRepository.deleteById(id);
+    public void delete(int id) {
+        ClientJpaEntity entity = clientSpringDataRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Client not found: " + id));
+
+        if (entity.getUser() != null) {
+            entity.getUser().setClient(null);
+            entity.setUser(null);
+        }
+
+        entity.setPersonalAdressClient(null);
+        entity.setProfessionalAdressClient(null);
+
+        clientSpringDataRepository.delete(entity);
     }
 
     private AdressJpaEntity toAdressEntity(Adress adress)
     {
+        if (adress == null) {
+            return null;
+        }
+
+
         AdressJpaEntity entity = new AdressJpaEntity();
 
         entity.setZipCode(adress.getZipCode());
@@ -96,6 +117,10 @@ public class ClientJpaAdapter implements ClientJpaRepository {
 
     private Adress adressJpaEntityToAdress(AdressJpaEntity entity)
     {
+
+        if (entity == null) {
+            return null;
+        }
         return new Adress(
                 entity.getZipCode(),
                 entity.getStreetName(),
@@ -145,8 +170,11 @@ public class ClientJpaAdapter implements ClientJpaRepository {
     @Override
     public Client create(Client client)
     {
+        if (client.getProfessionalAdressClient() != null) {
+            adressSpringDataRepository.save(adressToAdressJpaEntity(client.getProfessionalAdressClient()));
+        }
 
-        adressSpringDataRepository.save(adressToAdressJpaEntity(client.getProfessionalAdressClient()));
+
         adressSpringDataRepository.save(adressToAdressJpaEntity(client.getPersonalAdressClient()));
 
         if(!userRepository.existsById(client.getIdUser())) {

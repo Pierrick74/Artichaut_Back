@@ -2,7 +2,9 @@ package com.hotelArtichaut.back.domain.service;
 
 import com.hotelArtichaut.back.adapter.out.persistence.repository.client.ClientJpaRepository;
 import com.hotelArtichaut.back.adapter.out.persistence.repository.user.UserJpaRepository;
+import com.hotelArtichaut.back.domain.exception.ClientAlreadyExistsForUserException;
 import com.hotelArtichaut.back.domain.exception.ClientNotFoundException;
+import com.hotelArtichaut.back.domain.exception.UserNotFoundException;
 import com.hotelArtichaut.back.domain.model.Client;
 import com.hotelArtichaut.back.domain.model.User;
 import com.hotelArtichaut.back.domain.port.in.client.ClientCommandUseCase;
@@ -81,14 +83,19 @@ public class ClientDomainService implements ClientCommandUseCase, ClientQueryUse
     }
 
     @Override
-    public Client save(Client client)
-    {
+    public Client save(Client client) {
+        boolean userExists = userJpaRepository.findAll().stream()
+                .anyMatch(u -> u.getIdUser() == client.getIdUser());
 
-        List<Client> existingClients = clientJpaRepository.findAll();
-        boolean invalidClient= existingClients.stream().anyMatch(c -> c.getIdClient() == client.getIdClient());
-        if(invalidClient)
-        {
-            throw new IllegalArgumentException("Client déjà présent");
+        if (!userExists) {
+            throw new UserNotFoundException("User not found: " + client.getIdUser());
+        }
+
+        boolean clientAlreadyExistsForUser = clientJpaRepository.findAll().stream()
+                .anyMatch(c -> c.getIdUser() == client.getIdUser());
+
+        if (clientAlreadyExistsForUser) {
+            throw new ClientAlreadyExistsForUserException(client.getIdUser());
         }
 
         return clientJpaRepository.save(client);
