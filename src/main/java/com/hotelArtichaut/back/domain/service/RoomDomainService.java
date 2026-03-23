@@ -1,5 +1,6 @@
 package com.hotelArtichaut.back.domain.service;
 
+import com.hotelArtichaut.back.domain.exception.RoomAlreadyExistsException;
 import com.hotelArtichaut.back.domain.exception.RoomNotFoundException;
 import com.hotelArtichaut.back.domain.model.Room;
 import com.hotelArtichaut.back.domain.port.in.*;
@@ -17,6 +18,8 @@ public class RoomDomainService implements RoomCommandUseCase, RoomQueryUseCase {
 
     @Override
     public Room create(CreateRoomCommand command) {
+        roomRepositoryPort.findByNumber(command.getRoomNumber())
+                .ifPresent(r -> { throw new RoomAlreadyExistsException(command.getRoomNumber()); });
         return roomRepositoryPort.create(command);
     }
 

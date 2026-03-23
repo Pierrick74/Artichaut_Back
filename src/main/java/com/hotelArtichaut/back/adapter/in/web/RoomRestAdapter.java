@@ -1,5 +1,7 @@
 package com.hotelArtichaut.back.adapter.in.web;
 
+import com.hotelArtichaut.back.adapter.in.web.room.RoomRequest;
+import com.hotelArtichaut.back.adapter.in.web.room.RoomResponse;
 import com.hotelArtichaut.back.domain.model.Room;
 import com.hotelArtichaut.back.domain.port.in.CreateRoomCommand;
 import com.hotelArtichaut.back.domain.port.in.RoomCommandUseCase;
