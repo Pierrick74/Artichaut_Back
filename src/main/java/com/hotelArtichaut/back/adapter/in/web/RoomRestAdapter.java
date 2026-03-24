@@ -47,6 +47,20 @@ public class RoomRestAdapter {
     }
 
     @PreAuthorize("hasAnyRole('ADMIN','SUPER_ADMIN')")
+    @PatchMapping("/{id}")
+    public ResponseEntity<RoomResponse> updateAvailability(@PathVariable int id, @RequestParam boolean available) {
+        Room room = roomCommandUseCase.updateAvailability(id, available);
+        return ResponseEntity.ok(toResponse(room));
+    }
+
+    @PreAuthorize("hasAnyRole('ADMIN','SUPER_ADMIN')")
+    @PatchMapping("/{id}/type")
+    public ResponseEntity<RoomResponse> updateType(@PathVariable int id, @RequestParam int idType) {
+        Room room = roomCommandUseCase.updateType(id, idType);
+        return ResponseEntity.ok(toResponse(room));
+    }
+
+    @PreAuthorize("hasAnyRole('ADMIN','SUPER_ADMIN')")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable int id) {
         roomCommandUseCase.delete(id);

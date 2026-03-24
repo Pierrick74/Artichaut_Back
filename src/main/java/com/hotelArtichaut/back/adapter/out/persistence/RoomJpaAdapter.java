@@ -80,6 +80,24 @@ public class RoomJpaAdapter implements RoomRepositoryPort {
     }
 
     @Override
+    public Room updateAvailability(int idRoom, boolean available) {
+        RoomJpaEntity entity = roomSpringDataRepository.findById(idRoom)
+                .orElseThrow(() -> new RoomNotFoundException(idRoom));
+        entity.setAvailable(available);
+        return toDomain(roomSpringDataRepository.save(entity));
+    }
+
+    @Override
+    public Room updateType(int idRoom, int idType) {
+        RoomJpaEntity entity = roomSpringDataRepository.findById(idRoom)
+                .orElseThrow(() -> new RoomNotFoundException(idRoom));
+        roomTypeSpringDataRepository.findById(idType)
+                .orElseThrow(() -> new RoomTypeNotFoundException(idType));
+        entity.setIdType(idType);
+        return toDomain(roomSpringDataRepository.save(entity));
+    }
+
+    @Override
     public void delete(int idRoom) {
         roomSpringDataRepository.deleteById(idRoom);
     }

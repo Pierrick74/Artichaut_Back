@@ -31,6 +31,20 @@ public class RoomDomainService implements RoomCommandUseCase, RoomQueryUseCase {
     }
 
     @Override
+    public Room updateAvailability(int idRoom, boolean available) {
+        roomRepositoryPort.findById(idRoom)
+                .orElseThrow(() -> new RoomNotFoundException(idRoom));
+        return roomRepositoryPort.updateAvailability(idRoom, available);
+    }
+
+    @Override
+    public Room updateType(int idRoom, int idType) {
+        roomRepositoryPort.findById(idRoom)
+                .orElseThrow(() -> new RoomNotFoundException(idRoom));
+        return roomRepositoryPort.updateType(idRoom, idType);
+    }
+
+    @Override
     public void delete(int idRoom) {
         roomRepositoryPort.findById(idRoom)
                 .orElseThrow(() -> new RoomNotFoundException(idRoom));
