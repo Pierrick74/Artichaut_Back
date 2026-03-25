@@ -9,6 +9,7 @@ import com.hotelArtichaut.back.domain.port.in.news.NewsQueryUseCase;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -29,6 +30,7 @@ public class NewsRestAdapter {
         return ResponseEntity.ok(news);
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN','SUPER_ADMIN')")
     @PostMapping
     public ResponseEntity<NewsResponse> create(@RequestBody NewsRequest request) {
         News news = new News(
@@ -42,6 +44,7 @@ public class NewsRestAdapter {
         return ResponseEntity.status(HttpStatus.CREATED).body(toResponse(saved));
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN','SUPER_ADMIN')")
     @PutMapping("/{id}")
     public ResponseEntity<NewsResponse> update(@PathVariable int id, @RequestBody NewsRequest request) {
         News news = new News(
@@ -55,12 +58,14 @@ public class NewsRestAdapter {
         return ResponseEntity.ok(toResponse(updated));
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN','SUPER_ADMIN')")
     @PatchMapping("/{id}/publish")
     public ResponseEntity<NewsResponse> updatePublished(@PathVariable int id, @RequestBody PublishRequest request) {
         News updated = newsCommandUseCase.updatePublished(id, request.getIsPublished());
         return ResponseEntity.ok(toResponse(updated));
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN','SUPER_ADMIN')")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable int id) {
         newsCommandUseCase.deleteById(id);
@@ -79,6 +84,7 @@ public class NewsRestAdapter {
         return ResponseEntity.ok(toResponse(news));
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN','SUPER_ADMIN')")
     @DeleteMapping("/title/{title}")
     public ResponseEntity<Void> delete(@PathVariable String title) {
         newsCommandUseCase.deleteByTitle(title);

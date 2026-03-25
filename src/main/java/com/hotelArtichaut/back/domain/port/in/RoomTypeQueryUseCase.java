@@ -6,5 +6,6 @@ import java.util.List;
 
 public interface RoomTypeQueryUseCase {
     RoomType getById(int idType);
+    RoomType getByName(String typeName);
     List<RoomType> getAll();
 }

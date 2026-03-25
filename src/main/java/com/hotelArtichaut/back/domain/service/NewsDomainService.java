@@ -45,6 +45,11 @@ public class NewsDomainService implements NewsCommandUseCase, NewsQueryUseCase {
     public News update(int id, News news) {
         newsJpaRepository.findById(id)
                 .orElseThrow(() -> new NewsNotFoundException(id));
+        newsJpaRepository.findByTitle(news.getNewsTitle())
+                .filter(existing -> existing.getId() != id)
+                .ifPresent(existing -> {
+                    throw new NewsAlreadyExistsException(news.getNewsTitle());
+                });
         news.setId(id);
         return newsJpaRepository.save(news);
     }

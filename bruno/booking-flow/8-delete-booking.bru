@@ -1,0 +1,21 @@
+meta {
+  name: 8 - Delete Booking
+  type: http
+  seq: 8
+}
+
+delete {
+  url: {{baseUrl}}/api/bookings/{{bookingId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+tests {
+  test("should return 204", function() {
+    expect(res.getStatus()).to.equal(204);
+  });
+}

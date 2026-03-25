@@ -9,6 +9,7 @@ import com.hotelArtichaut.back.domain.port.in.user.UserQueryUseCase;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -22,6 +23,16 @@ public class UserRestAdapter {
     private final UserCommandUseCase userCommandUseCase;
     private final UserQueryUseCase userQueryUseCase;
 
+    @PreAuthorize("hasAnyRole('ADMIN','SUPER_ADMIN')")
+    @GetMapping
+    public ResponseEntity<List<UserResponse>> getAll() {
+        List<UserResponse> responses = userQueryUseCase.getAll().stream()
+                .map(this::toResponse)
+                .toList();
+        return ResponseEntity.ok(responses);
+    }
+
+    @PreAuthorize("hasAnyRole('ADMIN','SUPER_ADMIN')")
     @PostMapping
     public ResponseEntity<UserResponse> create(@RequestBody UserRequest request) {
         User command = new User(
@@ -32,10 +43,11 @@ public class UserRestAdapter {
                 request.getPasswordUser(),
                 request.getUserRole()
         );
-        User saved = userCommandUseCase.save(command);
+        User saved = userCommandUseCase.create(command);
         return ResponseEntity.status(HttpStatus.CREATED).body(toResponse(saved));
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN','SUPER_ADMIN')")
     @PutMapping("/{id}")
     public ResponseEntity<UserResponse> update(@PathVariable int id, @RequestBody UserRequest request) {
         User command = new User(
@@ -50,6 +62,7 @@ public class UserRestAdapter {
         return ResponseEntity.ok(toResponse(command));
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN','SUPER_ADMIN')")
     @PutMapping("/role/{id}")
     public ResponseEntity<UserResponse> updateRole(@PathVariable int id, @RequestBody UserRole userRole)
     {
@@ -58,25 +71,18 @@ public class UserRestAdapter {
     }
 
 
+    @PreAuthorize("hasAnyRole('ADMIN','SUPER_ADMIN')")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable int id) {
         userCommandUseCase.delete(id);
         return ResponseEntity.noContent().build();
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN','SUPER_ADMIN')")
     @GetMapping("/{id}")
     public ResponseEntity<UserResponse> getById(@PathVariable int id) {
         User user = userQueryUseCase.getById(id);
         return ResponseEntity.ok(toResponse(user));
-    }
-
-
-    @GetMapping
-    public ResponseEntity<List<UserResponse>> getAll() {
-        List<UserResponse> responses = userQueryUseCase.getAll().stream()
-                .map(this::toResponse)
-                .toList();
-        return ResponseEntity.ok(responses);
     }
 
     private UserResponse toResponse(User user) {
@@ -85,7 +91,6 @@ public class UserRestAdapter {
                 user.getNameUser(),
                 user.getSurnameUser(),
                 user.getEmailUser(),
-                "",
                 user.getUserRole()
         );
     }

@@ -7,7 +7,10 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Entity
-@Table(name = "option_room_type")
+@Table(name = "option_room_type", indexes = {
+    @Index(name = "idx_option_room_type_type_option", columnList = "id_type, id_option"),
+    @Index(name = "idx_option_room_type_option", columnList = "id_option")
+})
 @Data
 @Builder
 @NoArgsConstructor

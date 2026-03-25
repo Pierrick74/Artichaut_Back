@@ -8,6 +8,11 @@ import java.util.List;
 
 public interface BookingSpringDataRepository extends JpaRepository<BookingJpaEntity, Integer> {
 
-    List<BookingJpaEntity> findByIdRoomAndBeginDateLessThanEqualAndEndDateGreaterThanEqual(
+    boolean existsByRoom_IdRoomAndBeginDateLessThanEqualAndEndDateGreaterThanEqual(
             int idRoom, LocalDate endDate, LocalDate beginDate);
+
+    boolean existsByIdClientAndBeginDateLessThanEqualAndEndDateGreaterThanEqual(
+            int idClient, LocalDate endDate, LocalDate beginDate);
+
+    List<BookingJpaEntity> findByIdClient(int idClient);
 }

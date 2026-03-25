@@ -1,0 +1,41 @@
+meta {
+  name: 2 - Create Room Type Double
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/room-types
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "typeName": "Double",
+    "priceRoom": 120,
+    "capacityRoom": 2,
+    "sizeRoom": 25
+  }
+}
+
+tests {
+  test("should return 201 or 200", function() {
+    expect(res.getStatus()).to.be.oneOf([200, 201]);
+  });
+
+  test("should have typeName Double", function() {
+    expect(res.getBody().typeName).to.equal("Double");
+  });
+}
+
+script:post-response {
+  var status = res.getStatus();
+  if (status === 200 || status === 201) {
+    bru.setVar("roomTypeId", res.getBody().idType);
+  }
+}

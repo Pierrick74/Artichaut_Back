@@ -11,6 +11,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Index;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -18,7 +19,10 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Entity
-@Table(name = "booking")
+@Table(name = "booking", indexes = {
+    @Index(name = "idx_booking_room_dates", columnList = "idRoom, beginDate, endDate"),
+    @Index(name = "idx_booking_client", columnList = "idClient")
+})
 @Data
 @Builder
 @NoArgsConstructor
@@ -32,8 +36,9 @@ public class BookingJpaEntity {
     @Column(nullable = false)
     private int idClient;
 
-    @Column(nullable = false)
-    private int idRoom;
+    @ManyToOne
+    @JoinColumn(name = "idRoom", nullable = false)
+    private RoomJpaEntity room;
 
     @Column(nullable = false)
     private LocalDate beginDate;

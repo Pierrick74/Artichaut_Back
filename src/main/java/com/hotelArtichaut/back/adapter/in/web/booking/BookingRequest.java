@@ -13,7 +13,7 @@ import java.util.List;
 @AllArgsConstructor
 public class BookingRequest {
     private int clientId;
-    private int roomId;
+    private String roomType;
     private LocalDate beginDate;
     private LocalDate endDate;
     private Integer personCount;
