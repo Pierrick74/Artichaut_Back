@@ -5,6 +5,7 @@ import com.hotelArtichaut.back.adapter.in.web.client.ClientRequest;
 import com.hotelArtichaut.back.adapter.in.web.client.ClientResponse;
 import com.hotelArtichaut.back.adapter.in.web.user.UserRequest;
 import com.hotelArtichaut.back.adapter.in.web.user.UserResponse;
+import com.hotelArtichaut.back.adapter.out.persistence.repository.adress.AdressSpringDataRepository;
 import com.hotelArtichaut.back.adapter.out.persistence.repository.client.ClientSpringDataRepository;
 import com.hotelArtichaut.back.adapter.out.persistence.repository.user.UserSpringDataRepository;
 import com.hotelArtichaut.back.domain.model.GenderClient;
@@ -59,12 +60,15 @@ public class ClientRestAdapterTestIT {
     @Autowired
     private UserSpringDataRepository userSpringDataRepository;
 
+    @Autowired
+    private AdressSpringDataRepository adressSpringDataRepository;
+
     @BeforeEach
     void setUp() {
-        clientSpringDataRepository.deleteAll();
-        userSpringDataRepository.deleteAll();
+        clientSpringDataRepository.deleteAllInBatch();
+        adressSpringDataRepository.deleteAllInBatch();
+        userSpringDataRepository.deleteAllInBatch();
     }
-
     Adress adress = new Adress("1 rue de Paris", "Paris", "75000", "France");
 
     private UserRequest createUserRequest(String name, String surname, String email, String password) {
