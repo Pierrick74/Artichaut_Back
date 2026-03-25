@@ -3,8 +3,8 @@ package com.hotelArtichaut.back.domain.service;
 import com.hotelArtichaut.back.domain.exception.UserNotFoundException;
 import com.hotelArtichaut.back.domain.model.User;
 import com.hotelArtichaut.back.domain.model.UserRole;
-import com.hotelArtichaut.back.domain.port.in.UserCommandUseCase;
-import com.hotelArtichaut.back.domain.port.in.UserQueryUseCase;
+import com.hotelArtichaut.back.domain.port.in.user.UserCommandUseCase;
+import com.hotelArtichaut.back.domain.port.in.user.UserQueryUseCase;
 import com.hotelArtichaut.back.domain.port.out.UserRepositoryPort;
 
 import java.util.List;
@@ -13,7 +13,8 @@ public class UserDomainService implements UserCommandUseCase, UserQueryUseCase {
 
     private final UserRepositoryPort userRepositoryPort;
 
-    public UserDomainService(UserRepositoryPort userRepositoryPort) {
+    public UserDomainService(UserRepositoryPort userRepositoryPort)
+    {
         this.userRepositoryPort = userRepositoryPort;
     }
 
@@ -34,7 +35,7 @@ public class UserDomainService implements UserCommandUseCase, UserQueryUseCase {
     public User update(int id, User user)
     {
         userRepositoryPort.findById(id)
-                .orElseThrow(() -> new UserNotFoundException(id));
+                .orElseThrow(() -> new UserNotFoundException("User not found: " + id));
         user.setIdUser(id);
         return userRepositoryPort.save(user);
     }
@@ -43,7 +44,7 @@ public class UserDomainService implements UserCommandUseCase, UserQueryUseCase {
     public void delete(int id)
     {
         userRepositoryPort.findById(id)
-                .orElseThrow(() -> new UserNotFoundException(id));
+                .orElseThrow(() -> new UserNotFoundException("User not found: " + id));
         userRepositoryPort.deletedById(id);
     }
 
@@ -51,7 +52,7 @@ public class UserDomainService implements UserCommandUseCase, UserQueryUseCase {
     public User updateUserRole(int id, UserRole userRole)
     {
         User user = userRepositoryPort.findById(id)
-                .orElseThrow(() -> new UserNotFoundException(id));
+                .orElseThrow(() -> new UserNotFoundException("User not found: " + id));
         user.setUserRole(userRole);
         return userRepositoryPort.save(user);
     }
@@ -60,7 +61,7 @@ public class UserDomainService implements UserCommandUseCase, UserQueryUseCase {
     public User getById(int id)
     {
         User user = userRepositoryPort.findById(id)
-                .orElseThrow(() -> new UserNotFoundException(id));
+                .orElseThrow(() -> new UserNotFoundException("User not found: " + id));
         return user;
     }
 

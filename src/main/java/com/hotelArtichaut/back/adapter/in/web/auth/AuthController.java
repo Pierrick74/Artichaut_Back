@@ -2,7 +2,7 @@ package com.hotelArtichaut.back.adapter.in.web.auth;
 
 import com.hotelArtichaut.back.domain.model.User;
 import com.hotelArtichaut.back.domain.model.UserRole;
-import com.hotelArtichaut.back.domain.port.in.UserCommandUseCase;
+import com.hotelArtichaut.back.domain.port.in.user.UserCommandUseCase;
 import com.hotelArtichaut.back.infrastructure.security.JwtService;
 import com.hotelArtichaut.back.infrastructure.security.UserDetailsAdapter;
 import lombok.RequiredArgsConstructor;
