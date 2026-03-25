@@ -44,7 +44,8 @@ public class AuthController {
         String token = jwtService.generateToken(userDetails);
 
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(new AuthResponse(token, jwtService.getExpirationTime()));
+                .body(new AuthResponse(token, jwtService.getExpirationTime(),
+                        savedUser.getNameUser(), savedUser.getSurnameUser(), savedUser.getUserRole().name()));
     }
 
     @PostMapping("/login")
@@ -53,9 +54,11 @@ public class AuthController {
                 new UsernamePasswordAuthenticationToken(request.getEmail(), request.getPassword())
         );
 
-        UserDetails userDetails = (UserDetails) auth.getPrincipal();
+        UserDetailsAdapter userDetails = (UserDetailsAdapter) auth.getPrincipal();
         String token = jwtService.generateToken(userDetails);
+        User user = userDetails.getUser();
 
-        return ResponseEntity.ok(new AuthResponse(token, jwtService.getExpirationTime()));
+        return ResponseEntity.ok(new AuthResponse(token, jwtService.getExpirationTime(),
+                user.getNameUser(), user.getSurnameUser(), user.getUserRole().name()));
     }
 }
