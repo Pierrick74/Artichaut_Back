@@ -8,6 +8,9 @@ import com.hotelArtichaut.back.domain.model.Client;
 import com.hotelArtichaut.back.domain.model.GenderClient;
 import com.hotelArtichaut.back.domain.port.in.client.ClientCommandUseCase;
 import com.hotelArtichaut.back.domain.port.in.client.ClientQueryUseCase;
+import com.hotelArtichaut.back.infrastructure.security.JwtAuthenticationFilter;
+import com.hotelArtichaut.back.infrastructure.security.JwtService;
+import org.springframework.security.authentication.AuthenticationProvider;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -45,6 +48,13 @@ public class ClientRestAdapterTest {
 
     @MockitoBean
     private ClientQueryUseCase clientQueryUseCase;
+
+    @MockitoBean
+    private JwtService jwtService;
+    @MockitoBean
+    private JwtAuthenticationFilter jwtAuthenticationFilter;
+    @MockitoBean
+    private AuthenticationProvider authenticationProvider;
 
     @Test
     public void testGetAllClients() throws Exception {

@@ -7,6 +7,9 @@ import com.hotelArtichaut.back.domain.model.User;
 import com.hotelArtichaut.back.domain.model.UserRole;
 import com.hotelArtichaut.back.domain.port.in.user.UserCommandUseCase;
 import com.hotelArtichaut.back.domain.port.in.user.UserQueryUseCase;
+import com.hotelArtichaut.back.infrastructure.security.JwtAuthenticationFilter;
+import com.hotelArtichaut.back.infrastructure.security.JwtService;
+import org.springframework.security.authentication.AuthenticationProvider;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -44,6 +47,13 @@ public class UserRestAdapterTest {
     @MockitoBean
     private UserQueryUseCase userQueryUseCase;
 
+    @MockitoBean
+    private JwtService jwtService;
+    @MockitoBean
+    private JwtAuthenticationFilter jwtAuthenticationFilter;
+    @MockitoBean
+    private AuthenticationProvider authenticationProvider;
+
     @Test
     public void testGetAllUsers() throws Exception {
         // Mock Data
@@ -69,8 +79,7 @@ public class UserRestAdapterTest {
                 .andExpect(jsonPath("$[0].nameUser", is("Jean")))
                 .andExpect(jsonPath("$[0].surnameUser", is("Dupont")))
                 .andExpect(jsonPath("$[0].emailUser", is("jean.dupont@test.com")))
-                .andExpect(jsonPath("$[0].userRole", is("CLIENT")))
-                .andExpect(jsonPath("$[0].loginToken", is("")));
+                .andExpect(jsonPath("$[0].userRole", is("CLIENT")));
     }
 
     @Test
@@ -93,7 +102,7 @@ public class UserRestAdapterTest {
         user.setUserRole(UserRole.CLIENT);
 
         // Mock the service method
-        Mockito.when(userCommandUseCase.save(any(User.class))).thenReturn(user);
+        Mockito.when(userCommandUseCase.create(any(User.class))).thenReturn(user);
 
         // Perform POST request and verify response
         mockMvc.perform(MockMvcRequestBuilders.post("/api/users")
@@ -104,7 +113,6 @@ public class UserRestAdapterTest {
                 .andExpect(jsonPath("$.nameUser", is("Jean")))
                 .andExpect(jsonPath("$.surnameUser", is("Dupont")))
                 .andExpect(jsonPath("$.emailUser", is("jean.dupont@test.com")))
-                .andExpect(jsonPath("$.userRole", is("CLIENT")))
-                .andExpect(jsonPath("$.loginToken", is("")));
+                .andExpect(jsonPath("$.userRole", is("CLIENT")));
     }
 }

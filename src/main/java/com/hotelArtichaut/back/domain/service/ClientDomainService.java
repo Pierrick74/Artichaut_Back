@@ -1,7 +1,6 @@
 package com.hotelArtichaut.back.domain.service;
 
 import com.hotelArtichaut.back.adapter.out.persistence.repository.client.ClientJpaRepository;
-import com.hotelArtichaut.back.adapter.out.persistence.repository.user.UserJpaRepository;
 import com.hotelArtichaut.back.domain.exception.ClientAlreadyExistsForUserException;
 import com.hotelArtichaut.back.domain.exception.ClientNotFoundException;
 import com.hotelArtichaut.back.domain.exception.UserNotFoundException;
@@ -9,6 +8,7 @@ import com.hotelArtichaut.back.domain.model.Client;
 import com.hotelArtichaut.back.domain.model.User;
 import com.hotelArtichaut.back.domain.port.in.client.ClientCommandUseCase;
 import com.hotelArtichaut.back.domain.port.in.client.ClientQueryUseCase;
+import com.hotelArtichaut.back.domain.port.out.UserRepositoryPort;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -17,20 +17,20 @@ public class ClientDomainService implements ClientCommandUseCase, ClientQueryUse
 
 
     private final ClientJpaRepository clientJpaRepository;
-    private  final UserJpaRepository userJpaRepository;
+    private final UserRepositoryPort userRepositoryPort;
 
 
-    public ClientDomainService(ClientJpaRepository clientJpaRepository, UserJpaRepository userJpaRepository)
+    public ClientDomainService(ClientJpaRepository clientJpaRepository, UserRepositoryPort userRepositoryPort)
     {
         this.clientJpaRepository = clientJpaRepository;
-        this.userJpaRepository = userJpaRepository;
+        this.userRepositoryPort = userRepositoryPort;
     }
 
     @Override
     public Client create(Client client)
     {
         List<Client> existingClients = clientJpaRepository.findAll();
-        List<User> existingUsers = userJpaRepository.findAll();
+        List<User> existingUsers = userRepositoryPort.findAll();
 
         boolean invalidClient = existingClients.stream().anyMatch(c -> c.getIdClient() == client.getIdClient());
 
@@ -84,7 +84,7 @@ public class ClientDomainService implements ClientCommandUseCase, ClientQueryUse
 
     @Override
     public Client save(Client client) {
-        boolean userExists = userJpaRepository.findAll().stream()
+        boolean userExists = userRepositoryPort.findAll().stream()
                 .anyMatch(u -> u.getIdUser() == client.getIdUser());
 
         if (!userExists) {
