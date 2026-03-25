@@ -13,7 +13,7 @@ import lombok.NoArgsConstructor;
 public class CreateRoomCommand {
     private int idType;
     private int roomNumber;
-    private boolean isAvailable;
+    private boolean available;
 }
 
 

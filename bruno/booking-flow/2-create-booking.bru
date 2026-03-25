@@ -1,0 +1,55 @@
+meta {
+  name: 2 - Create Booking
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/bookings
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "clientId": 1,
+    "roomType": "Double",
+    "beginDate": "2025-06-01",
+    "endDate": "2025-06-07",
+    "personCount": 2,
+    "isPro": false
+  }
+}
+
+tests {
+  test("should return 201", function() {
+    var status = res.getStatus();
+    var body = res.getBody();
+    console.log("Status:", status);
+    console.log("Body:", JSON.stringify(body));
+    expect(status).to.equal(201);
+  });
+
+  test("should have an id", function() {
+    expect(res.getBody().id).to.be.a('number');
+  });
+
+  test("should have a roomId assigned", function() {
+    expect(res.getBody().roomId).to.be.greaterThan(0);
+  });
+
+  test("should have PENDING payment status", function() {
+    expect(res.getBody().paymentStatus).to.equal("PENDING");
+  });
+}
+
+script:post-response {
+  var body = res.getBody();
+  if (body && body.id) {
+    bru.setVar("bookingId", body.id);
+  }
+}

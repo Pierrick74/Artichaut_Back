@@ -1,8 +1,6 @@
 package com.hotelArtichaut.back.infrastructure.config;
 
-import com.hotelArtichaut.back.adapter.out.persistence.repository.RoomJpaRepository;
-import com.hotelArtichaut.back.adapter.out.persistence.repository.RoomTypeJpaRepository;
-import com.hotelArtichaut.back.adapter.out.persistence.repository.user.UserJpaRepository;
+import com.hotelArtichaut.back.domain.port.out.UserRepositoryPort;
 
 import com.hotelArtichaut.back.adapter.out.persistence.OptionRoomTypeJpaAdapter;
 import com.hotelArtichaut.back.adapter.out.persistence.RoomJpaAdapter;
@@ -13,6 +11,7 @@ import com.hotelArtichaut.back.adapter.out.persistence.repository.promocode.Prom
 import com.hotelArtichaut.back.adapter.out.persistence.repository.news.NewsJpaRepository;
 import com.hotelArtichaut.back.adapter.out.persistence.repository.option.OptionBookingJpaRepository;
 import com.hotelArtichaut.back.adapter.out.persistence.repository.option.OptionJpaRepository;
+import com.hotelArtichaut.back.domain.port.out.RoomRepositoryPort;
 
 
 import com.hotelArtichaut.back.domain.service.*;
@@ -30,8 +29,8 @@ import org.springframework.context.annotation.Configuration;
 public class BeanConfiguration {
 
     @Bean
-    public BookingDomainService bookingDomainService(BookingJpaRepository bookingJpaRepository, OptionBookingJpaRepository optionBookingJpaRepository, PromocodeDomainService promocodeDomainService) {
-        return new BookingDomainService(bookingJpaRepository, optionBookingJpaRepository, promocodeDomainService);
+    public BookingDomainService bookingDomainService(BookingJpaRepository bookingJpaRepository, OptionBookingJpaRepository optionBookingJpaRepository, PromocodeDomainService promocodeDomainService, RoomTypeDomainService roomTypeDomainService, RoomRepositoryPort roomRepositoryPort) {
+        return new BookingDomainService(bookingJpaRepository, optionBookingJpaRepository, promocodeDomainService, roomTypeDomainService, roomRepositoryPort);
     }
 
     @Bean
@@ -49,10 +48,8 @@ public class BeanConfiguration {
         return new RoomDomainService(roomJpaRepository);}
 
     @Bean
-    public UserDomainService userDomainService(UserJpaRepository userJpaRepository)
-    {
-        return new UserDomainService(userJpaRepository);
-
+    public UserDomainService userDomainService(UserRepositoryPort userRepositoryPort) {
+        return new UserDomainService(userRepositoryPort);
     }
 
     @Bean

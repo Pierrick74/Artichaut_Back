@@ -1,4 +1,5 @@
 package com.hotelArtichaut.back.adapter.out.persistence.entity;
+
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -23,14 +24,14 @@ public class UserJpaEntity {
     @Column(nullable = false)
     private String surnameUser;
 
-    @Column(nullable  = false)
+    @Column(nullable = false, unique = true)
     private String emailUser;
 
-    @Column(nullable =  false)
+    @Column(nullable = false)
     private String passwordUser;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
+    @Column(nullable = false, length = 50)
     private com.hotelArtichaut.back.domain.model.UserRole UserRole;
 
     @OneToOne(mappedBy = "user", cascade = CascadeType.REMOVE, orphanRemoval = true)

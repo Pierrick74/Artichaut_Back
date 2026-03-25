@@ -1,17 +1,17 @@
 package com.hotelArtichaut.back.domain.service;
 
-import com.hotelArtichaut.back.adapter.out.persistence.repository.user.UserJpaRepository;
 import com.hotelArtichaut.back.domain.exception.UserNotFoundException;
 import com.hotelArtichaut.back.domain.model.User;
 import com.hotelArtichaut.back.domain.model.UserRole;
-import com.hotelArtichaut.back.domain.port.in.user.UserCommandUseCase;
-import com.hotelArtichaut.back.domain.port.in.user.UserQueryUseCase;
+import com.hotelArtichaut.back.domain.port.in.UserCommandUseCase;
+import com.hotelArtichaut.back.domain.port.in.UserQueryUseCase;
+import com.hotelArtichaut.back.domain.port.out.UserRepositoryPort;
 
 import java.util.List;
 
 public class UserDomainService implements UserCommandUseCase, UserQueryUseCase {
 
-    private  final UserJpaRepository userJpaRepository;
+    private final UserRepositoryPort userRepositoryPort;
 
     public UserDomainService(UserJpaRepository userJpaRepository)
     {
@@ -22,19 +22,13 @@ public class UserDomainService implements UserCommandUseCase, UserQueryUseCase {
     @Override
     public User create(User user)
     {
-        List<User> existingUsers = userJpaRepository.findAll();
-        boolean invalidUser = existingUsers.stream().anyMatch(u -> u.getIdUser() == user.getIdUser() || u.getEmailUser().equals(user.getEmailUser()));
-        if(invalidUser)
-        {
-            throw new IllegalArgumentException("Utilisateur invalide");
-        }
-        boolean validEmail = user.getEmailUser().contains("@");
-        if(!validEmail)
-        {
+        if (!user.getEmailUser().contains("@")) {
             throw new IllegalArgumentException("Email invalide");
         }
-        User saved = userJpaRepository.save(user);
-        return getById(saved.getIdUser());
+        if (userRepositoryPort.findByEmail(user.getEmailUser()).isPresent()) {
+            throw new IllegalArgumentException("Utilisateur déjà présent");
+        }
+        return userRepositoryPort.save(user);
     }
 
     @Override
@@ -43,7 +37,7 @@ public class UserDomainService implements UserCommandUseCase, UserQueryUseCase {
         userJpaRepository.findById(id)
                 .orElseThrow(() -> new UserNotFoundException("User not found: " + id));
         user.setIdUser(id);
-        return userJpaRepository.save(user);
+        return userRepositoryPort.save(user);
     }
 
     @Override
@@ -60,7 +54,7 @@ public class UserDomainService implements UserCommandUseCase, UserQueryUseCase {
         User user = userJpaRepository.findById(id)
                 .orElseThrow(() -> new UserNotFoundException("User not found: " + id));
         user.setUserRole(userRole);
-        return userJpaRepository.save(user);
+        return userRepositoryPort.save(user);
     }
 
     @Override
@@ -74,29 +68,12 @@ public class UserDomainService implements UserCommandUseCase, UserQueryUseCase {
     @Override
     public List<User> getAll()
     {
-        return userJpaRepository.findAll().stream().toList();
+        return userRepositoryPort.findAll().stream().toList();
     }
 
     @Override
     public User save(User user)
     {
-
-        List<User> existingUsers = userJpaRepository.findAll();
-        boolean invalidUser = existingUsers.stream().anyMatch(u -> u.getIdUser() == user.getIdUser() || u.getEmailUser().equals(user.getEmailUser()));
-        if(invalidUser)
-        {
-            throw new IllegalArgumentException("Utilisateur déjà présent");
-        }
-        boolean validEmail = user.getEmailUser().contains("@");
-        if(!validEmail)
-        {
-            throw new IllegalArgumentException("Email invalide");
-        }
-        user.setPasswordUser(Integer.toString(user.getPasswordUser().hashCode()));
-        return userJpaRepository.save(user);
+        return userRepositoryPort.save(user);
     }
-
-
-
-
 }

@@ -1,0 +1,41 @@
+meta {
+  name: 3 - Create Room Type Suite
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/room-types
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "typeName": "Suite",
+    "priceRoom": 250,
+    "capacityRoom": 4,
+    "sizeRoom": 50
+  }
+}
+
+tests {
+  test("should return 201 or 200", function() {
+    expect(res.getStatus()).to.be.oneOf([200, 201]);
+  });
+
+  test("should have typeName Suite", function() {
+    expect(res.getBody().typeName).to.equal("Suite");
+  });
+}
+
+script:post-response {
+  var status = res.getStatus();
+  if (status === 200 || status === 201) {
+    bru.setVar("suiteTypeId", res.getBody().idType);
+  }
+}

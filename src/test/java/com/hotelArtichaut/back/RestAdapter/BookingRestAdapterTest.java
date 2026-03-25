@@ -7,12 +7,15 @@ import com.hotelArtichaut.back.adapter.in.web.booking.BookingRequest;
 import com.hotelArtichaut.back.domain.model.Booking;
 import com.hotelArtichaut.back.domain.port.in.booking.BookingCommandUseCase;
 import com.hotelArtichaut.back.domain.port.in.booking.BookingQueryUseCase;
+import com.hotelArtichaut.back.infrastructure.security.JwtAuthenticationFilter;
+import com.hotelArtichaut.back.infrastructure.security.JwtService;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.http.MediaType;
+import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -43,6 +46,12 @@ public class BookingRestAdapterTest {
     private BookingCommandUseCase bookingCommandUseCase;
     @MockitoBean
     private BookingQueryUseCase bookingQueryUseCase;
+    @MockitoBean
+    private JwtService jwtService;
+    @MockitoBean
+    private JwtAuthenticationFilter jwtAuthenticationFilter;
+    @MockitoBean
+    private AuthenticationProvider authenticationProvider;
 
 
 
@@ -77,7 +86,7 @@ public class BookingRestAdapterTest {
         // Build the request DTO (what the controller expects)
         BookingRequest request = new BookingRequest();
         request.setClientId(1);
-        request.setRoomId(1);
+        request.setRoomType("Double");
         request.setBeginDate(LocalDate.of(2024, 3, 1));
         request.setEndDate(LocalDate.of(2024, 4, 1));
         request.setPersonCount(2);

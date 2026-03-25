@@ -1,0 +1,29 @@
+meta {
+  name: 3 - Get Booking by ID
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/bookings/{{bookingId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+tests {
+  test("should return 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("should return the created booking", function() {
+    expect(res.getBody().id).to.equal(Number(bru.getVar("bookingId")));
+  });
+
+  test("should have correct client", function() {
+    expect(res.getBody().clientId).to.equal(1);
+  });
+}

@@ -11,5 +11,6 @@ public interface RoomTypeRepositoryPort {
     RoomType update(int idType, CreateRoomTypeCommand command);
     void delete(int idType);
     Optional<RoomType> findById(int idType);
+    Optional<RoomType> findByName(String typeName);
     List<RoomType> findAll();
 }

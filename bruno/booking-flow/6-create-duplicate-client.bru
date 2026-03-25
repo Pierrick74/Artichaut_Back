@@ -1,0 +1,36 @@
+meta {
+  name: 6 - Create Duplicate (same client same dates)
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/api/bookings
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "clientId": 1,
+    "roomType": "Double",
+    "beginDate": "2025-06-01",
+    "endDate": "2025-06-07",
+    "personCount": 2,
+    "isPro": false
+  }
+}
+
+tests {
+  test("should return 400", function() {
+    expect(res.getStatus()).to.equal(400);
+  });
+
+  test("should say client conflict", function() {
+    expect(res.getBody().error).to.contain("client");
+  });
+}
