@@ -1,4 +1,4 @@
-package com.hotelArtichaut.back.domain.port.in;
+package com.hotelArtichaut.back.domain.port.in.user;
 
 import com.hotelArtichaut.back.domain.model.User;
 

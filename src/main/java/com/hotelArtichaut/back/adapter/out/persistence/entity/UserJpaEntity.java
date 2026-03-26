@@ -7,9 +7,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Entity
-@Table(name = "\"user\"", indexes = {
-    @Index(name = "idx_user_email", columnList = "emailUser", unique = true)
-})
+@Table(name = "user")
 @Data
 @Builder
 @NoArgsConstructor
@@ -35,4 +33,9 @@ public class UserJpaEntity {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 50)
     private com.hotelArtichaut.back.domain.model.UserRole UserRole;
+
+    @OneToOne(mappedBy = "user", cascade = CascadeType.REMOVE, orphanRemoval = true)
+    private ClientJpaEntity client;
+
+
 }
