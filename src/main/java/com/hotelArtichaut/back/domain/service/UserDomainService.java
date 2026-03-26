@@ -1,5 +1,6 @@
 package com.hotelArtichaut.back.domain.service;
 
+import com.hotelArtichaut.back.domain.exception.UserAlreadyExistsException;
 import com.hotelArtichaut.back.domain.exception.UserNotFoundException;
 import com.hotelArtichaut.back.domain.model.User;
 import com.hotelArtichaut.back.domain.model.UserRole;
@@ -22,11 +23,8 @@ public class UserDomainService implements UserCommandUseCase, UserQueryUseCase {
     @Override
     public User create(User user)
     {
-        if (!user.getEmailUser().contains("@")) {
-            throw new IllegalArgumentException("Email invalide");
-        }
         if (userRepositoryPort.findByEmail(user.getEmailUser()).isPresent()) {
-            throw new IllegalArgumentException("Utilisateur déjà présent");
+            throw new UserAlreadyExistsException("Un compte existe déjà avec cet email");
         }
         return userRepositoryPort.save(user);
     }
