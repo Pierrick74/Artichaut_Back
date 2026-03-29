@@ -1,5 +1,6 @@
 package com.hotelArtichaut.back.adapter.in.web;
 
+import com.hotelArtichaut.back.adapter.in.web.option.OptionResponse;
 import com.hotelArtichaut.back.domain.model.RoomType;
 import com.hotelArtichaut.back.domain.port.in.CreateRoomTypeCommand;
 import com.hotelArtichaut.back.domain.port.in.RoomTypeCommandUseCase;
@@ -75,12 +76,16 @@ public class RoomTypeRestAdapter {
     }
 
     private RoomTypeResponse toResponse(RoomType roomType) {
+        List<OptionResponse> optionResponses = roomType.getOptions().stream()
+                .map(o -> new OptionResponse(o.getId(), o.getPriceOption(), o.getNameOption(), o.getPriceMode().name()))
+                .toList();
         return new RoomTypeResponse(
                 roomType.getIdType(),
                 roomType.getTypeName(),
                 roomType.getPriceRoom(),
                 roomType.getCapacityRoom(),
-                roomType.getSizeRoom()
+                roomType.getSizeRoom(),
+                optionResponses
         );
     }
 }

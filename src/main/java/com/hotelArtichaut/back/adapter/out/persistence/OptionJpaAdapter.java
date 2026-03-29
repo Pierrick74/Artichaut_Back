@@ -53,12 +53,12 @@ public class OptionJpaAdapter implements OptionJpaRepository {
     }
 
     private OptionJpaEntity toEntity(Option option) {
-        return new OptionJpaEntity(
-                option.getId(),
-                option.getPriceOption(),
-                option.getNameOption(),
-                option.getPriceMode()
-        );
+        return OptionJpaEntity.builder()
+                .id(option.getId())
+                .priceOption(option.getPriceOption())
+                .nameOption(option.getNameOption())
+                .priceMode(option.getPriceMode())
+                .build();
     }
 
     private Option toDomain(OptionJpaEntity entity) {
