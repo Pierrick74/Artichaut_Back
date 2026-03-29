@@ -60,6 +60,11 @@ public class BookingJpaAdapter implements BookingJpaRepository {
     }
 
     @Override
+    public List<Integer> findBookedRoomIdsByPeriod(LocalDate beginDate, LocalDate endDate) {
+        return bookingSpringDataRepository.findBookedRoomIdsByPeriod(beginDate, endDate);
+    }
+
+    @Override
     public Booking save(Booking booking) {
         BookingJpaEntity entity = toEntity(booking);
         BookingJpaEntity saved = bookingSpringDataRepository.save(entity);

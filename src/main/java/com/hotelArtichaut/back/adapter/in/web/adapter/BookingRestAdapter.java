@@ -2,11 +2,13 @@ package com.hotelArtichaut.back.adapter.in.web.adapter;
 
 import com.hotelArtichaut.back.adapter.in.web.booking.BookingRequest;
 import com.hotelArtichaut.back.adapter.in.web.booking.BookingResponse;
+import com.hotelArtichaut.back.adapter.in.web.booking.RoomTypeAvailabilityResponse;
 import com.hotelArtichaut.back.adapter.in.web.option.OptionBookingRequest;
 import com.hotelArtichaut.back.adapter.in.web.option.OptionBookingResponse;
 import com.hotelArtichaut.back.domain.model.Booking;
 import com.hotelArtichaut.back.domain.model.OptionBooking;
 import com.hotelArtichaut.back.domain.model.PaymentStatus;
+import com.hotelArtichaut.back.domain.model.RoomTypeAvailability;
 import com.hotelArtichaut.back.domain.port.in.booking.BookingCommandUseCase;
 import com.hotelArtichaut.back.domain.port.in.booking.BookingQueryUseCase;
 import lombok.RequiredArgsConstructor;
@@ -15,6 +17,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -87,6 +90,17 @@ public class BookingRestAdapter {
     public ResponseEntity<Map<String, Integer>> getCalculatedPrice(@PathVariable int id) {
         int price = bookingQueryUseCase.getCalculatedPrice(id);
         return ResponseEntity.ok(Map.of("price", price));
+    }
+
+    @GetMapping("/availability")
+    public ResponseEntity<List<RoomTypeAvailabilityResponse>> getAvailability(
+            @RequestParam LocalDate beginDate,
+            @RequestParam LocalDate endDate) {
+        List<RoomTypeAvailabilityResponse> responses = bookingQueryUseCase
+                .getAvailabilityByPeriod(beginDate, endDate).stream()
+                .map(a -> new RoomTypeAvailabilityResponse(a.getRoomType(), a.getTotalRooms(), a.getAvailableRooms()))
+                .toList();
+        return ResponseEntity.ok(responses);
     }
 
     @GetMapping("/client/{clientId}")
