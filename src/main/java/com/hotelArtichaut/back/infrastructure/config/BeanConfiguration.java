@@ -39,8 +39,10 @@ public class BeanConfiguration {
     }
 
     @Bean
-    public RoomTypeDomainService roomTypeDomainService(RoomTypeJpaAdapter roomTypeJpaRepository) {
-        return new RoomTypeDomainService(roomTypeJpaRepository);
+    public RoomTypeDomainService roomTypeDomainService(RoomTypeJpaAdapter roomTypeJpaRepository,
+                                                       OptionRoomTypeJpaAdapter optionRoomTypeJpaAdapter,
+                                                       OptionJpaRepository optionJpaRepository) {
+        return new RoomTypeDomainService(roomTypeJpaRepository, optionRoomTypeJpaAdapter, optionJpaRepository);
     }
 
     @Bean
@@ -58,8 +60,10 @@ public class BeanConfiguration {
     }
 
     @Bean
-    public OptionRoomTypeDomainService optionRoomTypeDomainService(OptionRoomTypeJpaAdapter optionRoomTypeJpaAdapter) {
-        return new OptionRoomTypeDomainService(optionRoomTypeJpaAdapter);
+    public OptionRoomTypeDomainService optionRoomTypeDomainService(OptionRoomTypeJpaAdapter optionRoomTypeJpaAdapter,
+                                                                    RoomTypeJpaAdapter roomTypeJpaAdapter,
+                                                                    OptionJpaRepository optionJpaRepository) {
+        return new OptionRoomTypeDomainService(optionRoomTypeJpaAdapter, roomTypeJpaAdapter, optionJpaRepository);
     }
 
     @Bean

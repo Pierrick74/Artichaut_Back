@@ -66,12 +66,12 @@ public class RoomTypeJpaAdapter implements RoomTypeRepositoryPort {
     }
 
     private RoomType toDomain(RoomTypeJpaEntity entity) {
-        return new RoomType(
-                entity.getIdType(),
-                entity.getTypeName(),
-                entity.getPriceRoom(),
-                entity.getCapacityRoom(),
-                entity.getSizeRoom()
-        );
+        return RoomType.builder()
+                .idType(entity.getIdType())
+                .typeName(entity.getTypeName())
+                .priceRoom(entity.getPriceRoom())
+                .capacityRoom(entity.getCapacityRoom())
+                .sizeRoom(entity.getSizeRoom())
+                .build();
     }
 }
