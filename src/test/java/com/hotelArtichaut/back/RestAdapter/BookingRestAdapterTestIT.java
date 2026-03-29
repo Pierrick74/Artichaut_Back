@@ -654,6 +654,83 @@ public class BookingRestAdapterTestIT {
         assertThat(response.getBody()).contains("OPTION_INCONNU");
     }
 
+    // ==================== GET /api/bookings/availability ====================
+
+    @Test
+    void test_GivenNoBookingInDatabase_WhenGetAvailability_ThenShouldReturnAllRoomsAvailable() {
+        // Given
+
+        // When
+        ResponseEntity<String> response = restTemplate.getForEntity(
+                "/api/bookings/availability?beginDate=" + START_DATE + "&endDate=" + END_DATE, String.class
+        );
+
+        // Then
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getBody()).contains("\"totalRooms\":2");
+        assertThat(response.getBody()).contains("\"availableRooms\":2");
+        assertThat(response.getBody()).contains("\"typeName\":\"Double\"");
+    }
+
+    @Test
+    void test_GivenOneBookingInDatabase_WhenGetAvailability_ThenShouldReturnOneRoomAvailable() {
+        // Given
+        restTemplate.postForEntity("/api/bookings",
+                createBookingRequest(CLIENT_1, ROOM_TYPE_NAME, START_DATE, END_DATE, PERSON_COUNT, false),
+                BookingResponse.class);
+
+        // When
+        ResponseEntity<String> response = restTemplate.getForEntity(
+                "/api/bookings/availability?beginDate=" + START_DATE + "&endDate=" + END_DATE, String.class
+        );
+
+        // Then
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getBody()).contains("\"totalRooms\":2");
+        assertThat(response.getBody()).contains("\"availableRooms\":1");
+    }
+
+    @Test
+    void test_GivenAllRoomsBooked_WhenGetAvailability_ThenShouldReturnZeroAvailable() {
+        // Given : 2 bookings = toutes les chambres prises
+        restTemplate.postForEntity("/api/bookings",
+                createBookingRequest(CLIENT_1, ROOM_TYPE_NAME, START_DATE, END_DATE, PERSON_COUNT, false),
+                BookingResponse.class);
+        restTemplate.postForEntity("/api/bookings",
+                createBookingRequest(CLIENT_2, ROOM_TYPE_NAME, START_DATE, END_DATE, PERSON_COUNT, false),
+                BookingResponse.class);
+
+        // When
+        ResponseEntity<String> response = restTemplate.getForEntity(
+                "/api/bookings/availability?beginDate=" + START_DATE + "&endDate=" + END_DATE, String.class
+        );
+
+        // Then
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getBody()).contains("\"totalRooms\":2");
+        assertThat(response.getBody()).contains("\"availableRooms\":0");
+    }
+
+    @Test
+    void test_GivenBookingOnDifferentPeriod_WhenGetAvailability_ThenShouldReturnAllRoomsAvailable() {
+        // Given : 1 booking sur une période différente
+        restTemplate.postForEntity("/api/bookings",
+                createBookingRequest(CLIENT_1, ROOM_TYPE_NAME, START_DATE, END_DATE, PERSON_COUNT, false),
+                BookingResponse.class);
+
+        // When : chercher la dispo sur une autre période (pas de chevauchement)
+        LocalDate otherStart = LocalDate.of(2024, 5, 1);
+        LocalDate otherEnd = LocalDate.of(2024, 6, 1);
+        ResponseEntity<String> response = restTemplate.getForEntity(
+                "/api/bookings/availability?beginDate=" + otherStart + "&endDate=" + otherEnd, String.class
+        );
+
+        // Then
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getBody()).contains("\"totalRooms\":2");
+        assertThat(response.getBody()).contains("\"availableRooms\":2");
+    }
+
     // ==================== DELETE /api/bookings/{id}/options/{optionBookingId} ====================
 
     @Test
