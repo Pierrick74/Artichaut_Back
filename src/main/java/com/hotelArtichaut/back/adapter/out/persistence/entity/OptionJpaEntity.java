@@ -30,7 +30,7 @@ public class OptionJpaEntity {
     @Column(nullable = false)
     private PriceMode priceMode;
 
-    @Column(columnDefinition = "TEXT")
+    @Column
     private String description;
 
     @OneToMany(mappedBy = "option", fetch = FetchType.LAZY)
