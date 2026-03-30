@@ -14,4 +14,5 @@ public class Option {
     private int priceOption;
     private String nameOption;
     private PriceMode priceMode;
+    private String description;
 }
