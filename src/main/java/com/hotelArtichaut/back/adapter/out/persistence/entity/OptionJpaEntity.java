@@ -30,6 +30,9 @@ public class OptionJpaEntity {
     @Column(nullable = false)
     private PriceMode priceMode;
 
+    @Column
+    private String description;
+
     @OneToMany(mappedBy = "option", fetch = FetchType.LAZY)
     @ToString.Exclude
     @EqualsAndHashCode.Exclude

@@ -58,6 +58,7 @@ public class OptionJpaAdapter implements OptionJpaRepository {
                 .priceOption(option.getPriceOption())
                 .nameOption(option.getNameOption())
                 .priceMode(option.getPriceMode())
+                .description(option.getDescription())
                 .build();
     }
 
@@ -66,7 +67,8 @@ public class OptionJpaAdapter implements OptionJpaRepository {
                 entity.getId(),
                 entity.getPriceOption(),
                 entity.getNameOption(),
-                entity.getPriceMode()
+                entity.getPriceMode(),
+                entity.getDescription()
         );
     }
 }

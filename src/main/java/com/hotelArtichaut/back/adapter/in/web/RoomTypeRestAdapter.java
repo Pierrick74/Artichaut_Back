@@ -77,7 +77,7 @@ public class RoomTypeRestAdapter {
 
     private RoomTypeResponse toResponse(RoomType roomType) {
         List<OptionResponse> optionResponses = roomType.getOptions().stream()
-                .map(o -> new OptionResponse(o.getId(), o.getPriceOption(), o.getNameOption(), o.getPriceMode().name()))
+                .map(o -> new OptionResponse(o.getId(), o.getPriceOption(), o.getNameOption(), o.getPriceMode().name(), o.getDescription()))
                 .toList();
         return new RoomTypeResponse(
                 roomType.getIdType(),
