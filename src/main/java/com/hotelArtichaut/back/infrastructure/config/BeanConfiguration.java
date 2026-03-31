@@ -21,6 +21,9 @@ import com.hotelArtichaut.back.domain.service.NewsDomainService;
 import com.hotelArtichaut.back.domain.service.OptionDomainService;
 import com.hotelArtichaut.back.domain.service.PromocodeDomainService;
 import com.hotelArtichaut.back.domain.service.UserDomainService;
+import com.hotelArtichaut.back.domain.service.PaymentDomainService;
+import com.hotelArtichaut.back.domain.port.out.PaymentGatewayPort;
+import com.hotelArtichaut.back.domain.port.in.payment.PaymentUseCase;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -69,8 +72,10 @@ public class BeanConfiguration {
     @Bean
     public NewsDomainService newsDomainService(NewsJpaRepository newsJpaRepository) {
         return new NewsDomainService(newsJpaRepository);
+    }
 
-
-
+    @Bean
+    public PaymentUseCase paymentUseCase(PaymentGatewayPort paymentGatewayPort) {
+        return new PaymentDomainService(paymentGatewayPort);
     }
 }
