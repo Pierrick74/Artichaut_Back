@@ -16,4 +16,5 @@ public class RoomTypeRequest {
     private int priceRoom;
     private int capacityRoom;
     private int sizeRoom;
+    private String imageUrl;
 }

@@ -12,4 +12,5 @@ public class OptionRequest {
     private String nameOption;
     private String priceMode;
     private String description;
+    private String imageUrl;
 }

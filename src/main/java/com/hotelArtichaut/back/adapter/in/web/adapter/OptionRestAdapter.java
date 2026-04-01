@@ -40,7 +40,8 @@ public class OptionRestAdapter {
                 request.getPriceOption(),
                 request.getNameOption(),
                 parsePriceMode(request.getPriceMode()),
-                request.getDescription()
+                request.getDescription(),
+                request.getImageUrl()
         );
         Option created = optionCommandUseCase.create(option);
         return ResponseEntity.status(HttpStatus.CREATED).body(toResponse(created));
@@ -55,7 +56,8 @@ public class OptionRestAdapter {
                 request.getPriceOption(),
                 request.getNameOption(),
                 parsePriceMode(request.getPriceMode()),
-                request.getDescription()
+                request.getDescription(),
+                request.getImageUrl()
         );
         Option updated = optionCommandUseCase.update(id, option);
         return ResponseEntity.ok(toResponse(updated));
@@ -103,7 +105,8 @@ public class OptionRestAdapter {
                 option.getPriceOption(),
                 option.getNameOption(),
                 option.getPriceMode() != null ? option.getPriceMode().name() : null,
-                option.getDescription()
+                option.getDescription(),
+                option.getImageUrl()
         );
     }
 }

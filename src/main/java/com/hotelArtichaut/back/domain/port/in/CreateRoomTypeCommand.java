@@ -17,4 +17,5 @@ public class CreateRoomTypeCommand {
     private Integer priceRoom;
     private Integer capacityRoom;
     private Integer sizeRoom;
+    private String imageUrl;
 }
