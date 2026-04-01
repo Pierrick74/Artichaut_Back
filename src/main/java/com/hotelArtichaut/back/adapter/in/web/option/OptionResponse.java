@@ -13,4 +13,5 @@ public class OptionResponse {
     private String nameOption;
     private String priceMode;
     private String description;
+    private String imageUrl;
 }

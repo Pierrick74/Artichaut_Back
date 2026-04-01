@@ -19,6 +19,7 @@ public class RoomType {
     private int priceRoom;
     private int capacityRoom;
     private int sizeRoom;
+    private String imageUrl;
     @Builder.Default
     private List<Option> options = new ArrayList<>();
 

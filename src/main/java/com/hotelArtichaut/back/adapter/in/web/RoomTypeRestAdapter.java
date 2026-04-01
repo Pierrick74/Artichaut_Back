@@ -29,7 +29,8 @@ public class RoomTypeRestAdapter {
                 request.getTypeName(),
                 request.getPriceRoom(),
                 request.getCapacityRoom(),
-                request.getSizeRoom()
+                request.getSizeRoom(),
+                request.getImageUrl()
         );
 
         RoomType roomType = roomTypeCommandUseCase.create(command);
@@ -44,7 +45,8 @@ public class RoomTypeRestAdapter {
                 request.getTypeName(),
                 request.getPriceRoom(),
                 request.getCapacityRoom(),
-                request.getSizeRoom()
+                request.getSizeRoom(),
+                request.getImageUrl()
         );
 
         RoomType roomType = roomTypeCommandUseCase.update(id, command);
@@ -77,7 +79,7 @@ public class RoomTypeRestAdapter {
 
     private RoomTypeResponse toResponse(RoomType roomType) {
         List<OptionResponse> optionResponses = roomType.getOptions().stream()
-                .map(o -> new OptionResponse(o.getId(), o.getPriceOption(), o.getNameOption(), o.getPriceMode().name(), o.getDescription()))
+                .map(o -> new OptionResponse(o.getId(), o.getPriceOption(), o.getNameOption(), o.getPriceMode().name(), o.getDescription(), o.getImageUrl()))
                 .toList();
         return new RoomTypeResponse(
                 roomType.getIdType(),
@@ -85,6 +87,7 @@ public class RoomTypeRestAdapter {
                 roomType.getPriceRoom(),
                 roomType.getCapacityRoom(),
                 roomType.getSizeRoom(),
+                roomType.getImageUrl(),
                 optionResponses
         );
     }

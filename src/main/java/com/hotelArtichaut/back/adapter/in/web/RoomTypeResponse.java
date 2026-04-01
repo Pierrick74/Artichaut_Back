@@ -17,5 +17,6 @@ public class RoomTypeResponse {
     private int priceRoom;
     private int capacityRoom;
     private int sizeRoom;
+    private String imageUrl;
     private List<OptionResponse> options;
 }

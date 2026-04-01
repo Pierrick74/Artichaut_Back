@@ -33,6 +33,9 @@ public class OptionJpaEntity {
     @Column
     private String description;
 
+    @Column
+    private String imageUrl;
+
     @OneToMany(mappedBy = "option", fetch = FetchType.LAZY)
     @ToString.Exclude
     @EqualsAndHashCode.Exclude

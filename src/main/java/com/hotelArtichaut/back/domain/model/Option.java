@@ -15,4 +15,5 @@ public class Option {
     private String nameOption;
     private PriceMode priceMode;
     private String description;
+    private String imageUrl;
 }

@@ -33,6 +33,9 @@ public class RoomTypeJpaEntity {
     @Column(nullable = false)
     private int sizeRoom;
 
+    @Column
+    private String imageUrl;
+
     @OneToMany(mappedBy = "roomType", fetch = FetchType.LAZY)
     @ToString.Exclude
     @EqualsAndHashCode.Exclude
