@@ -1,6 +1,7 @@
 package com.hotelArtichaut.back.adapter.out.persistence;
 
 import com.hotelArtichaut.back.adapter.out.persistence.entity.UserJpaEntity;
+import com.hotelArtichaut.back.adapter.out.persistence.repository.user.UserJpaRepository;
 import com.hotelArtichaut.back.adapter.out.persistence.repository.user.UserSpringDataRepository;
 import com.hotelArtichaut.back.domain.model.User;
 import com.hotelArtichaut.back.domain.port.out.UserRepositoryPort;
@@ -27,6 +28,13 @@ public class UserJpaAdapter implements UserRepositoryPort {
     public Optional<User> findById(int id) {
         return userSpringDataRepository.findById(id).map(this::toDomain);
     }
+
+    @Override
+    public Optional<User> findByEmail(String email) {
+        return userSpringDataRepository.findByEmailUser(email).map(this::toDomain);
+    }
+
+
 
     @Override
     public List<User> findAll() {
@@ -62,4 +70,6 @@ public class UserJpaAdapter implements UserRepositoryPort {
                 entity.getUserRole()
         );
     }
+
+
 }

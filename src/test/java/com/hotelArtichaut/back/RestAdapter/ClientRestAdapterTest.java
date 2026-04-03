@@ -18,6 +18,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
+import com.hotelArtichaut.back.infrastructure.security.JwtService;
 
 import java.time.LocalDate;
 import java.util.Arrays;
@@ -45,6 +46,9 @@ public class ClientRestAdapterTest {
 
     @MockitoBean
     private ClientQueryUseCase clientQueryUseCase;
+
+    @MockitoBean
+    private JwtService jwtService;
 
     @Test
     public void testGetAllClients() throws Exception {

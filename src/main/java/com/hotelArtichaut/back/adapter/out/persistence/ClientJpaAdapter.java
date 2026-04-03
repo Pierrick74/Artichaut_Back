@@ -7,6 +7,7 @@ import com.hotelArtichaut.back.adapter.out.persistence.repository.adress.AdressS
 import com.hotelArtichaut.back.adapter.out.persistence.repository.client.ClientJpaRepository;
 import com.hotelArtichaut.back.adapter.out.persistence.repository.client.ClientSpringDataRepository;
 import com.hotelArtichaut.back.adapter.out.persistence.repository.user.UserSpringDataRepository;
+import com.hotelArtichaut.back.domain.exception.ClientNotFoundException;
 import com.hotelArtichaut.back.domain.model.Client;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -55,9 +56,9 @@ public class ClientJpaAdapter implements ClientJpaRepository {
     }
 
     @Override
-    public void delete(int id) {
-        ClientJpaEntity entity = clientSpringDataRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Client not found: " + id));
+    public void delete(String email) {
+        ClientJpaEntity entity = clientSpringDataRepository.findByUserEmail(email)
+                .orElseThrow(() -> new ClientNotFoundException(email));
 
         if (entity.getUser() != null) {
             entity.getUser().setClient(null);
@@ -165,6 +166,12 @@ public class ClientJpaAdapter implements ClientJpaRepository {
                 entity.isReviewPublishedClient(),
                 entity.getGenderClient()
         );
+    }
+
+    @Override
+    public Optional<Client> findByEmail(String email) {
+        return clientSpringDataRepository.findByUserEmail(email)
+                .map(this::toDomain);
     }
 
     @Override

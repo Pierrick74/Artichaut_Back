@@ -10,5 +10,5 @@ public interface UserRepositoryPort {
     Optional<User> findById(int id);
     List<User> findAll();
     void deletedById(int id);
-    Optional<User> findByEmail(String email);
+    Optional <User> findByEmail(String email);
 }

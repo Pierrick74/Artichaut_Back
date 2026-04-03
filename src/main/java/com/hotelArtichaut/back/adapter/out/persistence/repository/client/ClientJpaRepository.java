@@ -10,8 +10,10 @@ public interface ClientJpaRepository {
 
     Client create(Client client);
     Client update(int id, Client client);
-    void delete(int id);
+    void delete(String email);
     Optional<Client> findById(int id);
     List<Client> findAll();
     Client save(Client client);
+    Optional<Client> findByEmail(String email);
+
 }

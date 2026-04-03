@@ -9,4 +9,5 @@ public interface ClientQueryUseCase {
 
     Client getById(int id);
     List<Client> getAll();
+    Client getByEmail(String email);
 }

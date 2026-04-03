@@ -1,5 +1,6 @@
 package com.hotelArtichaut.back.infrastructure.config;
 
+import com.hotelArtichaut.back.adapter.out.persistence.repository.user.UserJpaRepository;
 import com.hotelArtichaut.back.domain.port.out.UserRepositoryPort;
 
 import com.hotelArtichaut.back.adapter.out.persistence.OptionRoomTypeJpaAdapter;

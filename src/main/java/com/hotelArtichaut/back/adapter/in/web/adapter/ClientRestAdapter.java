@@ -44,10 +44,11 @@ public class ClientRestAdapter {
     }
 
 
-    @PutMapping("/{id}")
-    public ResponseEntity<ClientResponse> update(@PathVariable int id, @RequestBody ClientRequest request) {
+    @PutMapping("/{email}")
+    public ResponseEntity<ClientResponse> update(@PathVariable String email, @RequestBody ClientRequest request) {
+
         Client command = new Client(
-                id,
+                0,
                 request.getIdUser(),
                 request.getBirthdayClient(),
                 request.getPersonalAdressClient(),
@@ -64,19 +65,27 @@ public class ClientRestAdapter {
                 request.isReviewIsPublishedClient(),
                 request.getGenderClient()
         );
-        clientCommandUseCase.update(id, command);
+        clientCommandUseCase.update(email, command);
         return ResponseEntity.ok(toResponse(command));
     }
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable int id) {
-        clientCommandUseCase.delete(id);
+    @DeleteMapping("/{email}")
+    public ResponseEntity<Void> delete(@PathVariable String email) {
+        clientCommandUseCase.delete(email);
         return ResponseEntity.noContent().build();
     }
 
+    /*
     @GetMapping("/{id}")
     public ResponseEntity<ClientResponse> getById(@PathVariable int id) {
         Client client = clientQueryUseCase.getById(id);
+        return ResponseEntity.ok(toResponse(client));
+    }
+*/
+
+    @GetMapping("/{email}")
+    public ResponseEntity<ClientResponse> getByEmail(@PathVariable String email) {
+        Client client = clientQueryUseCase.getByEmail(email);
         return ResponseEntity.ok(toResponse(client));
     }
 

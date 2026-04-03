@@ -3,12 +3,14 @@ package com.hotelArtichaut.back.domain.service;
 import com.hotelArtichaut.back.adapter.out.persistence.repository.client.ClientJpaRepository;
 import com.hotelArtichaut.back.adapter.out.persistence.repository.user.UserJpaRepository;
 import com.hotelArtichaut.back.domain.exception.ClientAlreadyExistsForUserException;
+import com.hotelArtichaut.back.domain.exception.ClientNotFoundById;
 import com.hotelArtichaut.back.domain.exception.ClientNotFoundException;
 import com.hotelArtichaut.back.domain.exception.UserNotFoundException;
 import com.hotelArtichaut.back.domain.model.Client;
 import com.hotelArtichaut.back.domain.model.User;
 import com.hotelArtichaut.back.domain.port.in.client.ClientCommandUseCase;
 import com.hotelArtichaut.back.domain.port.in.client.ClientQueryUseCase;
+import com.hotelArtichaut.back.domain.port.out.UserRepositoryPort;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -17,20 +19,20 @@ public class ClientDomainService implements ClientCommandUseCase, ClientQueryUse
 
 
     private final ClientJpaRepository clientJpaRepository;
-    private  final UserJpaRepository userJpaRepository;
+    private  final UserRepositoryPort userRepositoryPort;
 
 
-    public ClientDomainService(ClientJpaRepository clientJpaRepository, UserJpaRepository userJpaRepository)
+    public ClientDomainService(ClientJpaRepository clientJpaRepository, UserRepositoryPort userRepositoryPort)
     {
         this.clientJpaRepository = clientJpaRepository;
-        this.userJpaRepository = userJpaRepository;
+        this.userRepositoryPort = userRepositoryPort;
     }
 
     @Override
     public Client create(Client client)
     {
         List<Client> existingClients = clientJpaRepository.findAll();
-        List<User> existingUsers = userJpaRepository.findAll();
+        List<User> existingUsers = userRepositoryPort.findAll();
 
         boolean invalidClient = existingClients.stream().anyMatch(c -> c.getIdClient() == client.getIdClient());
 
@@ -52,27 +54,29 @@ public class ClientDomainService implements ClientCommandUseCase, ClientQueryUse
     }
 
     @Override
-    public Client update(int id, Client client)
+    public Client update(String email, Client client)
     {
-        clientJpaRepository.findById(id)
-                .orElseThrow(() -> new ClientNotFoundException(id));
-        client.setIdClient(id);
+        Client existingClient = clientJpaRepository.findByEmail(email)
+                .orElseThrow(() -> new ClientNotFoundException(email));
+
+        client.setIdClient(existingClient.getIdClient());
+
         return clientJpaRepository.save(client);
     }
 
     @Override
-    public void delete(int id)
+    public void delete(String email)
     {
-        clientJpaRepository.findById(id)
-                .orElseThrow(() -> new ClientNotFoundException(id));
-        clientJpaRepository.delete(id);
+        clientJpaRepository.findByEmail(email)
+                .orElseThrow(() -> new ClientNotFoundException(email));
+        clientJpaRepository.delete(email);
     }
 
     @Override
     public Client getById(int id)
     {
         Client client = clientJpaRepository.findById(id)
-                .orElseThrow(() -> new ClientNotFoundException(id));
+                .orElseThrow(() -> new ClientNotFoundById(id));
         return client;
     }
 
@@ -84,7 +88,7 @@ public class ClientDomainService implements ClientCommandUseCase, ClientQueryUse
 
     @Override
     public Client save(Client client) {
-        boolean userExists = userJpaRepository.findAll().stream()
+        boolean userExists = userRepositoryPort.findAll().stream()
                 .anyMatch(u -> u.getIdUser() == client.getIdUser());
 
         if (!userExists) {
@@ -100,6 +104,22 @@ public class ClientDomainService implements ClientCommandUseCase, ClientQueryUse
 
         return clientJpaRepository.save(client);
     }
+
+    @Override
+    public Client getByEmail(String email) {
+        return clientJpaRepository.findByEmail(email)
+                .orElseThrow(() -> new ClientNotFoundException(email));
+    }
+
+    @Override
+    public Client updateByEmail(String email, Client client) {
+        Client existing = clientJpaRepository.findByEmail(email)
+                .orElseThrow(() -> new ClientNotFoundException(email));
+        client.setIdClient(existing.getIdClient());
+        client.setIdUser(existing.getIdUser());
+        return clientJpaRepository.save(client);
+    }
+
 
 
 }
