@@ -25,6 +25,7 @@ public class RoomTypeJpaAdapter implements RoomTypeRepositoryPort {
                 .priceRoom(command.getPriceRoom())
                 .capacityRoom(command.getCapacityRoom())
                 .sizeRoom(command.getSizeRoom())
+                .imageUrl(command.getImageUrl())
                 .build();
         return toDomain(repository.save(entity));
     }
@@ -37,6 +38,7 @@ public class RoomTypeJpaAdapter implements RoomTypeRepositoryPort {
         entity.setPriceRoom(command.getPriceRoom());
         entity.setCapacityRoom(command.getCapacityRoom());
         entity.setSizeRoom(command.getSizeRoom());
+        entity.setImageUrl(command.getImageUrl());
         return toDomain(repository.save(entity));
     }
 
@@ -66,12 +68,13 @@ public class RoomTypeJpaAdapter implements RoomTypeRepositoryPort {
     }
 
     private RoomType toDomain(RoomTypeJpaEntity entity) {
-        return new RoomType(
-                entity.getIdType(),
-                entity.getTypeName(),
-                entity.getPriceRoom(),
-                entity.getCapacityRoom(),
-                entity.getSizeRoom()
-        );
+        return RoomType.builder()
+                .idType(entity.getIdType())
+                .typeName(entity.getTypeName())
+                .priceRoom(entity.getPriceRoom())
+                .capacityRoom(entity.getCapacityRoom())
+                .sizeRoom(entity.getSizeRoom())
+                .imageUrl(entity.getImageUrl())
+                .build();
     }
 }

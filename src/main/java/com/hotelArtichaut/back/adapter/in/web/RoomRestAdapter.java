@@ -65,6 +65,20 @@ public class RoomRestAdapter {
         return ResponseEntity.ok(toResponse(room));
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN','SUPER_ADMIN')")
+    @PatchMapping("/{id}/availability")
+    public ResponseEntity<RoomResponse> updateAvailability(@PathVariable int id, @RequestParam boolean available) {
+        Room room = roomCommandUseCase.updateAvailability(id, available);
+        return ResponseEntity.ok(toResponse(room));
+    }
+
+    @PreAuthorize("hasAnyRole('ADMIN','SUPER_ADMIN')")
+    @PatchMapping("/{id}/type")
+    public ResponseEntity<RoomResponse> updateRoomType(@PathVariable int id, @RequestParam int typeId) {
+        Room room = roomCommandUseCase.updateRoomType(id, typeId);
+        return ResponseEntity.ok(toResponse(room));
+    }
+
     @GetMapping("/type/{typeId}")
     public ResponseEntity<List<RoomResponse>> getByRoomType(@PathVariable int typeId) {
         List<RoomResponse> responses = roomQueryUseCase.getByRoomType(typeId).stream()

@@ -187,6 +187,24 @@ public class BookingDomainService implements BookingCommandUseCase, BookingQuery
     }
 
     @Override
+    public List<RoomTypeAvailability> getAvailabilityByPeriod(LocalDate beginDate, LocalDate endDate) {
+        List<RoomType> allTypes = roomTypeQueryUseCase.getAll();
+        List<Room> allRooms = roomRepositoryPort.findAll();
+        List<Integer> bookedRoomIds = bookingJpaRepository.findBookedRoomIdsByPeriod(beginDate, endDate);
+
+        return allTypes.stream().map(type -> {
+            List<Room> roomsOfType = allRooms.stream()
+                    .filter(r -> r.getRoomType().getIdType() == type.getIdType())
+                    .toList();
+            int total = roomsOfType.size();
+            int booked = (int) roomsOfType.stream()
+                    .filter(r -> bookedRoomIds.contains(r.getIdRoom()))
+                    .count();
+            return new RoomTypeAvailability(type, total, total - booked);
+        }).toList();
+    }
+
+    @Override
     public int getCalculatedPrice(int bookingId) {
         Booking booking = bookingJpaRepository.findById(bookingId)
                 .orElseThrow(() -> new BookingNotFoundException(bookingId));

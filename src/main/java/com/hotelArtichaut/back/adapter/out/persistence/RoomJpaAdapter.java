@@ -29,6 +29,10 @@ public class RoomJpaAdapter implements RoomRepositoryPort {
         roomTypeSpringDataRepository.findById(command.getIdType())
                 .orElseThrow(() -> new RoomTypeNotFoundException(command.getIdType()));
 
+        if (!roomSpringDataRepository.findByRoomNumber(command.getRoomNumber()).isEmpty()) {
+            throw new IllegalArgumentException("chambre déjà présente avec ce numero");
+        }
+
         RoomJpaEntity entity = new RoomJpaEntity();
         entity.setRoomNumber(command.getRoomNumber());
         entity.setIdType(command.getIdType());
@@ -88,13 +92,13 @@ public class RoomJpaAdapter implements RoomRepositoryPort {
         RoomTypeJpaEntity roomTypeEntity = roomTypeSpringDataRepository.findById(entity.getIdType())
                 .orElseThrow(() -> new RoomTypeNotFoundException(entity.getIdType()));
 
-        RoomType roomType = new RoomType(
-                roomTypeEntity.getIdType(),
-                roomTypeEntity.getTypeName(),
-                roomTypeEntity.getPriceRoom(),
-                roomTypeEntity.getCapacityRoom(),
-                roomTypeEntity.getSizeRoom()
-        );
+        RoomType roomType = RoomType.builder()
+                .idType(roomTypeEntity.getIdType())
+                .typeName(roomTypeEntity.getTypeName())
+                .priceRoom(roomTypeEntity.getPriceRoom())
+                .capacityRoom(roomTypeEntity.getCapacityRoom())
+                .sizeRoom(roomTypeEntity.getSizeRoom())
+                .build();
 
         return new Room(
                 entity.getIdRoom(),

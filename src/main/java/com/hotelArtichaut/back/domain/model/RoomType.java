@@ -5,6 +5,9 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Data
 @Builder
 @NoArgsConstructor
@@ -16,5 +19,8 @@ public class RoomType {
     private int priceRoom;
     private int capacityRoom;
     private int sizeRoom;
+    private String imageUrl;
+    @Builder.Default
+    private List<Option> options = new ArrayList<>();
 
 }

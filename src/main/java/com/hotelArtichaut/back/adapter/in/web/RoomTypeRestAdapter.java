@@ -1,5 +1,6 @@
 package com.hotelArtichaut.back.adapter.in.web;
 
+import com.hotelArtichaut.back.adapter.in.web.option.OptionResponse;
 import com.hotelArtichaut.back.domain.model.RoomType;
 import com.hotelArtichaut.back.domain.port.in.CreateRoomTypeCommand;
 import com.hotelArtichaut.back.domain.port.in.RoomTypeCommandUseCase;
@@ -28,7 +29,8 @@ public class RoomTypeRestAdapter {
                 request.getTypeName(),
                 request.getPriceRoom(),
                 request.getCapacityRoom(),
-                request.getSizeRoom()
+                request.getSizeRoom(),
+                request.getImageUrl()
         );
 
         RoomType roomType = roomTypeCommandUseCase.create(command);
@@ -43,7 +45,8 @@ public class RoomTypeRestAdapter {
                 request.getTypeName(),
                 request.getPriceRoom(),
                 request.getCapacityRoom(),
-                request.getSizeRoom()
+                request.getSizeRoom(),
+                request.getImageUrl()
         );
 
         RoomType roomType = roomTypeCommandUseCase.update(id, command);
@@ -75,12 +78,17 @@ public class RoomTypeRestAdapter {
     }
 
     private RoomTypeResponse toResponse(RoomType roomType) {
+        List<OptionResponse> optionResponses = roomType.getOptions().stream()
+                .map(o -> new OptionResponse(o.getId(), o.getPriceOption(), o.getNameOption(), o.getPriceMode().name(), o.getDescription(), o.getImageUrl()))
+                .toList();
         return new RoomTypeResponse(
                 roomType.getIdType(),
                 roomType.getTypeName(),
                 roomType.getPriceRoom(),
                 roomType.getCapacityRoom(),
-                roomType.getSizeRoom()
+                roomType.getSizeRoom(),
+                roomType.getImageUrl(),
+                optionResponses
         );
     }
 }

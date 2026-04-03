@@ -21,6 +21,9 @@ import com.hotelArtichaut.back.domain.service.NewsDomainService;
 import com.hotelArtichaut.back.domain.service.OptionDomainService;
 import com.hotelArtichaut.back.domain.service.PromocodeDomainService;
 import com.hotelArtichaut.back.domain.service.UserDomainService;
+import com.hotelArtichaut.back.domain.service.PaymentDomainService;
+import com.hotelArtichaut.back.domain.port.out.PaymentGatewayPort;
+import com.hotelArtichaut.back.domain.port.in.payment.PaymentUseCase;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -39,8 +42,10 @@ public class BeanConfiguration {
     }
 
     @Bean
-    public RoomTypeDomainService roomTypeDomainService(RoomTypeJpaAdapter roomTypeJpaRepository) {
-        return new RoomTypeDomainService(roomTypeJpaRepository);
+    public RoomTypeDomainService roomTypeDomainService(RoomTypeJpaAdapter roomTypeJpaRepository,
+                                                       OptionRoomTypeJpaAdapter optionRoomTypeJpaAdapter,
+                                                       OptionJpaRepository optionJpaRepository) {
+        return new RoomTypeDomainService(roomTypeJpaRepository, optionRoomTypeJpaAdapter, optionJpaRepository);
     }
 
     @Bean
@@ -58,15 +63,19 @@ public class BeanConfiguration {
     }
 
     @Bean
-    public OptionRoomTypeDomainService optionRoomTypeDomainService(OptionRoomTypeJpaAdapter optionRoomTypeJpaAdapter) {
-        return new OptionRoomTypeDomainService(optionRoomTypeJpaAdapter);
+    public OptionRoomTypeDomainService optionRoomTypeDomainService(OptionRoomTypeJpaAdapter optionRoomTypeJpaAdapter,
+                                                                    RoomTypeJpaAdapter roomTypeJpaAdapter,
+                                                                    OptionJpaRepository optionJpaRepository) {
+        return new OptionRoomTypeDomainService(optionRoomTypeJpaAdapter, roomTypeJpaAdapter, optionJpaRepository);
     }
 
     @Bean
     public NewsDomainService newsDomainService(NewsJpaRepository newsJpaRepository) {
         return new NewsDomainService(newsJpaRepository);
+    }
 
-
-
+    @Bean
+    public PaymentUseCase paymentUseCase(PaymentGatewayPort paymentGatewayPort) {
+        return new PaymentDomainService(paymentGatewayPort);
     }
 }

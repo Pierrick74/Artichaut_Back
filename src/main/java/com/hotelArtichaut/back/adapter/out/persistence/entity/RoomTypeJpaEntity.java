@@ -1,10 +1,9 @@
 package com.hotelArtichaut.back.adapter.out.persistence.entity;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
+
+import java.util.List;
 
 
 @Entity
@@ -34,6 +33,13 @@ public class RoomTypeJpaEntity {
     @Column(nullable = false)
     private int sizeRoom;
 
+    @Column
+    private String imageUrl;
+
+    @OneToMany(mappedBy = "roomType", fetch = FetchType.LAZY)
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    private List<OptionRoomTypeJpaEntity> optionRoomTypes;
 }
 
 
