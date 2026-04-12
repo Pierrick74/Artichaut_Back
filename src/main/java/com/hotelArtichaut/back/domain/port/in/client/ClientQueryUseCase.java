@@ -9,4 +9,5 @@ public interface ClientQueryUseCase {
 
     Client getById(int id);
     List<Client> getAll();
+    java.util.Optional<Client> findByUserId(int userId);
 }

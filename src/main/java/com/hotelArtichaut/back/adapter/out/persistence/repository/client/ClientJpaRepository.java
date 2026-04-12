@@ -14,4 +14,5 @@ public interface ClientJpaRepository {
     Optional<Client> findById(int id);
     List<Client> findAll();
     Client save(Client client);
+    Optional<Client> findByUserId(int userId);
 }
