@@ -12,6 +12,8 @@ import com.hotelArtichaut.back.adapter.out.persistence.repository.promocode.Prom
 import com.hotelArtichaut.back.adapter.out.persistence.repository.news.NewsJpaRepository;
 import com.hotelArtichaut.back.adapter.out.persistence.repository.option.OptionBookingJpaRepository;
 import com.hotelArtichaut.back.adapter.out.persistence.repository.option.OptionJpaRepository;
+import com.hotelArtichaut.back.adapter.out.persistence.repository.review.ReviewJpaRepository;
+import com.hotelArtichaut.back.adapter.out.persistence.repository.landing.LandingContentJpaRepository;
 import com.hotelArtichaut.back.domain.port.out.RoomRepositoryPort;
 
 
@@ -78,6 +80,16 @@ public class BeanConfiguration {
     @Bean
     public NewsDomainService newsDomainService(NewsJpaRepository newsJpaRepository) {
         return new NewsDomainService(newsJpaRepository);
+    }
+
+    @Bean
+    public ReviewDomainService reviewDomainService(ReviewJpaRepository reviewJpaRepository) {
+        return new ReviewDomainService(reviewJpaRepository);
+    }
+
+    @Bean
+    public LandingContentDomainService landingContentDomainService(LandingContentJpaRepository landingContentJpaRepository) {
+        return new LandingContentDomainService(landingContentJpaRepository);
     }
 
     @Bean
