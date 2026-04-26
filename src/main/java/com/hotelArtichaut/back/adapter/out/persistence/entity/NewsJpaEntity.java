@@ -38,4 +38,7 @@ public class NewsJpaEntity {
 
     @Column(nullable = false)
     private Boolean isPublished;
+
+    @Column
+    private String imageUrl;
 }

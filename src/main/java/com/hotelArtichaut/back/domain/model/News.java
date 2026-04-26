@@ -17,4 +17,5 @@ public class News {
     private String newsText;
     private LocalDate publicationDate;
     private Boolean isPublished;
+    private String imageUrl;
 }

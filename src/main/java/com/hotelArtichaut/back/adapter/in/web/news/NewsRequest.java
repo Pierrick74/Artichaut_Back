@@ -13,4 +13,5 @@ public class NewsRequest {
     private String newsText;
     private LocalDate publicationDate;
     private Boolean isPublished;
+    private String imageUrl;
 }

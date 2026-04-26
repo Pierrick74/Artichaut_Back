@@ -58,7 +58,8 @@ public class NewsJpaAdapter implements NewsJpaRepository {
                 news.getNewsTitle(),
                 news.getNewsText(),
                 news.getPublicationDate(),
-                news.getIsPublished()
+                news.getIsPublished(),
+                news.getImageUrl()
         );
     }
 
@@ -68,7 +69,8 @@ public class NewsJpaAdapter implements NewsJpaRepository {
                 entity.getNewsTitle(),
                 entity.getNewsText(),
                 entity.getPublicationDate(),
-                entity.getIsPublished()
+                entity.getIsPublished(),
+                entity.getImageUrl()
         );
     }
 }
