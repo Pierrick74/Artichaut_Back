@@ -1,5 +1,6 @@
 package com.hotelArtichaut.back.adapter.in.web.booking;
 
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.hotelArtichaut.back.adapter.in.web.option.OptionBookingRequest;
 import com.hotelArtichaut.back.domain.model.GenderClient;
 import lombok.AllArgsConstructor;
@@ -15,6 +16,7 @@ import java.util.List;
 public class FullBookingRequest {
 
     // Client info
+    @JsonDeserialize(using = GenderClientDeserializer.class)
     private GenderClient genderClient;
     private String prenom;
     private String nom;
