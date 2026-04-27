@@ -168,6 +168,11 @@ public class ClientJpaAdapter implements ClientJpaRepository {
     }
 
     @Override
+    public Optional<Client> findByUserId(int userId) {
+        return clientSpringDataRepository.findByUser_IdUser(userId).map(this::toDomain);
+    }
+
+    @Override
     public Client create(Client client)
     {
         if (client.getProfessionalAdressClient() != null) {

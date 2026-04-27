@@ -38,7 +38,8 @@ public class NewsRestAdapter {
                 request.getNewsTitle(),
                 request.getNewsText(),
                 request.getPublicationDate(),
-                request.getIsPublished()
+                request.getIsPublished(),
+                request.getImageUrl()
         );
         News saved = newsCommandUseCase.save(news);
         return ResponseEntity.status(HttpStatus.CREATED).body(toResponse(saved));
@@ -52,7 +53,8 @@ public class NewsRestAdapter {
                 request.getNewsTitle(),
                 request.getNewsText(),
                 request.getPublicationDate(),
-                request.getIsPublished()
+                request.getIsPublished(),
+                request.getImageUrl()
         );
         News updated = newsCommandUseCase.update(id, news);
         return ResponseEntity.ok(toResponse(updated));
@@ -97,7 +99,8 @@ public class NewsRestAdapter {
                 news.getNewsTitle(),
                 news.getNewsText(),
                 news.getPublicationDate(),
-                news.getIsPublished()
+                news.getIsPublished(),
+                news.getImageUrl()
         );
     }
 }

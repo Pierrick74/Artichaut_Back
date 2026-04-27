@@ -12,6 +12,7 @@ import com.hotelArtichaut.back.domain.port.out.UserRepositoryPort;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 @Service
 public class ClientDomainService implements ClientCommandUseCase, ClientQueryUseCase {
 
@@ -101,5 +102,9 @@ public class ClientDomainService implements ClientCommandUseCase, ClientQueryUse
         return clientJpaRepository.save(client);
     }
 
+    @Override
+    public Optional<Client> findByUserId(int userId) {
+        return clientJpaRepository.findByUserId(userId);
+    }
 
 }

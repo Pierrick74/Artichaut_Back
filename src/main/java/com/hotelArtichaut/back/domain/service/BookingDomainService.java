@@ -1,5 +1,7 @@
 package com.hotelArtichaut.back.domain.service;
 
+import com.hotelArtichaut.back.adapter.in.web.adress.Adress;
+import com.hotelArtichaut.back.adapter.in.web.booking.FullBookingRequest;
 import com.hotelArtichaut.back.adapter.out.persistence.repository.booking.BookingJpaRepository;
 import com.hotelArtichaut.back.adapter.out.persistence.repository.option.OptionBookingJpaRepository;
 import com.hotelArtichaut.back.domain.exception.BookingNotFoundException;
@@ -8,11 +10,16 @@ import com.hotelArtichaut.back.domain.model.*;
 import com.hotelArtichaut.back.domain.port.in.RoomTypeQueryUseCase;
 import com.hotelArtichaut.back.domain.port.in.booking.BookingCommandUseCase;
 import com.hotelArtichaut.back.domain.port.in.booking.BookingQueryUseCase;
+import com.hotelArtichaut.back.domain.port.in.client.ClientCommandUseCase;
+import com.hotelArtichaut.back.domain.port.in.client.ClientQueryUseCase;
 import com.hotelArtichaut.back.domain.port.in.promocode.PromocodeQueryUseCase;
 import com.hotelArtichaut.back.domain.port.out.RoomRepositoryPort;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 public class BookingDomainService implements BookingCommandUseCase, BookingQueryUseCase {
 
@@ -21,13 +28,23 @@ public class BookingDomainService implements BookingCommandUseCase, BookingQuery
     private final PromocodeQueryUseCase promocodeQueryUseCase;
     private final RoomTypeQueryUseCase roomTypeQueryUseCase;
     private final RoomRepositoryPort roomRepositoryPort;
+    private final ClientQueryUseCase clientQueryUseCase;
+    private final ClientCommandUseCase clientCommandUseCase;
 
-    public BookingDomainService(BookingJpaRepository bookingJpaRepository, OptionBookingJpaRepository optionBookingJpaRepository, PromocodeQueryUseCase promocodeQueryUseCase, RoomTypeQueryUseCase roomTypeQueryUseCase, RoomRepositoryPort roomRepositoryPort) {
+    public BookingDomainService(BookingJpaRepository bookingJpaRepository,
+                                OptionBookingJpaRepository optionBookingJpaRepository,
+                                PromocodeQueryUseCase promocodeQueryUseCase,
+                                RoomTypeQueryUseCase roomTypeQueryUseCase,
+                                RoomRepositoryPort roomRepositoryPort,
+                                ClientQueryUseCase clientQueryUseCase,
+                                ClientCommandUseCase clientCommandUseCase) {
         this.bookingJpaRepository = bookingJpaRepository;
         this.optionBookingJpaRepository = optionBookingJpaRepository;
         this.promocodeQueryUseCase = promocodeQueryUseCase;
         this.roomTypeQueryUseCase = roomTypeQueryUseCase;
         this.roomRepositoryPort = roomRepositoryPort;
+        this.clientQueryUseCase = clientQueryUseCase;
+        this.clientCommandUseCase = clientCommandUseCase;
     }
 
     @Override
@@ -62,6 +79,100 @@ public class BookingDomainService implements BookingCommandUseCase, BookingQuery
         Booking saved = bookingJpaRepository.save(booking);
         saveOptionBookings(saved.getId(), booking.getOptionBookings());
         return getById(saved.getId());
+    }
+
+    @Override
+    @Transactional
+    public Booking createFullBooking(int userId, FullBookingRequest request) {
+        // Trouver ou créer le client
+        Optional<Client> existingClient = clientQueryUseCase.findByUserId(userId);
+        Client client;
+
+        Adress personalAdress = new Adress(
+                request.getCodePostal(),
+                request.getAdresse(),
+                request.getVille(),
+                request.getPays()
+        );
+
+        Adress professionalAdress = null;
+        if (request.isAdressePro() && request.getSociete() != null && !request.getSociete().isEmpty()) {
+            professionalAdress = new Adress(
+                    request.getCodePostal(),
+                    request.getAdresse(),
+                    request.getVille(),
+                    request.getPays()
+            );
+        }
+
+        String phoneStr = request.getTelephone() != null ? request.getTelephone().replaceAll("[^0-9]", "") : "0";
+        int phoneNumber = 0;
+        try {
+            phoneNumber = Integer.parseInt(phoneStr);
+        } catch (NumberFormatException ignored) {}
+
+        if (existingClient.isPresent()) {
+            client = existingClient.get();
+            client.setPersonalAdressClient(personalAdress);
+            client.setProfessionalAdressClient(professionalAdress);
+            client.setPhoneNumberClient(phoneNumber);
+            client.setGenderClient(request.getGenderClient());
+            client.setGdprConsentDateClient(LocalDate.now());
+            client = clientCommandUseCase.update(client.getIdClient(), client);
+        } else {
+            client = new Client(
+                    0,
+                    userId,
+                    request.getBirthdayClient(),
+                    personalAdress,
+                    professionalAdress,
+                    phoneNumber,
+                    null,
+                    null,
+                    0,
+                    0,
+                    LocalDate.now(),
+                    LocalDate.now().plusYears(3),
+                    false,
+                    null,
+                    false,
+                    request.getGenderClient()
+            );
+            client = clientCommandUseCase.save(client);
+        }
+
+        // Construire les options
+        List<OptionBooking> optionBookings = new ArrayList<>();
+        if (request.getOptions() != null) {
+            optionBookings = request.getOptions().stream()
+                    .map(o -> new OptionBooking(null, null, o.getOptionName(), null, o.getOptionQuantity(), null))
+                    .toList();
+        }
+
+        String promocode = (request.getPromocode() != null && !request.getPromocode().isEmpty())
+                ? request.getPromocode()
+                : null;
+
+        // Créer le booking
+        Booking booking = new Booking(
+                0,
+                client.getIdClient(),
+                0,
+                request.getRoomType(),
+                request.getBeginDate(),
+                request.getEndDate(),
+                request.getNombrePersonnes(),
+                0,
+                false,
+                request.isAdressePro(),
+                0,
+                promocode,
+                null,
+                null,
+                optionBookings
+        );
+
+        return create(booking);
     }
 
     @Override

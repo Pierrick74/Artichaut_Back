@@ -6,11 +6,14 @@ import com.hotelArtichaut.back.adapter.out.persistence.OptionRoomTypeJpaAdapter;
 import com.hotelArtichaut.back.adapter.out.persistence.RoomJpaAdapter;
 import com.hotelArtichaut.back.adapter.out.persistence.RoomTypeJpaAdapter;
 import com.hotelArtichaut.back.adapter.out.persistence.repository.booking.BookingJpaRepository;
+import com.hotelArtichaut.back.adapter.out.persistence.repository.client.ClientJpaRepository;
 import com.hotelArtichaut.back.adapter.out.persistence.repository.promocode.PromocodeJpaRepository;
 
 import com.hotelArtichaut.back.adapter.out.persistence.repository.news.NewsJpaRepository;
 import com.hotelArtichaut.back.adapter.out.persistence.repository.option.OptionBookingJpaRepository;
 import com.hotelArtichaut.back.adapter.out.persistence.repository.option.OptionJpaRepository;
+import com.hotelArtichaut.back.adapter.out.persistence.repository.review.ReviewJpaRepository;
+import com.hotelArtichaut.back.adapter.out.persistence.repository.landing.LandingContentJpaRepository;
 import com.hotelArtichaut.back.domain.port.out.RoomRepositoryPort;
 
 
@@ -32,8 +35,13 @@ import org.springframework.context.annotation.Configuration;
 public class BeanConfiguration {
 
     @Bean
-    public BookingDomainService bookingDomainService(BookingJpaRepository bookingJpaRepository, OptionBookingJpaRepository optionBookingJpaRepository, PromocodeDomainService promocodeDomainService, RoomTypeDomainService roomTypeDomainService, RoomRepositoryPort roomRepositoryPort) {
-        return new BookingDomainService(bookingJpaRepository, optionBookingJpaRepository, promocodeDomainService, roomTypeDomainService, roomRepositoryPort);
+    public BookingDomainService bookingDomainService(BookingJpaRepository bookingJpaRepository,
+                                                     OptionBookingJpaRepository optionBookingJpaRepository,
+                                                     PromocodeDomainService promocodeDomainService,
+                                                     RoomTypeDomainService roomTypeDomainService,
+                                                     RoomRepositoryPort roomRepositoryPort,
+                                                     ClientDomainService clientDomainService) {
+        return new BookingDomainService(bookingJpaRepository, optionBookingJpaRepository, promocodeDomainService, roomTypeDomainService, roomRepositoryPort, clientDomainService, clientDomainService);
     }
 
     @Bean
@@ -72,6 +80,16 @@ public class BeanConfiguration {
     @Bean
     public NewsDomainService newsDomainService(NewsJpaRepository newsJpaRepository) {
         return new NewsDomainService(newsJpaRepository);
+    }
+
+    @Bean
+    public ReviewDomainService reviewDomainService(ReviewJpaRepository reviewJpaRepository) {
+        return new ReviewDomainService(reviewJpaRepository);
+    }
+
+    @Bean
+    public LandingContentDomainService landingContentDomainService(LandingContentJpaRepository landingContentJpaRepository) {
+        return new LandingContentDomainService(landingContentJpaRepository);
     }
 
     @Bean

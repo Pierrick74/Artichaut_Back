@@ -2,6 +2,7 @@ package com.hotelArtichaut.back.adapter.in.web.adapter;
 
 import com.hotelArtichaut.back.adapter.in.web.booking.BookingRequest;
 import com.hotelArtichaut.back.adapter.in.web.booking.BookingResponse;
+import com.hotelArtichaut.back.adapter.in.web.booking.FullBookingRequest;
 import com.hotelArtichaut.back.adapter.in.web.booking.RoomTypeAvailabilityResponse;
 import com.hotelArtichaut.back.adapter.in.web.option.OptionBookingRequest;
 import com.hotelArtichaut.back.adapter.in.web.option.OptionBookingResponse;
@@ -11,10 +12,12 @@ import com.hotelArtichaut.back.domain.model.PaymentStatus;
 import com.hotelArtichaut.back.domain.model.RoomTypeAvailability;
 import com.hotelArtichaut.back.domain.port.in.booking.BookingCommandUseCase;
 import com.hotelArtichaut.back.domain.port.in.booking.BookingQueryUseCase;
+import com.hotelArtichaut.back.infrastructure.security.UserDetailsAdapter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
@@ -43,6 +46,15 @@ public class BookingRestAdapter {
     public ResponseEntity<BookingResponse> create(@RequestBody BookingRequest request) {
         Booking booking = toBooking(request);
         Booking created = bookingCommandUseCase.create(booking);
+        return ResponseEntity.status(HttpStatus.CREATED).body(toResponse(created));
+    }
+
+    @PostMapping("/full")
+    public ResponseEntity<BookingResponse> createFullBooking(
+            @AuthenticationPrincipal UserDetailsAdapter userDetails,
+            @RequestBody FullBookingRequest request) {
+        int userId = userDetails.getUser().getIdUser();
+        Booking created = bookingCommandUseCase.createFullBooking(userId, request);
         return ResponseEntity.status(HttpStatus.CREATED).body(toResponse(created));
     }
 

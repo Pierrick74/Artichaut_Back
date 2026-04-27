@@ -25,7 +25,7 @@ public class ClientJpaEntity {
     @JoinColumn(name = "id_user", nullable = false, unique = true)
     private UserJpaEntity user;
 
-    @Column(nullable = false)
+    @Column(nullable = true)
     private LocalDate birthdayClient;
     @ManyToOne(cascade = CascadeType.ALL)
     @JoinColumn(name = "id_personal_adress_client")
