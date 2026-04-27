@@ -118,6 +118,9 @@ public class BookingDomainService implements BookingCommandUseCase, BookingQuery
             client.setPhoneNumberClient(phoneNumber);
             client.setGenderClient(request.getGenderClient());
             client.setGdprConsentDateClient(LocalDate.now());
+            if (request.getBirthdayClient() != null) {
+                client.setBirthdayClient(request.getBirthdayClient());
+            }
             client = clientCommandUseCase.update(client.getIdClient(), client);
         } else {
             client = new Client(
