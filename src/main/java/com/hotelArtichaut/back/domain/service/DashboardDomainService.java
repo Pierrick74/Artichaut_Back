@@ -11,6 +11,8 @@ import com.hotelArtichaut.back.domain.port.out.RoomRepositoryPort;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 public class DashboardDomainService implements DashboardQueryUseCase {
 
@@ -25,9 +27,15 @@ public class DashboardDomainService implements DashboardQueryUseCase {
 
     @Override
     public DashboardKpi getKpi(LocalDate date) {
-        int totalRooms = (int) roomRepositoryPort.findAll().stream()
+        List<Room> rooms = roomRepositoryPort.findAll();
+
+        int totalRooms = (int) rooms.stream()
                 .filter(Room::isAvailable)
                 .count();
+
+        Map<Integer, Integer> roomDailyPrice = rooms.stream()
+                .filter(r -> r.getRoomType() != null)
+                .collect(Collectors.toMap(Room::getIdRoom, r -> r.getRoomType().getPriceRoom()));
 
         List<Booking> activeBookings = bookingJpaRepository.findActiveOnDate(date);
 
@@ -44,7 +52,7 @@ public class DashboardDomainService implements DashboardQueryUseCase {
         int dailyRevenue = activeBookings.stream()
                 .filter(b -> b.getPaymentStatus() != PaymentStatus.CANCELLED
                         && b.getPaymentStatus() != PaymentStatus.REFUNDED)
-                .mapToInt(this::dailyRevenueShare)
+                .mapToInt(b -> dailyRevenueShare(b, roomDailyPrice))
                 .sum();
 
         return DashboardKpi.builder()
@@ -57,11 +65,13 @@ public class DashboardDomainService implements DashboardQueryUseCase {
                 .build();
     }
 
-    private int dailyRevenueShare(Booking booking) {
-        long nights = ChronoUnit.DAYS.between(booking.getBeginDate(), booking.getEndDate());
-        if (nights <= 0) {
-            return booking.getBookingPrice();
+    private int dailyRevenueShare(Booking booking, Map<Integer, Integer> roomDailyPrice) {
+        long nights = Math.max(1, ChronoUnit.DAYS.between(booking.getBeginDate(), booking.getEndDate()));
+        int total = booking.getBookingPrice();
+        if (total <= 0) {
+            Integer daily = roomDailyPrice.get(booking.getIdRoom());
+            return daily != null ? daily : 0;
         }
-        return (int) Math.round(booking.getBookingPrice() / (double) nights);
+        return (int) Math.round(total / (double) nights);
     }
 }
