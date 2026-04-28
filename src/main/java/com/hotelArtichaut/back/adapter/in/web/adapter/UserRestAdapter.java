@@ -35,6 +35,13 @@ public class UserRestAdapter {
     @PreAuthorize("hasAnyRole('ADMIN','SUPER_ADMIN')")
     @PostMapping
     public ResponseEntity<UserResponse> create(@RequestBody UserRequest request) {
+
+        List<UserResponse> responses = userQueryUseCase.getAll().stream()
+                .map(this::toResponse)
+                .toList();
+
+        int length = responses.size();
+
         User command = new User(
                 0,
                 request.getNameUser(),

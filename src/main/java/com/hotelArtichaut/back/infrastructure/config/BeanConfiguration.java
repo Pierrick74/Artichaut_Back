@@ -1,5 +1,6 @@
 package com.hotelArtichaut.back.infrastructure.config;
 
+import com.hotelArtichaut.back.adapter.out.persistence.repository.client.ClientJpaRepository;
 import com.hotelArtichaut.back.adapter.out.persistence.repository.user.UserJpaRepository;
 import com.hotelArtichaut.back.domain.port.out.UserRepositoryPort;
 
@@ -32,6 +33,11 @@ public class BeanConfiguration {
     @Bean
     public BookingDomainService bookingDomainService(BookingJpaRepository bookingJpaRepository, OptionBookingJpaRepository optionBookingJpaRepository, PromocodeDomainService promocodeDomainService, RoomTypeDomainService roomTypeDomainService, RoomRepositoryPort roomRepositoryPort) {
         return new BookingDomainService(bookingJpaRepository, optionBookingJpaRepository, promocodeDomainService, roomTypeDomainService, roomRepositoryPort);
+    }
+
+    @Bean
+    public ClientDomainService clientDomainService(ClientJpaRepository clientJpaRepository, UserRepositoryPort userRepositoryPort) {
+        return new ClientDomainService(clientJpaRepository, userRepositoryPort);
     }
 
     @Bean
