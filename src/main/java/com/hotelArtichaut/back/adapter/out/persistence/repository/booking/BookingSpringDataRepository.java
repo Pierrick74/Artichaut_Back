@@ -20,4 +20,7 @@ public interface BookingSpringDataRepository extends JpaRepository<BookingJpaEnt
 
     @Query("SELECT DISTINCT b.room.idRoom FROM BookingJpaEntity b WHERE b.beginDate < :endDate AND b.endDate > :beginDate")
     List<Integer> findBookedRoomIdsByPeriod(@Param("beginDate") LocalDate beginDate, @Param("endDate") LocalDate endDate);
+
+    @Query("SELECT b FROM BookingJpaEntity b WHERE b.beginDate <= :date AND b.endDate > :date")
+    List<BookingJpaEntity> findActiveOnDate(@Param("date") LocalDate date);
 }
