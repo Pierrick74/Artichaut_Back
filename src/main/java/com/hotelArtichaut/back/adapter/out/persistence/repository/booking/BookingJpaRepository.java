@@ -15,4 +15,5 @@ public interface BookingJpaRepository {
     boolean existsConflictForRoom(int idRoom, LocalDate beginDate, LocalDate endDate);
     boolean existsConflictForClient(int idClient, LocalDate beginDate, LocalDate endDate);
     List<Integer> findBookedRoomIdsByPeriod(LocalDate beginDate, LocalDate endDate);
+    List<Booking> findActiveOnDate(LocalDate date);
 }
