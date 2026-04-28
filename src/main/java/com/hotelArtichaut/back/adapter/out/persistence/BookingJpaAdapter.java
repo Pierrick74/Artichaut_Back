@@ -117,6 +117,7 @@ public class BookingJpaAdapter implements BookingJpaRepository {
                 entity.getPromocode() != null ? entity.getPromocode().getName() : null,
                 entity.getPaymentStatus(),
                 entity.getPayementToken(),
+                null,
                 new java.util.ArrayList<>()
         );
     }

@@ -166,6 +166,7 @@ public class BookingRestAdapter {
                 request.getPromocodeName(),
                 null,
                 null,
+                null,
                 options
         );
     }
@@ -188,6 +189,7 @@ public class BookingRestAdapter {
         return new BookingResponse(
                 booking.getId(),
                 booking.getIdClient(),
+                booking.getClientName(),
                 booking.getIdRoom(),
                 booking.getBeginDate(),
                 booking.getEndDate(),
