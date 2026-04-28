@@ -17,6 +17,7 @@ import com.hotelArtichaut.back.domain.port.out.RoomRepositoryPort;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -58,6 +59,9 @@ public class BookingDomainService implements BookingCommandUseCase, BookingQuery
                 .orElseThrow(() -> new IllegalArgumentException("Aucune chambre disponible pour ce type"));
 
         booking.setIdRoom(selectedRoom.getIdRoom());
+
+        long nights = ChronoUnit.DAYS.between(booking.getBeginDate(), booking.getEndDate());
+        booking.setBookingPrice((int) (roomType.getPriceRoom() * nights));
 
         if (bookingJpaRepository.existsConflictForClient(booking.getIdClient(), booking.getBeginDate(), booking.getEndDate())) {
             throw new IllegalArgumentException("réservation déjà présente pour ce client");
