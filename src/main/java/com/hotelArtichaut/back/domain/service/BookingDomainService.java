@@ -13,6 +13,7 @@ import com.hotelArtichaut.back.domain.port.in.booking.BookingQueryUseCase;
 import com.hotelArtichaut.back.domain.port.in.client.ClientCommandUseCase;
 import com.hotelArtichaut.back.domain.port.in.client.ClientQueryUseCase;
 import com.hotelArtichaut.back.domain.port.in.promocode.PromocodeQueryUseCase;
+import com.hotelArtichaut.back.domain.port.in.user.UserQueryUseCase;
 import com.hotelArtichaut.back.domain.port.out.RoomRepositoryPort;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -31,6 +32,7 @@ public class BookingDomainService implements BookingCommandUseCase, BookingQuery
     private final RoomRepositoryPort roomRepositoryPort;
     private final ClientQueryUseCase clientQueryUseCase;
     private final ClientCommandUseCase clientCommandUseCase;
+    private final UserQueryUseCase userQueryUseCase;
 
     public BookingDomainService(BookingJpaRepository bookingJpaRepository,
                                 OptionBookingJpaRepository optionBookingJpaRepository,
@@ -38,7 +40,8 @@ public class BookingDomainService implements BookingCommandUseCase, BookingQuery
                                 RoomTypeQueryUseCase roomTypeQueryUseCase,
                                 RoomRepositoryPort roomRepositoryPort,
                                 ClientQueryUseCase clientQueryUseCase,
-                                ClientCommandUseCase clientCommandUseCase) {
+                                ClientCommandUseCase clientCommandUseCase,
+                                UserQueryUseCase userQueryUseCase) {
         this.bookingJpaRepository = bookingJpaRepository;
         this.optionBookingJpaRepository = optionBookingJpaRepository;
         this.promocodeQueryUseCase = promocodeQueryUseCase;
@@ -46,6 +49,7 @@ public class BookingDomainService implements BookingCommandUseCase, BookingQuery
         this.roomRepositoryPort = roomRepositoryPort;
         this.clientQueryUseCase = clientQueryUseCase;
         this.clientCommandUseCase = clientCommandUseCase;
+        this.userQueryUseCase = userQueryUseCase;
     }
 
     @Override
@@ -174,6 +178,7 @@ public class BookingDomainService implements BookingCommandUseCase, BookingQuery
                 request.isAdressePro(),
                 0,
                 promocode,
+                null,
                 null,
                 null,
                 optionBookings
@@ -308,7 +313,17 @@ public class BookingDomainService implements BookingCommandUseCase, BookingQuery
     public List<Booking> getActiveOnDate(LocalDate date) {
         return bookingJpaRepository.findActiveOnDate(date).stream()
                 .map(this::enrichWithOptions)
+                .map(this::enrichWithClientName)
                 .toList();
+    }
+
+    private Booking enrichWithClientName(Booking booking) {
+        try {
+            Client client = clientQueryUseCase.getById(booking.getIdClient());
+            User user = userQueryUseCase.getById(client.getIdUser());
+            booking.setClientName(user.getNameUser() + " " + user.getSurnameUser());
+        } catch (Exception ignored) {}
+        return booking;
     }
 
     @Override
