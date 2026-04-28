@@ -123,6 +123,15 @@ public class BookingRestAdapter {
         return ResponseEntity.ok(responses);
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN','SUPER_ADMIN')")
+    @GetMapping("/by-date")
+    public ResponseEntity<List<BookingResponse>> getByDate(@RequestParam LocalDate date) {
+        List<BookingResponse> responses = bookingQueryUseCase.getActiveOnDate(date).stream()
+                .map(this::toResponse)
+                .toList();
+        return ResponseEntity.ok(responses);
+    }
+
     @PostMapping("/{id}/options")
     public ResponseEntity<BookingResponse> addOption(@PathVariable int id, @RequestBody OptionBookingRequest request) {
         OptionBooking optionBooking = new OptionBooking(null, null, request.getOptionName(), null, request.getOptionQuantity(), null);

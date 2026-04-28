@@ -12,4 +12,5 @@ public interface BookingQueryUseCase {
     List<Booking> getAll();
     int getCalculatedPrice(int bookingId);
     List<RoomTypeAvailability> getAvailabilityByPeriod(LocalDate beginDate, LocalDate endDate);
+    List<Booking> getActiveOnDate(LocalDate date);
 }
