@@ -6,7 +6,6 @@ import com.hotelArtichaut.back.adapter.out.persistence.OptionRoomTypeJpaAdapter;
 import com.hotelArtichaut.back.adapter.out.persistence.RoomJpaAdapter;
 import com.hotelArtichaut.back.adapter.out.persistence.RoomTypeJpaAdapter;
 import com.hotelArtichaut.back.adapter.out.persistence.repository.booking.BookingJpaRepository;
-import com.hotelArtichaut.back.adapter.out.persistence.repository.client.ClientJpaRepository;
 import com.hotelArtichaut.back.adapter.out.persistence.repository.promocode.PromocodeJpaRepository;
 
 import com.hotelArtichaut.back.adapter.out.persistence.repository.news.NewsJpaRepository;
@@ -95,5 +94,11 @@ public class BeanConfiguration {
     @Bean
     public PaymentUseCase paymentUseCase(PaymentGatewayPort paymentGatewayPort) {
         return new PaymentDomainService(paymentGatewayPort);
+    }
+
+    @Bean
+    public DashboardDomainService dashboardDomainService(BookingJpaRepository bookingJpaRepository,
+                                                         RoomRepositoryPort roomRepositoryPort) {
+        return new DashboardDomainService(bookingJpaRepository, roomRepositoryPort);
     }
 }

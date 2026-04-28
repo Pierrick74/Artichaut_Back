@@ -65,6 +65,13 @@ public class BookingJpaAdapter implements BookingJpaRepository {
     }
 
     @Override
+    public List<Booking> findActiveOnDate(LocalDate date) {
+        return bookingSpringDataRepository.findActiveOnDate(date).stream()
+                .map(this::toDomain)
+                .toList();
+    }
+
+    @Override
     public Booking save(Booking booking) {
         BookingJpaEntity entity = toEntity(booking);
         BookingJpaEntity saved = bookingSpringDataRepository.save(entity);
