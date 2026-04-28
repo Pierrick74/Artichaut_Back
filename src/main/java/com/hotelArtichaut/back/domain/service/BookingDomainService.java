@@ -301,6 +301,13 @@ public class BookingDomainService implements BookingCommandUseCase, BookingQuery
     }
 
     @Override
+    public List<Booking> getActiveOnDate(LocalDate date) {
+        return bookingJpaRepository.findActiveOnDate(date).stream()
+                .map(this::enrichWithOptions)
+                .toList();
+    }
+
+    @Override
     public List<RoomTypeAvailability> getAvailabilityByPeriod(LocalDate beginDate, LocalDate endDate) {
         List<RoomType> allTypes = roomTypeQueryUseCase.getAll();
         List<Room> allRooms = roomRepositoryPort.findAll();
