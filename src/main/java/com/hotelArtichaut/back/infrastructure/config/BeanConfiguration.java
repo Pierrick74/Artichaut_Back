@@ -36,12 +36,13 @@ public class BeanConfiguration {
     @Bean
     public BookingDomainService bookingDomainService(BookingJpaRepository bookingJpaRepository,
                                                      OptionBookingJpaRepository optionBookingJpaRepository,
+                                                     OptionDomainService optionDomainService,
                                                      PromocodeDomainService promocodeDomainService,
                                                      RoomTypeDomainService roomTypeDomainService,
                                                      RoomRepositoryPort roomRepositoryPort,
                                                      ClientDomainService clientDomainService,
                                                      UserDomainService userDomainService) {
-        return new BookingDomainService(bookingJpaRepository, optionBookingJpaRepository, promocodeDomainService, roomTypeDomainService, roomRepositoryPort, clientDomainService, clientDomainService, userDomainService);
+        return new BookingDomainService(bookingJpaRepository, optionBookingJpaRepository, optionDomainService, promocodeDomainService, roomTypeDomainService, roomRepositoryPort, clientDomainService, clientDomainService, userDomainService);
     }
 
     @Bean
