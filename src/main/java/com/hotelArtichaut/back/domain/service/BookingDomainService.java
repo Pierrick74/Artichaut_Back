@@ -64,9 +64,6 @@ public class BookingDomainService implements BookingCommandUseCase, BookingQuery
 
         booking.setIdRoom(selectedRoom.getIdRoom());
 
-        long nights = ChronoUnit.DAYS.between(booking.getBeginDate(), booking.getEndDate());
-        booking.setBookingPrice((int) (roomType.getPriceRoom() * nights));
-
         if (bookingJpaRepository.existsConflictForClient(booking.getIdClient(), booking.getBeginDate(), booking.getEndDate())) {
             throw new IllegalArgumentException("réservation déjà présente pour ce client");
         }
@@ -83,9 +80,21 @@ public class BookingDomainService implements BookingCommandUseCase, BookingQuery
             }
         }
 
+        long nights = ChronoUnit.DAYS.between(booking.getBeginDate(), booking.getEndDate());
+        int basePrice = (int) (roomType.getPriceRoom() * nights);
+        booking.setBookingPrice(basePrice);
         booking.setPaymentStatus(PaymentStatus.PENDING);
         Booking saved = bookingJpaRepository.save(booking);
-        saveOptionBookings(saved.getId(), booking.getOptionBookings());
+
+        List<OptionBooking> savedOptions = saveOptionBookings(saved.getId(), booking.getOptionBookings());
+        int optionsTotal = savedOptions.stream()
+                .mapToInt(o -> calculateOptionCost(o, nights, saved.getPersonCount()))
+                .sum();
+        if (optionsTotal > 0) {
+            saved.setBookingPrice(basePrice + optionsTotal);
+            bookingJpaRepository.save(saved);
+        }
+
         return getById(saved.getId());
     }
 
@@ -265,7 +274,7 @@ public class BookingDomainService implements BookingCommandUseCase, BookingQuery
 
     @Override
     public Booking addOption(int bookingId, OptionBooking optionBooking) {
-        bookingJpaRepository.findById(bookingId)
+        Booking booking = bookingJpaRepository.findById(bookingId)
                 .orElseThrow(() -> new BookingNotFoundException(bookingId));
 
         LocalDate today = LocalDate.now();
@@ -274,17 +283,23 @@ public class BookingDomainService implements BookingCommandUseCase, BookingQuery
         List<OptionBooking> existingOptions = optionBookingJpaRepository.findByBookingId(bookingId);
         validateOptionFrequency(optionBooking, existingOptions, today);
 
-        optionBookingJpaRepository.save(bookingId, optionBooking);
+        OptionBooking savedOption = optionBookingJpaRepository.save(bookingId, optionBooking);
+        long nights = ChronoUnit.DAYS.between(booking.getBeginDate(), booking.getEndDate());
+        booking.setBookingPrice(booking.getBookingPrice() + calculateOptionCost(savedOption, nights, booking.getPersonCount()));
+        bookingJpaRepository.save(booking);
         return getById(bookingId);
     }
 
     @Override
     public Booking removeOption(int bookingId, int optionBookingId) {
-        bookingJpaRepository.findById(bookingId)
+        Booking booking = bookingJpaRepository.findById(bookingId)
                 .orElseThrow(() -> new BookingNotFoundException(bookingId));
-        optionBookingJpaRepository.findById(optionBookingId)
+        OptionBooking optionBooking = optionBookingJpaRepository.findById(optionBookingId)
                 .orElseThrow(() -> new OptionBookingNotFoundException(optionBookingId));
+        long nights = ChronoUnit.DAYS.between(booking.getBeginDate(), booking.getEndDate());
+        booking.setBookingPrice(booking.getBookingPrice() - calculateOptionCost(optionBooking, nights, booking.getPersonCount()));
         optionBookingJpaRepository.deleteById(optionBookingId);
+        bookingJpaRepository.save(booking);
         return getById(bookingId);
     }
 
@@ -364,12 +379,26 @@ public class BookingDomainService implements BookingCommandUseCase, BookingQuery
         return booking;
     }
 
-    private void saveOptionBookings(int bookingId, List<OptionBooking> optionBookings) {
-        if (optionBookings == null) return;
+    private List<OptionBooking> saveOptionBookings(int bookingId, List<OptionBooking> optionBookings) {
+        if (optionBookings == null) return List.of();
+        List<OptionBooking> saved = new ArrayList<>();
         for (OptionBooking ob : optionBookings) {
             ob.setAddedDate(LocalDate.now());
-            optionBookingJpaRepository.save(bookingId, ob);
+            saved.add(optionBookingJpaRepository.save(bookingId, ob));
         }
+        return saved;
+    }
+
+    private int calculateOptionCost(OptionBooking option, long nights, int personCount) {
+        int price = option.getPriceOption() != null ? option.getPriceOption() : 0;
+        int qty = option.getOptionQuantity();
+        if (option.getPriceMode() == null) return price * qty;
+        return switch (option.getPriceMode()) {
+            case ONE_TIME -> price * qty;
+            case PER_NIGHT -> (int) (price * nights * qty);
+            case PER_PERSON_PER_NIGHT -> (int) (price * nights * personCount * qty);
+            case PER_WEEK -> (int) (Math.ceil((double) nights / 7) * price * qty);
+        };
     }
 
     private void validateOptionFrequency(OptionBooking optionBooking, List<OptionBooking> existingOptions, LocalDate today) {
