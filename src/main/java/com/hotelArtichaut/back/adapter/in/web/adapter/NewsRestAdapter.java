@@ -38,6 +38,7 @@ public class NewsRestAdapter {
                 request.getNewsTitle(),
                 request.getNewsText(),
                 request.getPublicationDate(),
+                request.getEventDate(),
                 request.getIsPublished(),
                 request.getImageUrl()
         );
@@ -53,6 +54,7 @@ public class NewsRestAdapter {
                 request.getNewsTitle(),
                 request.getNewsText(),
                 request.getPublicationDate(),
+                request.getEventDate(),
                 request.getIsPublished(),
                 request.getImageUrl()
         );
@@ -99,6 +101,7 @@ public class NewsRestAdapter {
                 news.getNewsTitle(),
                 news.getNewsText(),
                 news.getPublicationDate(),
+                news.getEventDate(),
                 news.getIsPublished(),
                 news.getImageUrl()
         );
