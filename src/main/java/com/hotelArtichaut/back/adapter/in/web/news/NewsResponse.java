@@ -14,6 +14,7 @@ public class NewsResponse {
     private String newsTitle;
     private String newsText;
     private LocalDate publicationDate;
+    private LocalDate eventDate;
     private Boolean isPublished;
     private String imageUrl;
 }

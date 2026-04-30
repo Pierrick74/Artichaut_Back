@@ -36,6 +36,8 @@ public class NewsJpaEntity {
 
     private LocalDate publicationDate;
 
+    private LocalDate eventDate;
+
     @Column(nullable = false)
     private Boolean isPublished;
 
