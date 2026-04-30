@@ -14,6 +14,10 @@ import java.time.LocalDate;
 
 public class ClientRequest {
     private int idUser;
+    private String nameClient;
+    private String surnameClient;
+    private String emailClient;
+    private String passwordClient;
     private LocalDate birthdayClient;
     private Adress personalAdressClient;
     private Adress professionalAdressClient;

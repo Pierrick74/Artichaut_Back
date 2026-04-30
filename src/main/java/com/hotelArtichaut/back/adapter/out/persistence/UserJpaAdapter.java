@@ -48,7 +48,7 @@ public class UserJpaAdapter implements UserRepositoryPort {
         userSpringDataRepository.deleteById(id);
     }
 
-    private UserJpaEntity toEntity(User user)
+    public UserJpaEntity toEntity(User user)
     {
         return UserJpaEntity.builder()
                 .idUser(user.getIdUser())

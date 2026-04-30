@@ -1,20 +1,29 @@
 package com.hotelArtichaut.back.adapter.out.persistence;
 
+import com.hotelArtichaut.back.adapter.in.web.adapter.UserRestAdapter;
 import com.hotelArtichaut.back.adapter.in.web.adress.Adress;
 import com.hotelArtichaut.back.adapter.out.persistence.entity.AdressJpaEntity;
 import com.hotelArtichaut.back.adapter.out.persistence.entity.ClientJpaEntity;
+import com.hotelArtichaut.back.adapter.out.persistence.entity.UserJpaEntity;
 import com.hotelArtichaut.back.adapter.out.persistence.repository.adress.AdressSpringDataRepository;
 import com.hotelArtichaut.back.adapter.out.persistence.repository.client.ClientJpaRepository;
 import com.hotelArtichaut.back.adapter.out.persistence.repository.client.ClientSpringDataRepository;
+import com.hotelArtichaut.back.adapter.out.persistence.repository.user.UserJpaRepository;
 import com.hotelArtichaut.back.adapter.out.persistence.repository.user.UserSpringDataRepository;
 import com.hotelArtichaut.back.domain.exception.ClientNotFoundException;
 import com.hotelArtichaut.back.domain.model.Client;
+import com.hotelArtichaut.back.domain.model.User;
+import com.hotelArtichaut.back.domain.port.in.user.UserCommandUseCase;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
 import java.util.Optional;
+
+import static com.hotelArtichaut.back.domain.model.UserRole.CLIENT;
 
 @RequiredArgsConstructor
 @Component
@@ -22,8 +31,13 @@ public class ClientJpaAdapter implements ClientJpaRepository {
 
     private final ClientSpringDataRepository clientSpringDataRepository;
     private final AdressSpringDataRepository adressSpringDataRepository;
+    private final UserCommandUseCase userCommandUseCase;
+    private final UserRestAdapter userRestAdapter;
+    private final UserSpringDataRepository userSpringDataRepository;
     @Autowired
     private UserSpringDataRepository userRepository;
+    @Autowired
+    private UserJpaAdapter userJpaAdapter;
 
     @Override
     public Client save(Client client)
@@ -94,9 +108,26 @@ public class ClientJpaAdapter implements ClientJpaRepository {
 
         entity.setIdClient(client.getIdClient());
 
-        var user = userRepository.findById(client.getIdUser())
-                .orElseThrow(() -> new RuntimeException("User not found for id " + client.getIdUser()));
-        entity.setUser(user);
+
+
+        var optionalUser = userRepository.findById(client.getIdUser());
+
+        if (optionalUser.isPresent()) {
+            var user = optionalUser.get();
+            entity.setUser(user);
+        } else {
+            User newUser = new User();
+            newUser.setIdUser(client.getIdUser());
+            newUser.setNameUser(client.getNameClient());
+            newUser.setSurnameUser(client.getSurnameClient());
+            newUser.setPasswordUser(client.getPasswordClient());
+            newUser.setUserRole(CLIENT);
+
+            var newUserEntity = userJpaAdapter.toEntity(newUser);
+            var savedUser = userSpringDataRepository.save(newUserEntity);
+
+            entity.setUser(savedUser);
+        }
 
         entity.setBirthdayClient(client.getBirthdayClient());
         entity.setPersonalAdressClient(adressToAdressJpaEntity(client.getPersonalAdressClient()));
@@ -151,6 +182,10 @@ public class ClientJpaAdapter implements ClientJpaRepository {
         return new Client(
                 entity.getIdClient(),
                 entity.getUser().getIdUser(),
+                entity.getUser().getNameUser(),
+                entity.getUser().getSurnameUser(),
+                entity.getUser().getEmailUser(),
+                entity.getUser().getPasswordUser(),
                 entity.getBirthdayClient(),
                 adressJpaEntityToAdress(entity.getPersonalAdressClient()),
                 adressJpaEntityToAdress(entity.getProfessionalAdressClient()),
@@ -184,9 +219,12 @@ public class ClientJpaAdapter implements ClientJpaRepository {
 
         adressSpringDataRepository.save(adressToAdressJpaEntity(client.getPersonalAdressClient()));
 
+        /*
         if(!userRepository.existsById(client.getIdUser())) {
             throw new RuntimeException("User not found for id " + client.getIdUser());
         }
+        */
+
 
         ClientJpaEntity entity = new ClientJpaEntity();
         entity.setIdClient(client.getIdClient());

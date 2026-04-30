@@ -2,6 +2,7 @@ package com.hotelArtichaut.back.adapter.in.web.adapter;
 
 import com.hotelArtichaut.back.adapter.in.web.client.ClientRequest;
 import com.hotelArtichaut.back.adapter.in.web.client.ClientResponse;
+import com.hotelArtichaut.back.adapter.in.web.user.UserResponse;
 import com.hotelArtichaut.back.domain.model.Client;
 import com.hotelArtichaut.back.domain.port.in.client.ClientCommandUseCase;
 import com.hotelArtichaut.back.domain.port.in.client.ClientQueryUseCase;
@@ -20,38 +21,30 @@ public class ClientRestAdapter {
     private final ClientCommandUseCase clientCommandUseCase;
     private final ClientQueryUseCase clientQueryUseCase;
 
-   // @PreAuthorize("hasAnyRole('ADMIN','SUPER_ADMIN', 'CLIENT')")
+    // @PreAuthorize("hasAnyRole('ADMIN','SUPER_ADMIN', 'CLIENT')")
     @PostMapping
     public ResponseEntity<ClientResponse> create(@RequestBody ClientRequest request) {
-        Client command = new Client(
-                0,
-                request.getIdUser(),
-                request.getBirthdayClient(),
-                request.getPersonalAdressClient(),
-                request.getProfessionalAdressClient(),
-                request.getPhoneNumberClient(),
-                request.getReviewTitleClient(),
-                request.getReviewTextClient(),
-                request.getReviewNoteClient(),
-                request.getNbBookingClient(),
-                request.getGdprConsentDateClient(),
-                request.getDataRetentionLimitClient(),
-                request.isAnonymizedClient(),
-                request.getReviewCreatedAtClient(),
-                request.isReviewIsPublishedClient(),
-                request.getGenderClient()
-                );
-        Client saved = clientCommandUseCase.save(command);
-        return ResponseEntity.status(HttpStatus.CREATED).body(toResponse(saved));
-    }
 
+        List<ClientResponse> responses = clientQueryUseCase.getAll().stream()
+                .map(this::toResponse)
+                .toList();
 
-    @PutMapping("/{email}")
-    public ResponseEntity<ClientResponse> update(@PathVariable String email, @RequestBody ClientRequest request) {
+        int max = 0;
+        for(ClientResponse c: responses)
+        {
+            if(c.getIdClient()>max)
+            {
+                max = c.getIdClient();
+            }
+        }
 
         Client command = new Client(
-                0,
+                max,
                 request.getIdUser(),
+                request.getNameClient(),
+                request.getSurnameClient(),
+                request.getEmailClient(),
+                request.getPasswordClient(),
                 request.getBirthdayClient(),
                 request.getPersonalAdressClient(),
                 request.getProfessionalAdressClient(),
@@ -67,7 +60,37 @@ public class ClientRestAdapter {
                 request.isReviewIsPublishedClient(),
                 request.getGenderClient()
         );
-        clientCommandUseCase.update(email, command);
+        Client saved = clientCommandUseCase.save(command);
+        return ResponseEntity.status(HttpStatus.CREATED).body(toResponse(saved));
+    }
+
+
+    @PutMapping("/{id}")
+    public ResponseEntity<ClientResponse> update(@PathVariable int id, @RequestBody ClientRequest request) {
+
+        Client command = new Client(
+                id,
+                request.getIdUser(),
+                request.getNameClient(),
+                request.getSurnameClient(),
+                request.getEmailClient(),
+                request.getPasswordClient(),
+                request.getBirthdayClient(),
+                request.getPersonalAdressClient(),
+                request.getProfessionalAdressClient(),
+                request.getPhoneNumberClient(),
+                request.getReviewTitleClient(),
+                request.getReviewTextClient(),
+                request.getReviewNoteClient(),
+                request.getNbBookingClient(),
+                request.getGdprConsentDateClient(),
+                request.getDataRetentionLimitClient(),
+                request.isAnonymizedClient(),
+                request.getReviewCreatedAtClient(),
+                request.isReviewIsPublishedClient(),
+                request.getGenderClient()
+        );
+        clientCommandUseCase.update(id, command);
         return ResponseEntity.ok(toResponse(command));
     }
 

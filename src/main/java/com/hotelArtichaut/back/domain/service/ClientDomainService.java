@@ -14,6 +14,9 @@ import com.hotelArtichaut.back.domain.port.out.UserRepositoryPort;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+
+import static com.hotelArtichaut.back.domain.model.UserRole.CLIENT;
+
 @Service
 public class ClientDomainService implements ClientCommandUseCase, ClientQueryUseCase {
 
@@ -41,23 +44,36 @@ public class ClientDomainService implements ClientCommandUseCase, ClientQueryUse
             throw new IllegalArgumentException("Client déjà dans la base");
         }
 
+
+
         boolean inUser = existingUsers.stream().anyMatch(u -> u.getIdUser() == client.getIdUser());
 
         if(!inUser)
         {
+            userRepositoryPort.save(new User(
+                    client.getIdUser(),
+                    client.getNameClient(),
+                    client.getSurnameClient(),
+                    client.getEmailClient(),
+                    client.getPasswordClient(),
+                    CLIENT
+            ));
             throw new IllegalArgumentException("Client n'est pas dans la base user");
         }
 
         Client saved = clientJpaRepository.save(client);
         return getById(saved.getIdClient());
 
+
+
+
     }
 
     @Override
-    public Client update(String email, Client client)
+    public Client update(int id, Client client)
     {
-        Client existingClient = clientJpaRepository.findByEmail(email)
-                .orElseThrow(() -> new ClientNotFoundException(email));
+        Client existingClient = clientJpaRepository.findById(id)
+                .orElseThrow(() -> new ClientNotFoundException(client.getEmailClient()));
 
         client.setIdClient(existingClient.getIdClient());
 
@@ -91,8 +107,16 @@ public class ClientDomainService implements ClientCommandUseCase, ClientQueryUse
         boolean userExists = userRepositoryPort.findAll().stream()
                 .anyMatch(u -> u.getIdUser() == client.getIdUser());
 
+
         if (!userExists) {
-            throw new UserNotFoundException("User not found: " + client.getIdUser());
+            userRepositoryPort.save(new User(
+                    client.getIdUser(),
+                    client.getNameClient(),
+                    client.getSurnameClient(),
+                    client.getEmailClient(),
+                    client.getPasswordClient(),
+                    CLIENT
+            ));
         }
 
         boolean clientAlreadyExistsForUser = clientJpaRepository.findAll().stream()

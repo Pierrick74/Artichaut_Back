@@ -40,10 +40,17 @@ public class UserRestAdapter {
                 .map(this::toResponse)
                 .toList();
 
-        int length = responses.size();
+        int max = 0;
+        for(UserResponse u: responses)
+        {
+            if(u.getIdUser()>max)
+            {
+                max = u.getIdUser();
+            }
+        }
 
         User command = new User(
-                0,
+                max,
                 request.getNameUser(),
                 request.getSurnameUser(),
                 request.getEmailUser(),
