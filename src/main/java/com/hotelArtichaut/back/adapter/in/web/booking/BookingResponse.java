@@ -14,6 +14,7 @@ import java.util.List;
 public class BookingResponse {
     private int id;
     private int clientId;
+    private String clientName;
     private int roomId;
     private LocalDate beginDate;
     private LocalDate endDate;

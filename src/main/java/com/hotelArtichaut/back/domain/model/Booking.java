@@ -28,6 +28,7 @@ public class Booking {
     private String promocodeName;
     private PaymentStatus paymentStatus;
     private String payementToken;
+    private String clientName;
     @Builder.Default
     private List<OptionBooking> optionBookings = new ArrayList<>();
 }

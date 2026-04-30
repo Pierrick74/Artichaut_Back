@@ -18,6 +18,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
@@ -106,8 +107,8 @@ public class BookingRestAdapter {
 
     @GetMapping("/availability")
     public ResponseEntity<List<RoomTypeAvailabilityResponse>> getAvailability(
-            @RequestParam LocalDate beginDate,
-            @RequestParam LocalDate endDate) {
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate beginDate,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate) {
         List<RoomTypeAvailabilityResponse> responses = bookingQueryUseCase
                 .getAvailabilityByPeriod(beginDate, endDate).stream()
                 .map(a -> new RoomTypeAvailabilityResponse(a.getRoomType(), a.getTotalRooms(), a.getAvailableRooms()))
@@ -118,6 +119,15 @@ public class BookingRestAdapter {
     @GetMapping("/client/{clientId}")
     public ResponseEntity<List<BookingResponse>> getByClient(@PathVariable int clientId) {
         List<BookingResponse> responses = bookingQueryUseCase.getByClient(clientId).stream()
+                .map(this::toResponse)
+                .toList();
+        return ResponseEntity.ok(responses);
+    }
+
+    @PreAuthorize("hasAnyRole('ADMIN','SUPER_ADMIN')")
+    @GetMapping("/by-date")
+    public ResponseEntity<List<BookingResponse>> getByDate(@RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
+        List<BookingResponse> responses = bookingQueryUseCase.getActiveOnDate(date).stream()
                 .map(this::toResponse)
                 .toList();
         return ResponseEntity.ok(responses);
@@ -157,6 +167,7 @@ public class BookingRestAdapter {
                 request.getPromocodeName(),
                 null,
                 null,
+                null,
                 options
         );
     }
@@ -179,6 +190,7 @@ public class BookingRestAdapter {
         return new BookingResponse(
                 booking.getId(),
                 booking.getIdClient(),
+                booking.getClientName(),
                 booking.getIdRoom(),
                 booking.getBeginDate(),
                 booking.getEndDate(),
