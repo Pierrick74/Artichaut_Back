@@ -49,13 +49,13 @@ public class BookingJpaAdapter implements BookingJpaRepository {
 
     @Override
     public boolean existsConflictForRoom(int idRoom, LocalDate beginDate, LocalDate endDate) {
-        return bookingSpringDataRepository.existsByRoom_IdRoomAndBeginDateLessThanEqualAndEndDateGreaterThanEqual(
+        return bookingSpringDataRepository.existsByRoom_IdRoomAndBeginDateLessThanAndEndDateGreaterThan(
                 idRoom, endDate, beginDate);
     }
 
     @Override
     public boolean existsConflictForClient(int idClient, LocalDate beginDate, LocalDate endDate) {
-        return bookingSpringDataRepository.existsByIdClientAndBeginDateLessThanEqualAndEndDateGreaterThanEqual(
+        return bookingSpringDataRepository.existsByIdClientAndBeginDateLessThanAndEndDateGreaterThan(
                 idClient, endDate, beginDate);
     }
 
