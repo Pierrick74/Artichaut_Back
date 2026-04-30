@@ -12,6 +12,7 @@ import com.hotelArtichaut.back.domain.port.in.booking.BookingCommandUseCase;
 import com.hotelArtichaut.back.domain.port.in.booking.BookingQueryUseCase;
 import com.hotelArtichaut.back.domain.port.in.client.ClientCommandUseCase;
 import com.hotelArtichaut.back.domain.port.in.client.ClientQueryUseCase;
+import com.hotelArtichaut.back.domain.port.in.option.OptionQueryUseCase;
 import com.hotelArtichaut.back.domain.port.in.promocode.PromocodeQueryUseCase;
 import com.hotelArtichaut.back.domain.port.in.user.UserQueryUseCase;
 import com.hotelArtichaut.back.domain.port.out.RoomRepositoryPort;
@@ -27,6 +28,7 @@ public class BookingDomainService implements BookingCommandUseCase, BookingQuery
 
     private final BookingJpaRepository bookingJpaRepository;
     private final OptionBookingJpaRepository optionBookingJpaRepository;
+    private final OptionQueryUseCase optionQueryUseCase;
     private final PromocodeQueryUseCase promocodeQueryUseCase;
     private final RoomTypeQueryUseCase roomTypeQueryUseCase;
     private final RoomRepositoryPort roomRepositoryPort;
@@ -36,6 +38,7 @@ public class BookingDomainService implements BookingCommandUseCase, BookingQuery
 
     public BookingDomainService(BookingJpaRepository bookingJpaRepository,
                                 OptionBookingJpaRepository optionBookingJpaRepository,
+                                OptionQueryUseCase optionQueryUseCase,
                                 PromocodeQueryUseCase promocodeQueryUseCase,
                                 RoomTypeQueryUseCase roomTypeQueryUseCase,
                                 RoomRepositoryPort roomRepositoryPort,
@@ -44,6 +47,7 @@ public class BookingDomainService implements BookingCommandUseCase, BookingQuery
                                 UserQueryUseCase userQueryUseCase) {
         this.bookingJpaRepository = bookingJpaRepository;
         this.optionBookingJpaRepository = optionBookingJpaRepository;
+        this.optionQueryUseCase = optionQueryUseCase;
         this.promocodeQueryUseCase = promocodeQueryUseCase;
         this.roomTypeQueryUseCase = roomTypeQueryUseCase;
         this.roomRepositoryPort = roomRepositoryPort;
@@ -55,22 +59,18 @@ public class BookingDomainService implements BookingCommandUseCase, BookingQuery
     @Override
     public Booking create(Booking booking) {
         RoomType roomType = roomTypeQueryUseCase.getByName(booking.getRoomTypeName());
-        List<Room> availableRooms = roomRepositoryPort.findAvailableByType(roomType.getIdType());
 
-        Room selectedRoom = availableRooms.stream()
+        Room selectedRoom = roomRepositoryPort.findAvailableByType(roomType.getIdType()).stream()
                 .filter(room -> !bookingJpaRepository.existsConflictForRoom(room.getIdRoom(), booking.getBeginDate(), booking.getEndDate()))
                 .findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("Aucune chambre disponible pour ce type"));
-
         booking.setIdRoom(selectedRoom.getIdRoom());
-
-        long nights = ChronoUnit.DAYS.between(booking.getBeginDate(), booking.getEndDate());
-        booking.setBookingPrice((int) (roomType.getPriceRoom() * nights));
 
         if (bookingJpaRepository.existsConflictForClient(booking.getIdClient(), booking.getBeginDate(), booking.getEndDate())) {
             throw new IllegalArgumentException("réservation déjà présente pour ce client");
         }
 
+        float promoReduction = 0f;
         if (booking.getPromocodeName() != null && !booking.getPromocodeName().isEmpty()) {
             try {
                 Promocode promo = promocodeQueryUseCase.getByName(booking.getPromocodeName());
@@ -78,14 +78,23 @@ public class BookingDomainService implements BookingCommandUseCase, BookingQuery
                     throw new IllegalArgumentException("promocode inconnu ou dépassé");
                 }
                 booking.setIdPromoCode(promo.getId());
+                promoReduction = promo.getReduction();
             } catch (com.hotelArtichaut.back.domain.exception.PromocodeNotFoundException e) {
                 throw new IllegalArgumentException("promocode inconnu ou dépassé");
             }
         }
 
+        long nights = ChronoUnit.DAYS.between(booking.getBeginDate(), booking.getEndDate());
+        int basePrice = (int) (roomType.getPriceRoom() * nights);
+        int optionsTotal = computeOptionsTotalFromCatalog(booking.getOptionBookings(), nights, booking.getPersonCount());
+        int finalPrice = Math.round((basePrice + optionsTotal) * (1 - promoReduction / 100f));
+
+        booking.setBookingPrice(finalPrice);
         booking.setPaymentStatus(PaymentStatus.PENDING);
         Booking saved = bookingJpaRepository.save(booking);
+
         saveOptionBookings(saved.getId(), booking.getOptionBookings());
+
         return getById(saved.getId());
     }
 
@@ -265,7 +274,7 @@ public class BookingDomainService implements BookingCommandUseCase, BookingQuery
 
     @Override
     public Booking addOption(int bookingId, OptionBooking optionBooking) {
-        bookingJpaRepository.findById(bookingId)
+        Booking booking = bookingJpaRepository.findById(bookingId)
                 .orElseThrow(() -> new BookingNotFoundException(bookingId));
 
         LocalDate today = LocalDate.now();
@@ -274,17 +283,23 @@ public class BookingDomainService implements BookingCommandUseCase, BookingQuery
         List<OptionBooking> existingOptions = optionBookingJpaRepository.findByBookingId(bookingId);
         validateOptionFrequency(optionBooking, existingOptions, today);
 
-        optionBookingJpaRepository.save(bookingId, optionBooking);
+        OptionBooking savedOption = optionBookingJpaRepository.save(bookingId, optionBooking);
+        long nights = ChronoUnit.DAYS.between(booking.getBeginDate(), booking.getEndDate());
+        booking.setBookingPrice(booking.getBookingPrice() + calculateOptionCost(savedOption, nights, booking.getPersonCount()));
+        bookingJpaRepository.save(booking);
         return getById(bookingId);
     }
 
     @Override
     public Booking removeOption(int bookingId, int optionBookingId) {
-        bookingJpaRepository.findById(bookingId)
+        Booking booking = bookingJpaRepository.findById(bookingId)
                 .orElseThrow(() -> new BookingNotFoundException(bookingId));
-        optionBookingJpaRepository.findById(optionBookingId)
+        OptionBooking optionBooking = optionBookingJpaRepository.findById(optionBookingId)
                 .orElseThrow(() -> new OptionBookingNotFoundException(optionBookingId));
+        long nights = ChronoUnit.DAYS.between(booking.getBeginDate(), booking.getEndDate());
+        booking.setBookingPrice(booking.getBookingPrice() - calculateOptionCost(optionBooking, nights, booking.getPersonCount()));
         optionBookingJpaRepository.deleteById(optionBookingId);
+        bookingJpaRepository.save(booking);
         return getById(bookingId);
     }
 
@@ -348,15 +363,7 @@ public class BookingDomainService implements BookingCommandUseCase, BookingQuery
     public int getCalculatedPrice(int bookingId) {
         Booking booking = bookingJpaRepository.findById(bookingId)
                 .orElseThrow(() -> new BookingNotFoundException(bookingId));
-
-        int basePrice = booking.getBookingPrice();
-
-        if (booking.getIdPromoCode() == 0) {
-            return basePrice;
-        }
-
-        Promocode promocode = promocodeQueryUseCase.getById(booking.getIdPromoCode());
-        return Math.round(basePrice * (1 - promocode.getReduction() / 100f));
+        return booking.getBookingPrice();
     }
 
     private Booking enrichWithOptions(Booking booking) {
@@ -364,12 +371,37 @@ public class BookingDomainService implements BookingCommandUseCase, BookingQuery
         return booking;
     }
 
-    private void saveOptionBookings(int bookingId, List<OptionBooking> optionBookings) {
-        if (optionBookings == null) return;
+    private List<OptionBooking> saveOptionBookings(int bookingId, List<OptionBooking> optionBookings) {
+        if (optionBookings == null) return List.of();
+        List<OptionBooking> saved = new ArrayList<>();
         for (OptionBooking ob : optionBookings) {
             ob.setAddedDate(LocalDate.now());
-            optionBookingJpaRepository.save(bookingId, ob);
+            saved.add(optionBookingJpaRepository.save(bookingId, ob));
         }
+        return saved;
+    }
+
+    private int computeOptionsTotalFromCatalog(List<OptionBooking> optionBookings, long nights, int personCount) {
+        if (optionBookings == null) return 0;
+        return optionBookings.stream().mapToInt(ob -> {
+            List<Option> options = optionQueryUseCase.getByName(ob.getNameOption());
+            if (options.isEmpty()) return 0;
+            Option opt = options.getFirst();
+            OptionBooking enriched = new OptionBooking(null, opt.getPriceOption(), ob.getNameOption(), opt.getPriceMode(), ob.getOptionQuantity(), null);
+            return calculateOptionCost(enriched, nights, personCount);
+        }).sum();
+    }
+
+    private int calculateOptionCost(OptionBooking option, long nights, int personCount) {
+        int price = option.getPriceOption() != null ? option.getPriceOption() : 0;
+        int qty = option.getOptionQuantity();
+        if (option.getPriceMode() == null) return price * qty;
+        return switch (option.getPriceMode()) {
+            case ONE_TIME -> price * qty;
+            case PER_NIGHT -> (int) (price * nights * qty);
+            case PER_PERSON_PER_NIGHT -> (int) (price * nights * personCount * qty);
+            case PER_WEEK -> (int) (Math.ceil((double) nights / 7) * price * qty);
+        };
     }
 
     private void validateOptionFrequency(OptionBooking optionBooking, List<OptionBooking> existingOptions, LocalDate today) {
