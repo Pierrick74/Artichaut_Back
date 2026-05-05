@@ -1,7 +1,9 @@
 package com.hotelArtichaut.back.adapter.in.web.auth;
 
+import com.hotelArtichaut.back.domain.model.Client;
 import com.hotelArtichaut.back.domain.model.User;
 import com.hotelArtichaut.back.domain.model.UserRole;
+import com.hotelArtichaut.back.domain.port.in.client.ClientQueryUseCase;
 import com.hotelArtichaut.back.domain.port.in.user.UserCommandUseCase;
 import com.hotelArtichaut.back.infrastructure.security.JwtService;
 import com.hotelArtichaut.back.infrastructure.security.UserDetailsAdapter;
@@ -25,6 +27,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class AuthController {
 
     private final UserCommandUseCase userCommandUseCase;
+    private final ClientQueryUseCase clientQueryUseCase;
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
     private final BCryptPasswordEncoder passwordEncoder;
@@ -45,8 +48,7 @@ public class AuthController {
         String token = jwtService.generateToken(userDetails);
 
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(new AuthResponse(token, jwtService.getExpirationTime(),
-                        savedUser.getNameUser(), savedUser.getSurnameUser(), savedUser.getUserRole().name()));
+                .body(buildResponse(token, savedUser));
     }
 
     @PostMapping("/login")
@@ -59,7 +61,21 @@ public class AuthController {
         String token = jwtService.generateToken(userDetails);
         User user = userDetails.getUser();
 
-        return ResponseEntity.ok(new AuthResponse(token, jwtService.getExpirationTime(),
-                user.getNameUser(), user.getSurnameUser(), user.getUserRole().name()));
+        return ResponseEntity.ok(buildResponse(token, user));
+    }
+
+    private AuthResponse buildResponse(String token, User user) {
+        Integer idClient = clientQueryUseCase.findByUserId(user.getIdUser())
+                .map(Client::getIdClient)
+                .orElse(null);
+        return new AuthResponse(
+                token,
+                jwtService.getExpirationTime(),
+                user.getIdUser(),
+                idClient,
+                user.getNameUser(),
+                user.getSurnameUser(),
+                user.getUserRole().name()
+        );
     }
 }

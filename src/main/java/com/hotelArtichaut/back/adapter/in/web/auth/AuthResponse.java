@@ -8,6 +8,8 @@ import lombok.Data;
 public class AuthResponse {
     private String token;
     private long expiresIn;
+    private int idUser;
+    private Integer idClient;
     private String nameUser;
     private String surnameUser;
     private String role;
