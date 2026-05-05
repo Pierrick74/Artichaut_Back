@@ -12,6 +12,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -27,17 +28,39 @@ public class ClientJpaAdapter implements ClientJpaRepository {
     @Override
     public Client save(Client client)
     {
+        applyGdprDefaults(client);
         ClientJpaEntity entity = toEntity(client);
 
         if (client.getProfessionalAdressClient() != null) {
             adressSpringDataRepository.save(toAdressEntity(client.getProfessionalAdressClient()));
         }
 
-        adressSpringDataRepository.save(toAdressEntity(client.getPersonalAdressClient()));
+        if (client.getPersonalAdressClient() != null) {
+            adressSpringDataRepository.save(toAdressEntity(client.getPersonalAdressClient()));
+        }
 
 
         ClientJpaEntity saved = clientSpringDataRepository.save(entity);
         return toDomain(saved);
+    }
+
+    private void applyGdprDefaults(Client client) {
+        if (client.getIdClient() > 0) {
+            clientSpringDataRepository.findById(client.getIdClient()).ifPresent(existing -> {
+                if (client.getGdprConsentDateClient() == null) {
+                    client.setGdprConsentDateClient(existing.getGdprConsentDateClient());
+                }
+                if (client.getDataRetentionLimitClient() == null) {
+                    client.setDataRetentionLimitClient(existing.getDataRetentionLimitClient());
+                }
+            });
+        }
+        if (client.getGdprConsentDateClient() == null) {
+            client.setGdprConsentDateClient(LocalDate.now());
+        }
+        if (client.getDataRetentionLimitClient() == null) {
+            client.setDataRetentionLimitClient(LocalDate.now().plusYears(3));
+        }
     }
 
     @Override
