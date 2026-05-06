@@ -35,7 +35,6 @@ public class PromocodeRestAdapter {
         return ResponseEntity.status(HttpStatus.CREATED).body(toResponse(saved));
     }
 
-    @PreAuthorize("hasAnyRole('ADMIN','SUPER_ADMIN')")
     @GetMapping
     public ResponseEntity<List<PromocodeResponse>> getAll() {
         List<PromocodeResponse> responses = promocodeQueryUseCase.getAll().stream()
@@ -65,7 +64,6 @@ public class PromocodeRestAdapter {
         return ResponseEntity.noContent().build();
     }
 
-    @PreAuthorize("hasAnyRole('ADMIN','SUPER_ADMIN')")
     @GetMapping("/{id}")
     public ResponseEntity<PromocodeResponse> getById(@PathVariable int id) {
         Promocode promocode = promocodeQueryUseCase.getById(id);
