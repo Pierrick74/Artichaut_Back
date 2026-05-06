@@ -45,6 +45,7 @@ public class SecurityConfiguration {
                         .requestMatchers(HttpMethod.GET, "/api/reviews/published").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/landing/content").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/room-types", "/api/room-types/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/promocodes", "/api/promocodes/**").permitAll()
 
                         .anyRequest().authenticated())
                 .sessionManagement(session -> session
